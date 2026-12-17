@@ -1,0 +1,378 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import logging
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .alerts import update_alerts
+from .amadeus import AmadeusClient, AmadeusError
+from .analytics import (
+    build_stats,
+    select_history_for_current_sources,
+)
+from .config import ConfigError, Route, load_routes
+from .store import (
+    append_history,
+    load_json,
+    load_jsonl,
+    write_json_if_changed,
+)
+
+
+ROOT = Path(__file__).resolve().parent.parent
+LOGGER = logging.getLogger("flightly")
+OBSERVATION_LIMIT = 5
+
+
+def utc_now() -> str:
+    return (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
+
+
+def _observation_id(route_id: str, captured_at: str, offers: list[dict[str, Any]]) -> str:
+    signature = "|".join(
+        f"{offer['flightId']}:{offer['price']:.2f}" for offer in offers
+    )
+    digest = hashlib.sha1(
+        f"{route_id}|{captured_at}|{signature}".encode("utf-8")
+    ).hexdigest()[:20]
+    return f"obs-{digest}"
+
+
+def _empty_latest_route(route: Route) -> dict[str, Any]:
+    return {
+        "routeId": route.id,
+        "status": "pending",
+        "source": None,
+        "currency": route.currency,
+        "observedAt": None,
+        "currentPrice": None,
+        "flightId": None,
+        "offers": [],
+    }
+
+
+def _successful_latest_route(
+    route: Route, snapshot: dict[str, Any], offers: list[dict[str, Any]]
+) -> dict[str, Any]:
+    return {
+        "routeId": route.id,
+        "status": "observed",
+        "source": snapshot["source"],
+        "currency": route.currency,
+        "observedAt": snapshot["capturedAt"],
+        "currentPrice": snapshot["price"],
+        "flightId": snapshot["flightId"],
+        "offers": offers,
+    }
+
+
+def _replace_offer_source(offers: list[dict[str, Any]], source: str) -> list[dict[str, Any]]:
+    for offer in offers:
+        offer["source"] = source
+    return offers
+
+
+def _step_summary(
+    routes: list[Route],
+    latest_routes: list[dict[str, Any]],
+    failures: list[tuple[Route, str]],
+    captured_at: str,
+    new_observations: int,
+    new_alerts: int,
+) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    lines = [
+        f"## FLIGHTLY collection · {captured_at}",
+        "",
+        f"- Observed routes: {sum(1 for route in latest_routes if route['status'] == 'observed')}",
+        f"- Failed routes: {len(failures)}",
+        f"- New observations: {new_observations}",
+        f"- New alerts: {new_alerts}",
+        "",
+        "| Route | Status | Current observed price |",
+        "| --- | --- | --- |",
+    ]
+    routes_by_id = {route.id: route for route in routes}
+    for route in latest_routes:
+        config = routes_by_id.get(route["routeId"])
+        codes = f"{config.origin} → {config.destination}" if config else route["routeId"]
+        price = (
+            f"{route['currentPrice']:.2f} {route['currency']}"
+            if route.get("currentPrice") is not None
+            else "—"
+        )
+        lines.append(f"| {codes} | {route['status']} | {price} |")
+    if failures:
+        lines.extend(["", "### Failures", ""])
+        for route, message in failures:
+            lines.append(f"- `{route.id}`: {message}")
+    try:
+        with open(summary_path, "a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+    except OSError:
+        pass
+
+
+def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
+    environment = os.environ if env is None else env
+    config_path = ROOT / "config" / "routes.json"
+    data_dir = ROOT / "data"
+
+    try:
+        routes = load_routes(config_path)
+    except ConfigError as exc:
+        LOGGER.error("Configuration error: %s", exc)
+        print(f"::error title=FLIGHTLY configuration::{exc}")
+        return 2
+
+    enabled_routes = [route for route in routes if route.enabled]
+    captured_at = now or utc_now()
+    previous_latest = load_json(
+        data_dir / "latest.json",
+        {"schemaVersion": 2, "lastSuccessfulAt": None, "routes": []},
+    )
+    previous_by_id = {
+        route.get("routeId"): route
+        for route in previous_latest.get("routes", [])
+        if isinstance(route, dict) and isinstance(route.get("routeId"), str)
+    }
+    previous_analytics = load_json(
+        data_dir / "analytics.json",
+        {
+            "schemaVersion": 2,
+            "lastSuccessfulAt": None,
+            "routes": [],
+            "alerts": {
+                "schemaVersion": 1,
+                "updatedAt": None,
+                "states": {},
+                "events": [],
+            },
+        },
+    )
+    previous_alerts = previous_analytics.get(
+        "alerts",
+        {"schemaVersion": 1, "updatedAt": None, "states": {}, "events": []},
+    )
+    previous_runs = previous_analytics.get("runs")
+    if not isinstance(previous_runs, list):
+        previous_runs = []
+    history_dir = data_dir / "history"
+
+    failures: list[tuple[Route, str]] = []
+    snapshots: list[dict[str, Any]] = []
+    history_records_by_route: dict[str, list[dict[str, Any]]] = {}
+    latest_by_id: dict[str, dict[str, Any]] = {}
+
+    client: AmadeusClient | None = None
+    if enabled_routes:
+        client_id = environment.get("AMADEUS_CLIENT_ID", "")
+        client_secret = environment.get("AMADEUS_CLIENT_SECRET", "")
+        amadeus_env = environment.get("AMADEUS_ENV", "test").strip().lower()
+        if not client_id or not client_secret:
+            LOGGER.error(
+                "Enabled routes exist, but AMADEUS_CLIENT_ID / AMADEUS_CLIENT_SECRET are missing."
+            )
+            print("::error title=FLIGHTLY credentials::Missing Amadeus API credentials")
+            return 2
+        try:
+            client = AmadeusClient(
+                client_id,
+                client_secret,
+                environment=amadeus_env,
+                timeout=float(environment.get("FLIGHTLY_HTTP_TIMEOUT", "20")),
+            )
+        except (AmadeusError, ValueError) as exc:
+            LOGGER.error("Could not initialise collector: %s", exc)
+            return 2
+
+    for route in enabled_routes:
+        assert client is not None
+        try:
+            offers = client.search(route)
+            if not offers:
+                raise AmadeusError("the API returned no bookable offers")
+            offers = _replace_offer_source(offers, client.source)
+            lowest = offers[0]
+            snapshot = {
+                "capturedAt": captured_at,
+                "routeId": route.id,
+                "source": client.source,
+                "currency": route.currency,
+                "price": lowest["price"],
+                "flightId": lowest["flightId"],
+            }
+            snapshots.append(snapshot)
+            latest_by_id[route.id] = _successful_latest_route(
+                route, snapshot, offers
+            )
+            history_records_by_route.setdefault(route.id, []).append(
+                {
+                    "observationId": _observation_id(route.id, captured_at, offers),
+                    "capturedAt": captured_at,
+                    "routeId": route.id,
+                    "source": client.source,
+                    "currency": route.currency,
+                    "price": lowest["price"],
+                    "flightId": lowest["flightId"],
+                    "offers": [
+                        {"flightId": offer["flightId"], "price": offer["price"]}
+                        for offer in offers[:OBSERVATION_LIMIT]
+                    ],
+                }
+            )
+            LOGGER.info(
+                "%s → %s: %s %.2f (%s)",
+                route.origin,
+                route.destination,
+                route.currency,
+                lowest["price"],
+                client.source,
+            )
+        except (AmadeusError, ValueError) as exc:
+            failures.append((route, str(exc)))
+            LOGGER.warning("%s: collection failed: %s", route.id, exc)
+            print(
+                f"::warning title=FLIGHTLY collection::{route.id}: {exc}"
+            )
+
+    run = None
+    if enabled_routes:
+        success_ids = [route.id for route in enabled_routes if route.id in latest_by_id]
+        failed_ids = [route.id for route, _ in failures]
+        run_digest = hashlib.sha1(
+            f"{captured_at}|{','.join(success_ids)}|{','.join(failed_ids)}".encode(
+                "utf-8"
+            )
+        ).hexdigest()[:12]
+        run = {
+            "id": f"run-{run_digest}",
+            "at": captured_at,
+            "source": client.source if client is not None else None,
+            "activeRouteCount": len(enabled_routes),
+            "successCount": len(success_ids),
+            "failureCount": len(failed_ids),
+            "successRouteIds": success_ids,
+            "failedRouteIds": failed_ids,
+            "complete": len(failed_ids) == 0,
+        }
+    runs = [*previous_runs]
+    if run is not None:
+        runs.append(run)
+        runs = runs[-200:]
+
+    # latest.json covers every configured route. A paused or failed route keeps
+    # its last observed quote; a route without a quote is explicitly "pending".
+    latest_routes: list[dict[str, Any]] = []
+    for route in routes:
+        if route.id in latest_by_id:
+            latest_routes.append(latest_by_id[route.id])
+        elif route.id in previous_by_id:
+            latest_routes.append(previous_by_id[route.id])
+        else:
+            latest_routes.append(_empty_latest_route(route))
+
+    last_successful_at = max(
+        (
+            route.get("observedAt")
+            for route in latest_routes
+            if isinstance(route.get("observedAt"), str)
+        ),
+        default=None,
+    )
+    latest = {
+        "schemaVersion": 2,
+        "lastSuccessfulAt": last_successful_at,
+        "routes": latest_routes,
+    }
+
+    new_observations = 0
+    for route_id, records in history_records_by_route.items():
+        new_observations += append_history(
+            history_dir / f"{route_id}.jsonl", records
+        )
+
+    # Re-read the per-route JSONL files so analytics.json describes the same
+    # complete data set, including observations appended just now.
+    histories = {
+        route.id: load_jsonl(history_dir / f"{route.id}.jsonl") for route in routes
+    }
+    history = [record for records in histories.values() for record in records]
+    current_sources = {
+        route.get("routeId"): route.get("source")
+        for route in latest_routes
+        if isinstance(route.get("routeId"), str) and isinstance(route.get("source"), str)
+    }
+    scoped_history = select_history_for_current_sources(history, current_sources)
+    stats = build_stats(scoped_history, routes)
+    alerts, new_alerts = update_alerts(previous_alerts, snapshots, routes)
+    analytics = {
+        "schemaVersion": 2,
+        "lastSuccessfulAt": last_successful_at,
+        "routes": stats["routes"],
+        "alerts": alerts,
+        "runs": runs,
+    }
+
+    changed_files: list[str] = []
+    if write_json_if_changed(
+        data_dir / "routes.json", [route.public_fields() for route in routes]
+    ):
+        changed_files.append("routes.json")
+    if write_json_if_changed(data_dir / "latest.json", latest):
+        changed_files.append("latest.json")
+    if write_json_if_changed(data_dir / "analytics.json", analytics):
+        changed_files.append("analytics.json")
+    if new_observations:
+        changed_files.append("history/*.jsonl")
+
+    LOGGER.info(
+        "Appended %s observation(s); %s new alert(s); changed: %s",
+        new_observations,
+        new_alerts,
+        ", ".join(changed_files) or "none",
+    )
+    _step_summary(
+        routes, latest_routes, failures, captured_at, new_observations, new_alerts
+    )
+
+    if enabled_routes and len(failures) == len(enabled_routes):
+        print("::error title=FLIGHTLY collection::Every enabled route failed")
+        return 1
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Collect one round of FLIGHTLY fares into JSON/JSONL files."
+    )
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+    )
+    args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=getattr(logging, args.log_level),
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+    try:
+        return collect()
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

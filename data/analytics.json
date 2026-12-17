@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "lastSuccessfulAt": null,
+  "routes": [],
+  "alerts": {
+    "schemaVersion": 1,
+    "updatedAt": null,
+    "states": {},
+    "events": []
+  },
+  "runs": []
+}

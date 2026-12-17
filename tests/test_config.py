@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from collector.config import ConfigError, load_routes
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class ConfigTests(unittest.TestCase):
+    def test_repository_example_is_valid_and_disabled(self) -> None:
+        routes = load_routes(ROOT / "config" / "routes.json")
+        self.assertEqual(len(routes), 2)
+        self.assertTrue(all(not route.enabled for route in routes))
+
+    def _load(self, value: object):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "routes.json"
+            path.write_text(json.dumps(value), encoding="utf-8")
+            return load_routes(path)
+
+    def test_rejects_return_date_on_one_way(self) -> None:
+        with self.assertRaisesRegex(ConfigError, "returnDate"):
+            self._load(
+                [
+                    {
+                        "id": "a",
+                        "origin": "HKG",
+                        "destination": "NRT",
+                        "departureDate": "2027-04-03",
+                        "returnDate": "2027-04-10",
+                        "tripType": "one_way",
+                        "passengers": 1,
+                        "cabin": "ECONOMY",
+                        "targetPrice": 4200,
+                        "currency": "HKD",
+                        "enabled": True,
+                    }
+                ]
+            )
+
+    def test_rejects_unknown_field(self) -> None:
+        with self.assertRaisesRegex(ConfigError, "unknown field"):
+            self._load(
+                [
+                    {
+                        "id": "a",
+                        "origin": "HKG",
+                        "destination": "NRT",
+                        "departureDate": "2027-04-03",
+                        "tripType": "one_way",
+                        "passengers": 1,
+                        "cabin": "ECONOMY",
+                        "currency": "HKD",
+                        "enabled": True,
+                        "cheapest": True,
+                    }
+                ]
+            )
+
+    def test_round_trip_requires_return_after_departure(self) -> None:
+        with self.assertRaisesRegex(ConfigError, "must be after"):
+            self._load(
+                [
+                    {
+                        "id": "a",
+                        "origin": "HKG",
+                        "destination": "NRT",
+                        "departureDate": "2027-04-03",
+                        "returnDate": "2027-04-03",
+                        "tripType": "round_trip",
+                        "passengers": 1,
+                        "cabin": "ECONOMY",
+                        "currency": "HKD",
+                        "enabled": True,
+                    }
+                ]
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
+

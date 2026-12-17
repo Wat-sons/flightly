@@ -1,0 +1,62 @@
+name: Collect fares
+
+on:
+  schedule:
+    # Four quiet checks per day. Times are UTC: 08:17, 14:17, 20:17, 02:17
+    # in Asia/Shanghai. The odd minute avoids the top-of-hour API rush.
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: flightly-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
+      AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
+      AMADEUS_ENV: ${{ vars.AMADEUS_ENV || 'test' }}
+      FLIGHTLY_APP_URL: ${{ vars.FLIGHTLY_APP_URL }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run collector tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Collect enabled routes
+        id: collect
+        run: python -m collector
+
+      - name: Notify new price alerts
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python -m collector.notify
+
+      - name: Commit fare-data changes
+        if: always()
+        run: |
+          git config user.name "flightly-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No fare-data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(data): record fare observations"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

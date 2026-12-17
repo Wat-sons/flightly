@@ -1,0 +1,172 @@
+import type { RouteConfig } from "../types";
+
+export const CABIN_OPTIONS = [
+  "ECONOMY",
+  "PREMIUM_ECONOMY",
+  "BUSINESS",
+  "FIRST",
+] as const;
+
+const ROUTE_FIELDS: Array<keyof RouteConfig> = [
+  "id",
+  "label",
+  "origin",
+  "destination",
+  "departureDate",
+  "returnDate",
+  "tripType",
+  "passengers",
+  "cabin",
+  "targetPrice",
+  "currency",
+  "enabled",
+];
+
+const ROUTE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const IATA_RE = /^[A-Z]{3}$/;
+const CURRENCY_RE = /^[A-Z]{3}$/;
+
+export function cloneRoutes(routes: RouteConfig[]): RouteConfig[] {
+  return routes.map((route) => ({ ...route }));
+}
+
+export function routeSignature(route: RouteConfig): string {
+  return JSON.stringify(ROUTE_FIELDS.map((field) => route[field]));
+}
+
+export function routesSignature(routes: RouteConfig[]): string {
+  return JSON.stringify(routes.map(routeSignature));
+}
+
+export function routesEqual(left: RouteConfig[], right: RouteConfig[]): boolean {
+  return routesSignature(left) === routesSignature(right);
+}
+
+export function updateTargetPrice(
+  routes: RouteConfig[],
+  routeId: string,
+  targetPrice: number | null,
+): RouteConfig[] {
+  return routes.map((route) =>
+    route.id === routeId ? { ...route, targetPrice } : route,
+  );
+}
+
+export function toggleEnabled(
+  routes: RouteConfig[],
+  routeId: string,
+): RouteConfig[] {
+  return routes.map((route) =>
+    route.id === routeId ? { ...route, enabled: !route.enabled } : route,
+  );
+}
+
+export function removeRoute(
+  routes: RouteConfig[],
+  routeId: string,
+): RouteConfig[] {
+  return routes.filter((route) => route.id !== routeId);
+}
+
+export function appendRoute(
+  routes: RouteConfig[],
+  route: RouteConfig,
+): RouteConfig[] {
+  return [...routes, route];
+}
+
+function isIsoDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00`);
+  return !Number.isNaN(date.getTime());
+}
+
+export function validateRoute(
+  route: RouteConfig,
+  routes: RouteConfig[],
+): string | null {
+  if (!ROUTE_ID_RE.test(route.id)) {
+    return "Route id must be 1–64 letters, digits, '_' or '-'. Use a stable id.";
+  }
+  if (routes.some((other) => other.id === route.id)) {
+    return "That route id already exists in the working copy.";
+  }
+  if (route.label.length > 80) {
+    return "Label must be 80 characters or fewer.";
+  }
+  if (!IATA_RE.test(route.origin) || !IATA_RE.test(route.destination)) {
+    return "Origin and destination must be three-letter IATA codes.";
+  }
+  if (route.origin === route.destination) {
+    return "Origin and destination must be different airports.";
+  }
+  if (!isIsoDateString(route.departureDate)) {
+    return "Departure date is required.";
+  }
+  if (route.tripType === "round_trip") {
+    if (!route.returnDate) {
+      return "A round trip needs a return date.";
+    }
+    if (!isIsoDateString(route.returnDate)) {
+      return "Return date is invalid.";
+    }
+    if (route.returnDate <= route.departureDate) {
+      return "Return date must be after departure.";
+    }
+  } else if (route.returnDate) {
+    return "A one-way route cannot have a return date.";
+  }
+  if (
+    !Number.isInteger(route.passengers) ||
+    route.passengers < 1 ||
+    route.passengers > 9
+  ) {
+    return "Passengers must be an integer from 1 to 9.";
+  }
+  if (!CABIN_OPTIONS.includes(route.cabin)) {
+    return "Choose a supported cabin.";
+  }
+  if (
+    route.targetPrice !== null &&
+    (!Number.isFinite(route.targetPrice) || route.targetPrice <= 0)
+  ) {
+    return "Target price must be greater than zero, or left empty.";
+  }
+  if (!CURRENCY_RE.test(route.currency)) {
+    return "Currency must be a three-letter ISO code, e.g. JPY.";
+  }
+  return null;
+}
+
+export function validateTargetPrice(value: string): number | null | "invalid" {
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return "invalid";
+  }
+  return Math.round(parsed * 100) / 100;
+}
+
+export function serializeRoutes(routes: RouteConfig[]): string {
+  return `${JSON.stringify(routes, null, 2)}\n`;
+}
+
+export function downloadRoutes(routes: RouteConfig[]): void {
+  const blob = new Blob([serializeRoutes(routes)], {
+    type: "application/json;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "routes.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+

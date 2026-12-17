@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "lastSuccessfulAt": null,
+  "routes": [
+    {
+      "routeId": "kix-tpe-feb",
+      "status": "pending",
+      "source": null,
+      "currency": "JPY",
+      "observedAt": null,
+      "currentPrice": null,
+      "flightId": null,
+      "offers": []
+    },
+    {
+      "routeId": "nrt-icn-feb",
+      "status": "pending",
+      "source": null,
+      "currency": "JPY",
+      "observedAt": null,
+      "currentPrice": null,
+      "flightId": null,
+      "offers": []
+    }
+  ]
+}

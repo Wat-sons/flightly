@@ -1,0 +1,29 @@
+[
+  {
+    "id": "kix-tpe-feb",
+    "label": "Sample · Osaka Kansai → Taipei",
+    "origin": "KIX",
+    "destination": "TPE",
+    "departureDate": "2027-02-06",
+    "tripType": "one_way",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": 22000,
+    "currency": "JPY",
+    "enabled": false
+  },
+  {
+    "id": "nrt-icn-feb",
+    "label": "Sample · Tokyo Narita → Seoul Incheon",
+    "origin": "NRT",
+    "destination": "ICN",
+    "departureDate": "2027-02-14",
+    "returnDate": "2027-02-21",
+    "tripType": "round_trip",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": 18000,
+    "currency": "JPY",
+    "enabled": false
+  }
+]

@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    min-width: 320px;
+    background: #111d25;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: #e8e5db;
+    color: #111d25;
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      linear-gradient(rgba(17, 29, 37, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 29, 37, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  ::selection {
+    background: #f0b94d;
+    color: #111d25;
+  }
+
+  * {
+    scrollbar-color: #34434b transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@layer utilities {
+  .label {
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-muted;
+  }
+
+  .label-dark {
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-muted;
+  }
+
+  .label-light {
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-terminal/65;
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+
+  .focus-ring-dark {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-terminal;
+  }
+
+  .display-surface {
+    background-color: #111d25;
+    background-image:
+      linear-gradient(rgba(242, 240, 232, 0.032) 1px, transparent 1px),
+      radial-gradient(circle at 50% 0%, rgba(240, 185, 77, 0.08), transparent 64%);
+    background-size: 100% 4px, 100% 100%;
+  }
+
+  .terminal-grid {
+    background-image:
+      linear-gradient(rgba(242, 240, 232, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 240, 232, 0.055) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+@layer components {
+  .panel-border {
+    @apply border border-line;
+  }
+
+  .page-enter {
+    animation: page-enter 240ms ease-out both;
+  }
+
+  .price-tick {
+    animation: price-tick 220ms ease-out both;
+  }
+
+  .route-dash {
+    stroke-dasharray: 5 8;
+    animation: route-dash 18s linear infinite;
+  }
+
+  .status-pulse {
+    animation: status-pulse 2.8s ease-in-out infinite;
+  }
+
+  .panel-enter {
+    animation: panel-enter 240ms ease-out both;
+  }
+
+  .boot-scan {
+    animation: boot-scan 1.45s ease-in-out infinite;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes price-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes route-dash {
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes boot-scan {
+  0% {
+    transform: translateX(-30%);
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(260%);
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
