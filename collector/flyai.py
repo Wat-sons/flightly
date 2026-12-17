@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -19,6 +20,19 @@ CABIN_BY_ROUTE = {
 
 class FlyAIError(RuntimeError):
     """A recoverable or terminal problem while querying the FlyAI CLI."""
+
+
+class FlyAITransientError(FlyAIError):
+    """A temporary upstream problem that is safe to retry."""
+
+
+TRANSIENT_MARKERS = (
+    "暂无票源",
+    "rate limit",
+    "too many requests",
+    "请稍后",
+    "try again",
+)
 
 
 @dataclass(frozen=True)
@@ -84,11 +98,16 @@ def _parse_payload(raw: str) -> dict[str, Any]:
             or payload.get("systemMessage")
             or "unknown error"
         )
-        raise FlyAIError(f"FlyAI API error (status {status}): {message}")
+        error = (
+            FlyAITransientError
+            if any(marker in message.lower() for marker in TRANSIENT_MARKERS)
+            else FlyAIError
+        )
+        raise error(f"FlyAI API error (status {status}): {message}")
     return payload
 
 
-def _normalise_item(item: Any, currency: str) -> dict[str, Any] | None:
+def _normalise_item(item: Any, route: Route) -> dict[str, Any] | None:
     if not isinstance(item, dict):
         return None
     raw_price = item.get("ticketPrice")
@@ -106,32 +125,77 @@ def _normalise_item(item: Any, currency: str) -> dict[str, Any] | None:
         return None
 
     flight_parts: list[str] = []
+    journey_endpoints: list[tuple[set[str], set[str]]] = []
     for journey in journeys:
         if not isinstance(journey, dict):
             return None
         segments = journey.get("segments")
         if not isinstance(segments, list) or not segments:
             return None
+        departure_codes: set[str] = set()
+        arrival_codes: set[str] = set()
         for segment in segments:
             if not isinstance(segment, dict):
                 return None
             flight_no = segment.get("marketingTransportNo")
-            dep_code = segment.get("depStationCode") or segment.get("depCityCode")
-            arr_code = segment.get("arrStationCode") or segment.get("arrCityCode")
+            dep_codes = {
+                code
+                for code in (
+                    segment.get("depStationCode"),
+                    segment.get("depCityCode"),
+                )
+                if isinstance(code, str) and code.strip()
+            }
+            arr_codes = {
+                code
+                for code in (
+                    segment.get("arrStationCode"),
+                    segment.get("arrCityCode"),
+                )
+                if isinstance(code, str) and code.strip()
+            }
             dep_at = segment.get("depDateTime")
             if not all(
                 isinstance(value, str) and value.strip()
-                for value in (flight_no, dep_code, arr_code, dep_at)
+                for value in (flight_no, dep_at)
             ):
                 return None
+            if not dep_codes or not arr_codes:
+                return None
+            dep_code = segment.get("depStationCode") or segment.get("depCityCode")
+            arr_code = segment.get("arrStationCode") or segment.get("arrCityCode")
             flight_parts.append(f"{flight_no}:{dep_code}-{arr_code}:{dep_at}")
+            if not departure_codes:
+                departure_codes = dep_codes
+            arrival_codes = arr_codes
+        journey_endpoints.append((departure_codes, arrival_codes))
+
+    if not flight_parts or not journey_endpoints:
+        return None
+
+    origin = route.origin
+    destination = route.destination
+    if route.trip_type == "round_trip":
+        if len(journey_endpoints) < 2:
+            return None
+        outbound_departure, outbound_arrival = journey_endpoints[0]
+        return_departure, return_arrival = journey_endpoints[-1]
+        if origin not in outbound_departure or destination not in outbound_arrival:
+            return None
+        if destination not in return_departure or origin not in return_arrival:
+            return None
+    else:
+        first_departure = journey_endpoints[0][0]
+        final_arrival = journey_endpoints[-1][1]
+        if origin not in first_departure or destination not in final_arrival:
+            return None
 
     if not flight_parts:
         return None
     return {
         "flightId": "|".join(flight_parts),
         "price": price,
-        "currency": currency,
+        "currency": route.currency,
     }
 
 
@@ -151,6 +215,9 @@ class FlyAIClient:
         runner: CliRunner | None = None,
         timeout: float = 90.0,
         journey_type: str | None = "1",
+        retry_attempts: int = 3,
+        retry_delay: float = 5.0,
+        sleep: Callable[[float], None] | None = None,
     ) -> None:
         key = (api_key or "").strip()
         if not key:
@@ -163,6 +230,9 @@ class FlyAIClient:
         self._cli_path = cli_path
         self._runner = runner or _run_cli
         self._timeout = float(timeout)
+        self._retry_attempts = max(1, int(retry_attempts))
+        self._retry_delay = max(0.0, float(retry_delay))
+        self._sleep = sleep or time.sleep
 
         mode = (journey_type or "").strip().lower()
         if mode in {"", "all", "any", "0"}:
@@ -196,17 +266,7 @@ class FlyAIClient:
         args.extend(["--seat-class-name", cabin])
         return args
 
-    def search(self, route: Route) -> list[dict[str, Any]]:
-        cabin = CABIN_BY_ROUTE.get(route.cabin)
-        if cabin is None:
-            raise FlyAIError(
-                f"FlyAI provider does not support the {route.cabin} cabin"
-            )
-        if route.passengers != 1:
-            raise FlyAIError("FlyAI provider only supports one passenger")
-        if route.currency != "CNY":
-            raise FlyAIError("FlyAI provider only supports CNY routes")
-
+    def _search_once(self, route: Route, cabin: str) -> list[dict[str, Any]]:
         env = os.environ.copy()
         env["FLYAI_API_KEY"] = self._api_key
         result = self._runner(self._build_args(route, cabin), env, self._timeout)
@@ -215,7 +275,12 @@ class FlyAIClient:
             message = f"FlyAI CLI failed (exit {result.returncode})"
             if detail:
                 message = f"{message}: {detail}"
-            raise FlyAIError(message)
+            error = (
+                FlyAITransientError
+                if any(marker in message.lower() for marker in TRANSIENT_MARKERS)
+                else FlyAIError
+            )
+            raise error(message)
 
         payload = _parse_payload(result.stdout)
         data = payload.get("data")
@@ -229,7 +294,7 @@ class FlyAIClient:
 
         offers: dict[str, dict[str, Any]] = {}
         for item in items:
-            offer = _normalise_item(item, route.currency)
+            offer = _normalise_item(item, route)
             if offer is None:
                 continue
             existing = offers.get(offer["flightId"])
@@ -239,3 +304,27 @@ class FlyAIClient:
             offers.values(),
             key=lambda offer: (offer["price"], offer["flightId"]),
         )
+
+    def search(self, route: Route) -> list[dict[str, Any]]:
+        cabin = CABIN_BY_ROUTE.get(route.cabin)
+        if cabin is None:
+            raise FlyAIError(
+                f"FlyAI provider does not support the {route.cabin} cabin"
+            )
+        if route.passengers != 1:
+            raise FlyAIError("FlyAI provider only supports one passenger")
+        if route.currency != "CNY":
+            raise FlyAIError("FlyAI provider only supports CNY routes")
+
+        last_error: FlyAIError | None = None
+        for attempt in range(self._retry_attempts):
+            try:
+                return self._search_once(route, cabin)
+            except FlyAITransientError as exc:
+                last_error = exc
+                if attempt + 1 < self._retry_attempts:
+                    delay = self._retry_delay * (2**attempt)
+                    if delay > 0:
+                        self._sleep(delay)
+        assert last_error is not None
+        raise last_error

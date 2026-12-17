@@ -81,6 +81,20 @@ class FakeRunner:
         return self.result
 
 
+class SequenceRunner:
+    def __init__(self, *results: CliResult) -> None:
+        self.results = list(results)
+        self.calls: list[tuple[list[str], dict[str, str], float]] = []
+
+    def __call__(
+        self, args: list[str], env: dict[str, str], timeout: float
+    ) -> CliResult:
+        self.calls.append((list(args), dict(env), timeout))
+        if not self.results:
+            raise AssertionError("sequence runner exhausted")
+        return self.results.pop(0)
+
+
 class FlyAIClientTests(unittest.TestCase):
     def test_search_requests_direct_economy_with_api_key(self) -> None:
         runner = FakeRunner(
@@ -219,6 +233,168 @@ class FlyAIClientTests(unittest.TestCase):
         )
         self.assertTrue(all(offer["currency"] == "CNY" for offer in offers))
 
+    def test_filters_out_nearby_airport_and_wrong_origin_results(self) -> None:
+        runner = FakeRunner(
+            CliResult(
+                0,
+                _payload(
+                    _item(
+                        "610.00",
+                        [
+                            _segment(
+                                "PN6549",
+                                "TYN",
+                                "JJN",
+                                "2027-01-23 06:30:00",
+                                "2027-01-23 11:00:00",
+                            )
+                        ],
+                    ),
+                    _item(
+                        "500.00",
+                        [
+                            _segment(
+                                "XX100",
+                                "SHA",
+                                "FOC",
+                                "2027-01-23 08:00:00",
+                                "2027-01-23 10:00:00",
+                            )
+                        ],
+                    ),
+                    _item(
+                        "548.00",
+                        [
+                            _segment(
+                                "MU6249",
+                                "TYN",
+                                "FOC",
+                                "2027-01-23 17:40:00",
+                                "2027-01-23 20:10:00",
+                            )
+                        ],
+                    ),
+                ),
+                "",
+            )
+        )
+        client = FlyAIClient(api_key="test-key", runner=runner)
+
+        offers = client.search(_route(destination="FOC"))
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(
+            offers[0]["flightId"],
+            "MU6249:TYN-FOC:2027-01-23 17:40:00",
+        )
+
+    def test_retries_transient_no_inventory_error(self) -> None:
+        runner = SequenceRunner(
+            CliResult(
+                0,
+                _payload(
+                    status=1,
+                    message="机票：本次查询范围内暂无票源。已下发筛选条件（仅直飞），可能影响结果",
+                ),
+                "",
+            ),
+            CliResult(
+                0,
+                _payload(
+                    _item(
+                        "548.00",
+                        [
+                            _segment(
+                                "MU6249",
+                                "TYN",
+                                "FOC",
+                                "2027-01-23 17:40:00",
+                                "2027-01-23 20:10:00",
+                            )
+                        ],
+                    )
+                ),
+                "",
+            ),
+        )
+        sleeps: list[float] = []
+        client = FlyAIClient(
+            api_key="test-key",
+            runner=runner,
+            retry_attempts=2,
+            retry_delay=3.0,
+            sleep=sleeps.append,
+        )
+
+        offers = client.search(_route())
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(len(runner.calls), 2)
+        self.assertEqual(sleeps, [3.0])
+
+    def test_retries_rate_limited_cli_result(self) -> None:
+        runner = SequenceRunner(
+            CliResult(
+                1,
+                "MCP HTTP 429: Body: "
+                '{"jsonrpc":"2.0","error":{"code":-32603,"message":"Rate limit exceeded"}}',
+                "",
+            ),
+            CliResult(
+                0,
+                _payload(
+                    _item(
+                        "548.00",
+                        [
+                            _segment(
+                                "MU6249",
+                                "TYN",
+                                "FOC",
+                                "2027-01-23 17:40:00",
+                                "2027-01-23 20:10:00",
+                            )
+                        ],
+                    )
+                ),
+                "",
+            ),
+        )
+        sleeps: list[float] = []
+        client = FlyAIClient(
+            api_key="test-key",
+            runner=runner,
+            retry_attempts=2,
+            retry_delay=2.0,
+            sleep=sleeps.append,
+        )
+
+        offers = client.search(_route())
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(len(runner.calls), 2)
+        self.assertEqual(sleeps, [2.0])
+
+    def test_transient_failure_exhausts_attempts(self) -> None:
+        runner = SequenceRunner(
+            CliResult(0, _payload(status=1, message="暂无票源"), ""),
+            CliResult(0, _payload(status=1, message="暂无票源"), ""),
+        )
+        sleeps: list[float] = []
+        client = FlyAIClient(
+            api_key="test-key",
+            runner=runner,
+            retry_attempts=2,
+            retry_delay=1.0,
+            sleep=sleeps.append,
+        )
+
+        with self.assertRaises(FlyAIError) as context:
+            client.search(_route())
+
+        self.assertIn("暂无票源", str(context.exception))
+        self.assertEqual(len(runner.calls), 2)
+        self.assertEqual(sleeps, [1.0])
+
     def test_round_trip_passes_back_date_and_combines_journeys(self) -> None:
         runner = FakeRunner(
             CliResult(
@@ -298,6 +474,7 @@ class FlyAIClientTests(unittest.TestCase):
         message = str(context.exception)
         self.assertIn("authentication failed", message)
         self.assertNotIn("test-key", message)
+        self.assertEqual(len(runner.calls), 1)
 
     def test_invalid_json_raises_flyai_error(self) -> None:
         runner = FakeRunner(CliResult(0, "not json", ""))

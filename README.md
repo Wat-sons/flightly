@@ -291,6 +291,8 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 
 - 每轮只处理 `enabled: true` 的航线
 - 默认使用 FlyAI：每航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
+- FlyAI 只接受首段出发和末段到达与 `config/routes.json` 完全匹配的行程；接口返回附近机场（例如查询 FOC 却返回 JJN）时会被丢弃，不会把其他机场的票价记到当前航线上
+- FlyAI 的 429、`暂无票源` 等临时错误最多重试 3 次（间隔 5s / 10s）；仍失败时保留上一次真实观测
 - FlyAI 当前要求 1 名乘客、CNY、经济舱/商务舱/头等舱；不支持成人以外的乘客类型、多乘客或其他币种，配置不满足时会明确失败
 - 可选使用 Amadeus：每航线一次 Flight Offers Search 请求，最多返回 5 个最低价报价；Access token 在单次运行内复用；HTTP 429 / 5xx 使用 `Retry-After` 或指数退避重试
 - 单条失败保留该航线最后一次成功数据
@@ -309,7 +311,7 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、FlyAI 命令与响应规范化、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 38 项）。
+当前测试覆盖配置校验、FlyAI 命令与响应规范化、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 42 项）。
 
 需要凭证时（FlyAI 默认）：
 
@@ -430,6 +432,7 @@ Output directory: dist
 - 默认 FlyAI provider 当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱；其他配置需要改用 Amadeus
 - FlyAI 默认只查直达/经停；如需把中转票纳入最低价，设置 `FLIGHTLY_FLYAI_JOURNEY_TYPE=all`
 - 当前 TYN → FOC 的当前观测价来自飞猪 `ticketPrice`，最终支付价、税费和优惠以飞猪结算页为准
+- FlyAI 在个别日期可能暂时无票源，或只返回附近机场；此时该轮采集失败并保留上一次真实观测，不会用附近机场的票价替代
 - FlyAI 的免费额度、配额和接口条款可能调整；Key 只放在 GitHub Secrets，不要提交到仓库或前端
 - 采集器不会自动从 FlyAI 回退到 Amadeus；provider 由 `FLIGHTLY_PROVIDER` 显式选择
 - 地图默认自动 fit 所有已映射航线；可拖动、用按钮或 `Ctrl + 滚轮` 探索，并随时重置；不支持双指捏合缩放

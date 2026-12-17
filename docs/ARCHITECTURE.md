@@ -123,6 +123,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - 每轮仅处理 `enabled: true` 航线
 - provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
 - 默认 FlyAI：每航线调用一次 `flyai search-flight`，默认 `journey-type=1`（直达/经停），按价格升序取最低价；当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱
+- FlyAI 结果按首段出发 / 末段到达校验机场；附近机场（如查询 FOC 返回 JJN）会被丢弃；429 / `暂无票源` 最多重试 3 次
 - 可选 Amadeus：每航线 `max=5`；token 单次运行复用；401 时刷新一次；429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
 - 失败线路保留旧数据；记录失败运行摘要
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
@@ -277,6 +278,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 - Python：`python -m unittest discover -s tests -v`
   - 配置校验、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
+  - 机场匹配（拒绝附近机场）、429 / 暂无票源重试
   - provider 选择、统计、提醒状态机、来源隔离
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
