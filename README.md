@@ -16,7 +16,7 @@
 
 没有数据库、Redis、Celery、FastAPI、用户注册、登录、RBAC、微服务或独立服务器。浏览器中没有 GitHub Token。
 
-> **当前仓库状态。** `config/routes.json` 当前有一条监控航线：**太原 TYN → 福州 FOC，2027-01-23**，单程，1 人，经济舱，CNY，`enabled: true`，`targetPrice: null`。`data/latest.json` 有来自 **飞猪 FlyAI** 的真实观测：**CNY 560.00**（2026-12-17T14:29:21Z，北京时间 22:29；HU7623 太原 08:05 → 福州 12:40）；`data/analytics.json` 已有 2 个样本，尚未设置目标价提醒。
+> **当前仓库状态。** `config/routes.json` 当前有 5 条监控航线：**TYN → FOC（1/23）、SJW → FOC（1/30）、WUH → FOC（2/6）、TYN → XMN（1/30）、SJW → XMN（2/6）**，均为单程、1 人、经济舱、CNY、`enabled: true`、`targetPrice: null`。2026-12-17 22:41 已用 **飞猪 FlyAI** 采集到 5 条真实观测：TYN→FOC ¥560、SJW→FOC ¥610、WUH→FOC ¥530、TYN→XMN ¥650、SJW→XMN ¥970；采集计划以 TYN→FOC 为 60% 主航线，其余各 10%（见“采集计划”）。`data/analytics.json` 记录每次运行，尚未设置目标价提醒。
 
 ---
 
@@ -187,7 +187,7 @@
 5. 在 `Settings → Actions → General` 中确认 Workflow permissions 允许读写。
 6. 开启仓库 **Issues**，价格提醒以 Issue 形式投递。
 7. 编辑 `config/routes.json`，或在页面 Routes 中导入 / 添加 / 修改后导出并提交。
-8. 在 Actions 中手动运行 **Collect fares** 验证一次。定时由外部 cron-job.org 通过 `workflow_dispatch` 触发：UTC 每 15 分钟 96 次 + `00:07 / 06:07 / 12:07 / 18:07 UTC` 4 次补点，计划 100 次/天；GitHub 自带的 `schedule` 已关闭。配置见下方“外部定时器”。
+8. 在 Actions 中手动运行 **Collect fares** 验证一次。定时由外部 cron-job.org 通过 `workflow_dispatch` 触发：UTC 每 15 分钟 96 次 + `00:07 / 06:07 / 12:07 / 18:07 UTC` 4 次补点，计划 100 次/天；每次触发按 `config/collection-plan.json` 只查一条航线，TYN→FOC 占 60% 槽位，其余四条各 10%。GitHub 自带的 `schedule` 已关闭。配置见下方“外部定时器”。
 9. 等待 **Deploy to GitHub Pages** 完成，或手动运行该工作流。
 
 站点通常位于：
@@ -204,6 +204,12 @@ GitHub 自带的 `schedule` 对新仓库可能延迟数小时，且无法保证 
 - `FLIGHTLY 4x top-up`：UTC `00:07 / 06:07 / 12:07 / 18:07`，4 次/天
 - 合计 **100 次/天**
 
+每次触发只查询一条航线，由 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中轮转：
+
+- `TYN → FOC`：6/10 槽位 → 60 次/天，约 25 分钟一次
+- 其余四条：各 1/10 槽位 → 各 10 次/天，约 2.5 小时一次
+- 100 次触发 × 1 条航线 = **100 次 FlyAI 调用/天**，不会因为增加航线而超预算
+
 Job 配置口径：
 
 - URL：`https://api.github.com/repos/Wat-sons/flightly/actions/workflows/collect.yml/dispatches`
@@ -216,24 +222,15 @@ Job 配置口径：
 
 ### 当前航线
 
-```json
-{
-  "id": "tyn-foc-20270123",
-  "label": "太原 → 福州 · 1月23日",
-  "origin": "TYN",
-  "destination": "FOC",
-  "departureDate": "2027-01-23",
-  "returnDate": null,
-  "tripType": "one_way",
-  "passengers": 1,
-  "cabin": "ECONOMY",
-  "targetPrice": null,
-  "currency": "CNY",
-  "enabled": true
-}
-```
+| ID | 航线 | 日期 | 采集份额 |
+| --- | --- | --- | --- |
+| `tyn-foc-20270123` | 太原 TYN → 福州 FOC | 2027-01-23 | 60%（60 次/天） |
+| `sjw-foc-20270130` | 石家庄 SJW → 福州 FOC | 2027-01-30 | 10%（10 次/天） |
+| `wuh-foc-20270206` | 武汉 WUH → 福州 FOC | 2027-02-06 | 10%（10 次/天） |
+| `tyn-xmn-20270130` | 太原 TYN → 厦门 XMN | 2027-01-30 | 10%（10 次/天） |
+| `sjw-xmn-20270206` | 石家庄 SJW → 厦门 XMN | 2027-02-06 | 10%（10 次/天） |
 
-福州 → 太原没有同时加入。需要在页面 Routes 或 `config/routes.json` 里自行新增；新增后必须导出 / 提交，下一次采集才会读取。
+福州 → 太原没有加入。新增航线需同时更新 `config/routes.json` 和 `config/collection-plan.json`；提交后下一次采集才会读取。
 
 ### 测试数据与真实数据
 
@@ -248,7 +245,7 @@ Job 配置口径：
 
 ## 航线配置
 
-`config/routes.json` 是唯一配置输入。示例与当前仓库中的 TYN → FOC 一致（见上）。
+`config/routes.json` 是航线配置输入；`config/collection-plan.json` 是采集份额输入。
 
 | 字段 | 规则 |
 | --- | --- |
@@ -308,8 +305,8 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 ## 采集行为
 
 - 每轮只处理 `enabled: true` 的航线
-- 定时由外部 cron-job.org 触发 `workflow_dispatch`：**96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）；单航线每轮最多 1 次 FlyAI 调用。GitHub 自带 schedule 已关闭；外部服务/GitHub 排队仍可能影响实际次数
-- 默认使用 FlyAI：每航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
+- 定时由外部 cron-job.org 触发 `workflow_dispatch`：**96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）。每次 workflow 触发先由 `collector.plan` 按 `github.run_number` 从 `config/collection-plan.json` 选出 **1 条航线**，因此每轮最多 1 次 FlyAI 调用、每天最多 100 次调用；GitHub 自带 schedule 已关闭，外部服务/GitHub 排队仍可能影响实际次数
+- 默认使用 FlyAI：每轮对选中航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
 - FlyAI 查询使用本地机场目录中的**完整机场名**（例如 `Fuzhou Changle International Airport`），而不是 IATA 代码；只用 `FOC` 代码时接口可能把目的地解析到附近机场 JJN，用完整机场名可正确返回 FOC 航班
 - FlyAI 只接受首段出发和末段到达与 `config/routes.json` 完全匹配的行程；接口返回附近机场时仍会被丢弃，不会把其他机场的票价记到当前航线上
 - FlyAI 的 429、`暂无票源` 等临时错误本地默认最多重试 3 次（间隔 5s / 10s）；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，每轮最多消耗 1 次调用，避免突破每天 100 次的预算；仍失败时保留上一次真实观测
@@ -331,7 +328,7 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 44 项）。
+当前测试覆盖配置校验、采集计划轮转、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、路由过滤、失败保留、运行摘要、存储去重和通知文案（共 48 项）。
 
 需要凭证时（FlyAI 默认）：
 
@@ -437,11 +434,11 @@ Output directory: dist
 使用真实构建产物在 Chrome 中验收了三种数据状态和多个宽度（1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320）：
 
 - **状态 A**：0 条航线 —— 世界地图 + 空状态 CTA + 三步说明
-- **状态 B**：当前仓库的 1 条航线（TYN → FOC，有 1 条 FlyAI 真实观测）
+- **状态 B**：当前仓库的 5 条航线（5 条 FlyAI 真实观测，含不同日期；TYN→FOC 为 60% 主航线）
 - **状态 C**：本地夹具 5 条航线 / 5 条历史序列（含暂停航线和最近采集失败），仅用于设计和交互验证，**夹具数据未提交到仓库**
 - **跨区域夹具**：跨太平洋（TYN → SFO、NRT → LAX）、欧洲—美国、全球多洲，用于验证最小经度弧、投影旋转和世界视图回退；同样未提交夹具数据
 
-验收细节与截图见 [`docs/VISUAL_QA.md`](docs/VISUAL_QA.md)。地图标签与票价气泡经过碰撞检测；在窄屏上自动切换为三字码标签并隐藏气泡。拖动平移、`+ / −` 缩放、`Ctrl + 滚轮`、重置视图、Hover 卡、抽屉、目标价编辑、暂停、删除、导入 / 导出、Settings 刷新、错误屏和 404 均有实际浏览器操作记录。
+验收细节与截图见 [`docs/VISUAL_QA.md`](docs/VISUAL_QA.md)。地图标签与票价气泡经过碰撞检测；航线超过 3 条时只常显选中航线的票价气泡，避免同区域航线把气泡堆成一列（其余票价仍显示在列表、Hover 卡和详情中）；在窄屏上自动切换为三字码标签并隐藏气泡。拖动平移、`+ / −` 缩放、`Ctrl + 滚轮`、重置视图、Hover 卡、抽屉、目标价编辑、暂停、删除、导入 / 导出、Settings 刷新、错误屏和 404 均有实际浏览器操作记录。
 
 ---
 
@@ -451,10 +448,10 @@ Output directory: dist
 - 价格是观测时点的报价，不代表实时可订或当前库存
 - 默认 FlyAI provider 当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱；其他配置需要改用 Amadeus
 - FlyAI 默认只查直达/经停；如需把中转票纳入最低价，设置 `FLIGHTLY_FLYAI_JOURNEY_TYPE=all`
-- 当前 TYN → FOC 的当前观测价来自飞猪 `ticketPrice`，最终支付价、税费和优惠以飞猪结算页为准
+- 当前各航线的当前观测价来自飞猪 `ticketPrice`，最终支付价、税费和优惠以飞猪结算页为准
 - FlyAI 在个别日期可能暂时无票源，或只返回附近机场；查询会使用完整机场名避免代码被解析成附近机场；如果仍无匹配报价，该轮采集失败并保留上一次真实观测，不会用附近机场的票价替代
 - FlyAI 的免费额度、配额和接口条款可能调整；Key 只放在 GitHub Secrets，不要提交到仓库或前端
-- 100 次/天是单航线、单次调用的计划值；多航线会按航线数增加调用。100 次/天也会产生约 100 条观测/天和约每天 100 次 Pages 部署（约 4 次/小时），日志与图表会明显变密
+- 100 次/天是**全部航线合计**的计划值：由采集计划把 100 个触发槽分给 5 条航线（60/10/10/10/10），每次触发只调用一次 FlyAI；单航线不会拿到 100 次/天。当前仍产生约 100 次 workflow run / Pages 部署/天（约 4 次/小时），日志与图表会明显变密
 - 定时依赖 cron-job.org 和 GitHub workflow 调度；`100 次/天` 是计划值，外部服务或 GitHub 排队时仍可能少于 100
 - 采集器不会自动从 FlyAI 回退到 Amadeus；provider 由 `FLIGHTLY_PROVIDER` 显式选择
 - 地图默认自动 fit 所有已映射航线；可拖动、用按钮或 `Ctrl + 滚轮` 探索，并随时重置；不支持双指捏合缩放

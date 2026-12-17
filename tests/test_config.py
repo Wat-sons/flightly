@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class ConfigTests(unittest.TestCase):
     def test_repository_route_is_valid_and_enabled(self) -> None:
         routes = load_routes(ROOT / "config" / "routes.json")
-        self.assertEqual(len(routes), 1)
+        self.assertEqual(len(routes), 5)
         route = routes[0]
         self.assertEqual(route.id, "tyn-foc-20270123")
         self.assertEqual((route.origin, route.destination), ("TYN", "FOC"))
@@ -24,6 +24,30 @@ class ConfigTests(unittest.TestCase):
         self.assertIsNone(route.target_price)
         self.assertEqual(route.currency, "CNY")
         self.assertTrue(route.enabled)
+        expected = {
+            "tyn-foc-20270123": ("TYN", "FOC", "2027-01-23"),
+            "sjw-foc-20270130": ("SJW", "FOC", "2027-01-30"),
+            "wuh-foc-20270206": ("WUH", "FOC", "2027-02-06"),
+            "tyn-xmn-20270130": ("TYN", "XMN", "2027-01-30"),
+            "sjw-xmn-20270206": ("SJW", "XMN", "2027-02-06"),
+        }
+        self.assertEqual(
+            {
+                item.id: (
+                    item.origin,
+                    item.destination,
+                    item.departure_date.isoformat(),
+                )
+                for item in routes
+            },
+            expected,
+        )
+        for item in routes:
+            self.assertEqual(item.trip_type, "one_way")
+            self.assertIsNone(item.return_date)
+            self.assertIsNone(item.target_price)
+            self.assertEqual(item.currency, "CNY")
+            self.assertTrue(item.enabled)
 
     def _load(self, value: object):
         with tempfile.TemporaryDirectory() as directory:

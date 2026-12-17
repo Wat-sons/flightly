@@ -727,6 +727,7 @@ export function AtlasMap({
     : views.filter((route) => !mappedIds.has(route.id)).length;
   const hoveredRoute = drawRoutes.find((route) => route.hovered) ?? null;
   const hasRoutes = views.length > 0;
+  const showAllFareChips = drawRoutes.length <= 3;
   const failedIds = new Set(summary.lastRun?.failedRouteIds ?? []);
   const hasFailedRoute = views.some(
     (route) =>
@@ -1010,6 +1011,9 @@ export function AtlasMap({
             const waiting = route.waiting;
             const paused = route.paused;
             const selected = route.selected;
+            if (!selected && !showAllFareChips) {
+              return null;
+            }
             const failed =
               route.view.enabled &&
               route.view.currentPrice !== null &&

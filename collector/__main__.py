@@ -176,7 +176,27 @@ def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
         print(f"::error title=FLIGHTLY configuration::{exc}")
         return 2
 
-    enabled_routes = [route for route in routes if route.enabled]
+    requested_ids = [
+        part.strip()
+        for part in environment.get("FLIGHTLY_ROUTE_IDS", "").split(",")
+        if part.strip()
+    ]
+    if requested_ids:
+        known_ids = {route.id for route in routes}
+        unknown_ids = [route_id for route_id in requested_ids if route_id not in known_ids]
+        if unknown_ids:
+            message = f"unknown FLIGHTLY_ROUTE_IDS: {', '.join(unknown_ids)}"
+            LOGGER.error(message)
+            print(f"::error title=FLIGHTLY configuration::{message}")
+            return 2
+        requested_set = set(requested_ids)
+        enabled_routes = [
+            route
+            for route in routes
+            if route.enabled and route.id in requested_set
+        ]
+    else:
+        enabled_routes = [route for route in routes if route.enabled]
     captured_at = now or utc_now()
     previous_latest = load_json(
         data_dir / "latest.json",

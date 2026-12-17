@@ -12,5 +12,61 @@
     "targetPrice": null,
     "currency": "CNY",
     "enabled": true
+  },
+  {
+    "id": "sjw-foc-20270130",
+    "label": "石家庄 → 福州 · 1月30日",
+    "origin": "SJW",
+    "destination": "FOC",
+    "departureDate": "2027-01-30",
+    "returnDate": null,
+    "tripType": "one_way",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": null,
+    "currency": "CNY",
+    "enabled": true
+  },
+  {
+    "id": "wuh-foc-20270206",
+    "label": "武汉 → 福州 · 2月6日",
+    "origin": "WUH",
+    "destination": "FOC",
+    "departureDate": "2027-02-06",
+    "returnDate": null,
+    "tripType": "one_way",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": null,
+    "currency": "CNY",
+    "enabled": true
+  },
+  {
+    "id": "tyn-xmn-20270130",
+    "label": "太原 → 厦门 · 1月30日",
+    "origin": "TYN",
+    "destination": "XMN",
+    "departureDate": "2027-01-30",
+    "returnDate": null,
+    "tripType": "one_way",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": null,
+    "currency": "CNY",
+    "enabled": true
+  },
+  {
+    "id": "sjw-xmn-20270206",
+    "label": "石家庄 → 厦门 · 2月6日",
+    "origin": "SJW",
+    "destination": "XMN",
+    "departureDate": "2027-02-06",
+    "returnDate": null,
+    "tripType": "one_way",
+    "passengers": 1,
+    "cabin": "ECONOMY",
+    "targetPrice": null,
+    "currency": "CNY",
+    "enabled": true
   }
 ]

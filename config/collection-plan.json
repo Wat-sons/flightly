@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "description": "10-slot weighted rotation; 100 cron triggers/day = 60 primary + 10 each secondary.",
+  "sequence": [
+    "tyn-foc-20270123",
+    "tyn-foc-20270123",
+    "sjw-foc-20270130",
+    "tyn-foc-20270123",
+    "wuh-foc-20270206",
+    "tyn-foc-20270123",
+    "tyn-xmn-20270130",
+    "tyn-foc-20270123",
+    "sjw-xmn-20270206",
+    "tyn-foc-20270123"
+  ]
+}

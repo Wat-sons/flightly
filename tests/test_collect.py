@@ -72,15 +72,26 @@ def _flyai_offer(price: float) -> dict:
 class FakeFlyAI:
     fail = False
     init_kwargs: dict | None = None
+    search_calls = 0
 
     def __init__(self, *args, **kwargs) -> None:
         FakeFlyAI.init_kwargs = dict(kwargs)
         self.source = "fliggy_flyai"
 
     def search(self, route):
+        FakeFlyAI.search_calls += 1
         if self.fail:
             raise FlyAIError("simulated FlyAI outage")
-        return [_flyai_offer(548.0)]
+        return [
+            {
+                "flightId": (
+                    f"MU6249:{route.origin}-{route.destination}:"
+                    f"{route.departure_date.isoformat()} 17:40:00"
+                ),
+                "price": 548.0,
+                "currency": "CNY",
+            }
+        ]
 
 
 class CollectTests(unittest.TestCase):
@@ -169,6 +180,7 @@ class FlyAIProviderTests(unittest.TestCase):
     def setUp(self) -> None:
         FakeFlyAI.fail = False
         FakeFlyAI.init_kwargs = None
+        FakeFlyAI.search_calls = 0
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         (self.root / "config").mkdir()
@@ -181,6 +193,7 @@ class FlyAIProviderTests(unittest.TestCase):
         self.env = {
             "FLIGHTLY_PROVIDER": "flyai",
             "FLYAI_API_KEY": "test-key",
+            "FLIGHTLY_ROUTE_IDS": self.route_id,
         }
         self.patch = patch.object(collect_main, "ROOT", self.root)
         self.flyai_patch = patch.object(collect_main, "FlyAIClient", FakeFlyAI)
@@ -237,6 +250,18 @@ class FlyAIProviderTests(unittest.TestCase):
         assert FakeFlyAI.init_kwargs is not None
         self.assertEqual(FakeFlyAI.init_kwargs["retry_attempts"], 1)
         self.assertEqual(FakeFlyAI.init_kwargs["retry_delay"], 0.25)
+
+    def test_flyai_route_filter_queries_only_selected_route(self) -> None:
+        self.env["FLIGHTLY_ROUTE_IDS"] = "sjw-foc-20270130"
+
+        code, output = self._run_collect(self.env)
+
+        self.assertEqual(code, 0, output)
+        latest = json.loads((self.root / "data" / "latest.json").read_text(encoding="utf-8"))
+        statuses = {route["routeId"]: route["status"] for route in latest["routes"]}
+        self.assertEqual(statuses["tyn-foc-20270123"], "pending")
+        self.assertEqual(statuses["sjw-foc-20270130"], "observed")
+        self.assertEqual(FakeFlyAI.search_calls, 1)
 
     def test_default_provider_is_flyai_and_requires_key(self) -> None:
         code, output = self._run_collect({})

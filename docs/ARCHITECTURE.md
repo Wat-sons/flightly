@@ -21,7 +21,11 @@ FLIGHTLY 是一个单用户、配置驱动的机票价格观测图集。GitHub �
 cron-job.org (external, 100/day)
         │ workflow_dispatch
         ▼
-GitHub Actions ──► collector ◄── config/routes.json
+GitHub Actions ──► collector.plan ──► 选 1 条航线
+        │                  ▲
+        │                  └── config/collection-plan.json
+        │
+        ├──► collector ◄── config/routes.json
         │                 │
         │                 ├──► FlyAI CLI (Fliggy MCP, default)
         │                 └──► Amadeus Flight Offers Search (optional)
@@ -52,12 +56,15 @@ GitHub Actions ──► collector ◄── config/routes.json
 
 GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延迟数小时，且无法保证次数。外部 cron-job.org 的两个 job 通过 `workflow_dispatch` 触发采集（96 + 4 = 100 次/天），job header 中保存一个 GitHub token；建议使用仅限本仓库 `Actions: Read and write` 的 fine-grained token。GitHub 侧只保留 `workflow_dispatch`。
 
+每次触发只查一条航线：`collector/plan.py` 用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中轮转，默认这是 60% TYN→FOC + 四条各 10%。这样 100 次触发 = 100 次 FlyAI 调用/天，不随航线数量增加。每个触发仍会产生一次 workflow run、一个运行摘要和一次 Pages 部署。
+
 ## 模块边界
 
 | 单元 | 职责 | 不负责 |
 | --- | --- | --- |
 | `collector/config.py` | 校验输入配置 | 后台管理 |
 | `collector/__main__.py` | provider 选择、采集循环、运行摘要、数据落盘 | 具体 API 协议 |
+| `collector/plan.py` | 从采集计划与 run number 解析本轮航线 | 采集、存储 |
 | `collector/flyai.py` | 调用 FlyAI CLI、构造参数、规范化飞猪报价 | 存储、统计、UI |
 | `collector/amadeus.py` | 可选 Amadeus API 调用、令牌、限流重试、报价规范化 | 存储、统计、UI |
 | `collector/analytics.py` | 从历史记录计算统计、过滤当前来源 | 抓取、渲染 |
@@ -83,26 +90,9 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 ### 输入
 
-`config/routes.json` 是唯一输入。航线使用稳定 `id`。`enabled` 决定是否查询。页面 Route Studio 的修改先进入浏览器本地工作副本；导出后由用户替换 `config/routes.json` 并提交。
+`config/routes.json` 是航线输入；`config/collection-plan.json` 是采集份额输入。航线使用稳定 `id`。`enabled` 决定是否查询。页面 Route Studio 的修改先进入浏览器本地工作副本；导出后由用户替换 `config/routes.json` 并提交。
 
-仓库当前只有一条启用航线：
-
-```json
-{
-  "id": "tyn-foc-20270123",
-  "label": "太原 → 福州 · 1月23日",
-  "origin": "TYN",
-  "destination": "FOC",
-  "departureDate": "2027-01-23",
-  "returnDate": null,
-  "tripType": "one_way",
-  "passengers": 1,
-  "cabin": "ECONOMY",
-  "targetPrice": null,
-  "currency": "CNY",
-  "enabled": true
-}
-```
+仓库当前有 5 条启用航线：TYN→FOC（2027-01-23，60% 槽位）、SJW→FOC（2027-01-30）、WUH→FOC（2027-02-06）、TYN→XMN（2027-01-30）、SJW→XMN（2027-02-06），后四条各 10% 槽位。完整表见 README “当前航线”。
 
 ### 输出
 
@@ -119,20 +109,22 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 **`data/history/<routeId>.jsonl`**：每次成功采集一行。字段包括 `observationId`、`capturedAt`、`routeId`、`source`、`currency`、`price`、`flightId`、`offers`。相同观测 ID 不重复写入。
 
-仓库当前的数据状态：`routes.json` 有一条 TYN → FOC；`latest.json` 已有一条来自 `fliggy_flyai` 的观测（CNY 548.00）；`analytics.json` 有对应的 1 个样本和运行记录。没有真实观测时，页面不会绘制任何合成价格。
+仓库当前的数据状态（2026-12-17 22:41）：`routes.json` 有五条航线；`latest.json` 五条均为 `fliggy_flyai` 真实观测（TYN→FOC ¥560、SJW→FOC ¥610、WUH→FOC ¥530、TYN→XMN ¥650、SJW→XMN ¥970）；`analytics.json` 记录对应样本和运行摘要。没有真实观测时，页面不会绘制任何合成价格。
 
 ## 采集策略
 
 - 外部 cron-job.org 触发 `workflow_dispatch`：UTC 每 15 分钟一次共 96 次，另加 4 次补点，计划 100 次/天；GitHub 自带 schedule 已关闭；cron-job.org 免费版约 100 次执行/天，实际仍可能受外部服务与 GitHub 排队影响；支持手动触发
-- 单航线每轮最多 1 次 FlyAI 调用；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，本地默认 3 次重试
-- 每轮仅处理 `enabled: true` 航线
+- 每次触发用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中选 1 条航线；默认 TYN→FOC 6 槽、其余 4 条各 1 槽 → 60/10/10/10/10 次/天
+- 每轮最多 1 次 FlyAI 调用；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，本地默认 3 次重试
+- 每轮仅处理选中且 `enabled: true` 的航线；`FLIGHTLY_ROUTE_IDS` 可显式覆盖选择（本地全量采集可留空）；计划中的未知 ID 会报错
 - provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
-- 默认 FlyAI：每航线调用一次 `flyai search-flight`，默认 `journey-type=1`（直达/经停），按价格升序取最低价；当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱
+- 默认 FlyAI：每轮对选中航线调用一次 `flyai search-flight`，默认 `journey-type=1`（直达/经停），按价格升序取最低价；当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱
 - FlyAI 查询把 IATA 代码映射为本地机场目录中的完整机场名（如 `Fuzhou Changle International Airport`），避免接口把 FOC 解析为附近 JJN；结果仍按首段出发 / 末段到达校验机场，附近机场会被丢弃
 - 429 / `暂无票源` 本地默认最多重试 3 次，定时 workflow 只调用 1 次以守住每天 100 次预算
 - 可选 Amadeus：每航线 `max=5`；token 单次运行复用；401 时刷新一次；429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
 - 失败线路保留旧数据；记录失败运行摘要
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
+- 单航线轮转下，每次运行摘要的 `activeRouteCount` 为该轮实际查询的 1 条；未查询航线沿用既有数据
 - 没有 Git 差异就不提交
 
 运行摘要中的 `successCount`、`failureCount`、`successRouteIds`、`failedRouteIds` 和 `complete` 是前端 Collection Journal 中 Collection 事件的真实来源；前端不根据价格记录猜测采集是否完整。
@@ -283,7 +275,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 ## 测试与验证
 
 - Python：`python -m unittest discover -s tests -v`
-  - 配置校验、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
+- 配置校验、采集计划轮转、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
   - 机场匹配（拒绝附近机场）、429 / 暂无票源重试
   - provider 选择、统计、提醒状态机、来源隔离
   - 采集流程、失败保留、运行摘要
@@ -291,14 +283,14 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
 - 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
-  - 状态 B：当前单条 TYN → FOC（1 条 FlyAI 观测）
+- 状态 B：当前 5 条航线（5 条 FlyAI 真实观测；TYN→FOC 为主航线）
   - 状态 C：本地 5 航线夹具，含历史、目标、暂停和最近采集失败
   - 跨区域夹具：跨太平洋、欧洲—美国、全球多洲；验证最小经度弧、投影旋转、世界视图回退
   - 地图标签 / 票价气泡碰撞、紧凑模式、控件不压标签、横向溢出
   - 拖动平移、按钮缩放、`Ctrl + 滚轮`、重置、视口限制、离屏标签 / 气泡过滤
   - Hover 卡、航线档案抽屉、目标编辑、暂停、删除、重置
   - 导入 JSON 校验、导出下载、Settings 刷新、语言切换、404、错误屏
-- 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 保留当前 TYN → FOC 的真实 FlyAI 观测。
+- 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 只保留当前 5 条航线的真实 FlyAI 观测。
 
 ## 升级触发条件
 
