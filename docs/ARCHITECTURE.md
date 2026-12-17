@@ -63,7 +63,7 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
-| `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、Hover 卡 | 价格计算 |
+| `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、拖动/缩放、Hover 卡 | 价格计算 |
 | `src/components/AtlasDrawer.tsx` | 右侧抽屉的焦点管理、关闭、滚动锁 | 页面业务 |
 | `src/components/RouteDossier.tsx` | 地图点击后的深度航线摘要 | 数据读取 |
 | `src/components/PriceChart.tsx` | 深色价格图表与统计读数 | 历史抓取 |
@@ -208,16 +208,19 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 
 - 底图：`src/data/world-countries-110m.json`（Natural Earth 110m，经 world-atlas 提取）
 - 机场：`src/data/airports.json`（OurAirports，去重后 9,052 个 IATA 机场）
-- 投影：`d3-geo` 的 `geoNaturalEarth1`；有航线时 `fitExtent` 到航线包围盒，空状态时适配全球
+- 投影：`d3-geo` 的 `geoNaturalEarth1`；有航线时计算覆盖所有机场的最小经度弧并旋转投影，跨太平洋航线不会被拉到欧洲/大西洋一侧；经度跨度超过 180° 或纬度跨度过大时回退世界视图；空状态适配全球
 - 航线：二次贝塞尔弧线；选中珊瑚、监测青绿、暂停虚线；当前观测可带方向箭头
 - 标签：机场节点 + 城市标签 + 轻量票价气泡
-- 交互：Hover 卡、点击打开档案、选中切换、图例、空状态 CTA、HUD
+- 交互：Hover 卡、点击打开档案、选中切换、图例、空状态 CTA、HUD、拖动平移、`+ / −` 缩放、`Ctrl + 滚轮`、重置视图
 - 布局：对标签和票价气泡做屏幕空间碰撞规避；窄屏地图宽度 `< 640px` 时只显示三字码标签并隐藏票价气泡
+- 视图：在基础 fit 之上维护 `{ k, tx, ty }` 视图状态，投影按 `k * base + pan` 重新计算，标签/节点/航线保持清晰的固定字号与线宽
+- 约束：平移限制在投影后的世界范围内；缩放范围 1×–6×；路线集合或地图尺寸变化时重置到自动 fit；平移/缩放后离开视野的标签和票价气泡自动隐藏
+- 移动端：地图内 `touch-action: none` 用于平移，页面滚动需从地图外开始；不实现双指捏合，使用 `+ / −` 控件
 - 底图与标签均不使用在线字体或网络图片
 
 机场目录通过动态 `import()` 独立分包。`main.tsx` 在首屏并行预热目录，避免地图先显示世界再跳到航线范围的明显跳动。机场目录损坏或加载失败时，地图保留提示，航线仍在下方列表中。
 
-地图目前不提供拖拽 / 缩放：它自动适配航线包围盒或世界视图，优先保证手机上的页面滚动和触控点击不被地图手势吞掉。这是一项明确的取舍，不是遗漏。
+地图控件放在左上角标题下方，包含放大、缩小、重置和「拖动浏览」提示，按钮有 `aria-label` 与快捷键说明。拖动可以从地图背景开始；从航线命中区或价格气泡上按下不会误触发平移，点击仍打开航线档案。
 
 ### 状态与空态
 
@@ -264,7 +267,6 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | 用户系统 / RBAC | 只有一个所有者 |
 | 浏览器直连 GitHub API 读取私有仓库 | 会暴露 Token；静态资源本身还需要访问控制 |
 | 在线地图瓦片 / 地图 SDK | 需要 API Key、外网依赖和额外配额；本地 TopoJSON 已满足航线图需求 |
-| 地图拖拽 / 缩放 | 会与手机滚动和点击手势冲突；自动 fit 已覆盖个人航线量级 |
 | 用模拟价格填满首屏 | 会误导价格判断 |
 
 ## 测试与验证
@@ -275,11 +277,13 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
-- 浏览器：实际运行构建产物，在 1440 / 1024 / 768 / 640 / 390 / 320 宽度检查
+- 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
   - 状态 B：当前单条 TYN → FOC（pending）
   - 状态 C：本地 5 航线夹具，含历史、目标、暂停和最近采集失败
-  - 地图标签 / 票价气泡碰撞、紧凑模式、横向溢出
+  - 跨区域夹具：跨太平洋、欧洲—美国、全球多洲；验证最小经度弧、投影旋转、世界视图回退
+  - 地图标签 / 票价气泡碰撞、紧凑模式、控件不压标签、横向溢出
+  - 拖动平移、按钮缩放、`Ctrl + 滚轮`、重置、视口限制、离屏标签 / 气泡过滤
   - Hover 卡、航线档案抽屉、目标编辑、暂停、删除、重置
   - 导入 JSON 校验、导出下载、Settings 刷新、语言切换、404、错误屏
 - 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 只保留当前单条 pending 航线。
@@ -292,6 +296,6 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - 大规模航线、复杂查询或高并发读取
 - 实时搜索、下单或交易能力
 - 数据文件体积影响克隆、构建或加载
-- 需要地图上的实时交通 / 航班轨迹 / 缩放浏览
+- 需要地图上的实时交通 / 航班轨迹 / 离线矢量瓦片 / 多图层叠加
 
 届时可以保持接口边界，把 `collector` 的存储实现替换为数据库、把静态 `dataService` 换成只读 API；页面和规则不需要推倒重来。

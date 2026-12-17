@@ -1,10 +1,12 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
 import {
@@ -13,6 +15,7 @@ import {
   ArrowUpRight,
   Minus,
   Plus,
+  RotateCcw,
 } from "lucide-react";
 import {
   geoGraticule10,
@@ -103,6 +106,24 @@ interface MapLabel {
   hovered: boolean;
 }
 
+interface MapView {
+  k: number;
+  tx: number;
+  ty: number;
+}
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startTx: number;
+  startTy: number;
+}
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 6;
+const DEFAULT_VIEW: MapView = { k: 1, tx: 0, ty: 0 };
+
 interface AtlasMapProps {
   views: RouteView[];
   selectedRouteId: string | null;
@@ -185,20 +206,55 @@ function boundsPolygon(
   };
 }
 
+function longitudeArc(lons: number[]): { center: number; span: number } {
+  const normalized = lons
+    .map((lon) => ((lon % 360) + 360) % 360)
+    .sort((left, right) => left - right);
+  let largestGap = -1;
+  let gapIndex = 0;
+  for (let index = 0; index < normalized.length; index += 1) {
+    const next =
+      index + 1 < normalized.length
+        ? normalized[index + 1]
+        : normalized[0] + 360;
+    const gap = next - normalized[index];
+    if (gap > largestGap) {
+      largestGap = gap;
+      gapIndex = index;
+    }
+  }
+  const start = normalized[(gapIndex + 1) % normalized.length];
+  const span = 360 - largestGap;
+  return { center: start + span / 2, span };
+}
+
 function fitProjection(
   width: number,
   height: number,
   mapped: MappedRoute[],
 ): GeoProjection {
   const projection = geoNaturalEarth1();
+  const compact = width < 640;
+  const padding = {
+    left: compact ? 24 : 54,
+    right: compact ? 24 : 54,
+    top: compact ? 128 : 120,
+    bottom: compact ? 92 : 84,
+  };
+  const routeExtent: [[number, number], [number, number]] = [
+    [padding.left, padding.top],
+    [
+      Math.max(padding.left + 80, width - padding.right),
+      Math.max(padding.top + 80, height - padding.bottom),
+    ],
+  ];
+  const worldExtent: [[number, number], [number, number]] = [
+    [14, 14],
+    [Math.max(30, width - 14), Math.max(30, height - 14)],
+  ];
+
   if (mapped.length === 0 || width < 40 || height < 40) {
-    return projection.fitExtent(
-      [
-        [14, 14],
-        [Math.max(30, width - 14), Math.max(30, height - 14)],
-      ],
-      { type: "Sphere" },
-    );
+    return projection.fitExtent(worldExtent, { type: "Sphere" });
   }
 
   const lons: number[] = [];
@@ -207,49 +263,42 @@ function fitProjection(
     lons.push(route.origin.lon, route.destination.lon);
     lats.push(route.origin.lat, route.destination.lat);
   }
-  let minLon = Math.min(...lons);
-  let maxLon = Math.max(...lons);
-  let minLat = Math.min(...lats);
-  let maxLat = Math.max(...lats);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const arc = longitudeArc(lons);
 
-  // Long routes across the antimeridian are better shown in the world view.
-  if (maxLon - minLon > 180 || maxLat - minLat > 140) {
-    return projection.fitExtent(
-      [
-        [14, 14],
-        [Math.max(30, width - 14), Math.max(30, height - 14)],
-      ],
-      { type: "Sphere" },
-    );
+  // Wide or polar route sets are easier to read in a full-world view.
+  if (arc.span > 180 || maxLat - minLat > 140) {
+    return projection.fitExtent(routeExtent, { type: "Sphere" });
   }
 
-  const centerLon = (minLon + maxLon) / 2;
   const centerLat = (minLat + maxLat) / 2;
-  const spanLon = Math.max(maxLon - minLon, 28);
+  const spanLon = Math.max(arc.span, 28);
   const spanLat = Math.max(maxLat - minLat, 20);
-  minLon = centerLon - spanLon / 2;
-  maxLon = centerLon + spanLon / 2;
-  minLat = Math.max(centerLat - spanLat / 2, -72);
-  maxLat = Math.min(centerLat + spanLat / 2, 82);
+  const minLon = arc.center - spanLon / 2;
+  const maxLon = arc.center + spanLon / 2;
+  const minFitLat = Math.max(centerLat - spanLat / 2, -72);
+  const maxFitLat = Math.min(centerLat + spanLat / 2, 82);
 
-  const compact = width < 640;
-  const padding = {
-    left: compact ? 24 : 54,
-    right: compact ? 24 : 54,
-    top: compact ? 116 : 104,
-    bottom: compact ? 92 : 84,
-  };
-  const extent: [[number, number], [number, number]] = [
-    [padding.left, padding.top],
-    [
-      Math.max(padding.left + 80, width - padding.right),
-      Math.max(padding.top + 80, height - padding.bottom),
-    ],
-  ];
-  return projection.fitExtent(
-    extent,
-    boundsPolygon(minLon, minLat, maxLon, maxLat),
-  );
+  // Rotate the projection so a trans-Pacific route set can be centered on the
+  // date line instead of wrapping around the long way through Europe.
+  return geoNaturalEarth1()
+    .rotate([-arc.center, 0])
+    .fitExtent(
+      routeExtent,
+      boundsPolygon(minLon, minFitLat, maxLon, maxFitLat),
+    );
+}
+
+function applyView(base: GeoProjection, view: MapView): GeoProjection {
+  return geoNaturalEarth1()
+    .rotate(base.rotate())
+    .center(base.center())
+    .scale(base.scale() * view.k)
+    .translate([
+      base.translate()[0] * view.k + view.tx,
+      base.translate()[1] * view.k + view.ty,
+    ]);
 }
 
 function routeColor(route: DrawRoute): string {
@@ -276,6 +325,9 @@ export function AtlasMap({
   const size = useMapSize(sectionRef);
   const { catalog, failed } = useAirportCatalog(views.length > 0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [view, setView] = useState<MapView>(DEFAULT_VIEW);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<DragState | null>(null);
 
   const isEmpty = views.length === 0;
   const loadingRoutes = views.length > 0 && !catalog && !failed;
@@ -293,11 +345,112 @@ export function AtlasMap({
         : [],
     [catalog, views],
   );
+  const canExplore = mapped.length > 0;
 
-  const projection = useMemo(
+  const baseProjection = useMemo(
     () => fitProjection(size.width, size.height, mapped),
     [mapped, size.width, size.height],
   );
+  const worldBounds = useMemo(
+    () =>
+      geoPath(baseProjection).bounds({ type: "Sphere" }) as [
+        [number, number],
+        [number, number],
+      ],
+    [baseProjection],
+  );
+  const projection = useMemo(
+    () => applyView(baseProjection, view),
+    [baseProjection, view],
+  );
+
+  const fitKey = useMemo(
+    () =>
+      mapped
+        .map(
+          (item) =>
+            `${item.view.id}:${item.origin.lon},${item.origin.lat}:${item.destination.lon},${item.destination.lat}`,
+        )
+        .join("|"),
+    [mapped],
+  );
+
+  useEffect(() => {
+    setView((previous) =>
+      previous.k === 1 && previous.tx === 0 && previous.ty === 0
+        ? previous
+        : DEFAULT_VIEW,
+    );
+  }, [fitKey, size.height, size.width]);
+
+  const clampView = useCallback(
+    (next: MapView): MapView => {
+      const k = clamp(next.k, MIN_ZOOM, MAX_ZOOM);
+      const bounds = worldBounds;
+      if (
+        !bounds ||
+        !Number.isFinite(bounds[0][0]) ||
+        !Number.isFinite(bounds[1][0]) ||
+        !Number.isFinite(bounds[0][1]) ||
+        !Number.isFinite(bounds[1][1])
+      ) {
+        return { k, tx: next.tx, ty: next.ty };
+      }
+      const minX = bounds[0][0] * k;
+      const maxX = bounds[1][0] * k;
+      const minY = bounds[0][1] * k;
+      const maxY = bounds[1][1] * k;
+      const spanX = maxX - minX;
+      const spanY = maxY - minY;
+      const tx =
+        spanX >= size.width
+          ? clamp(next.tx, size.width - maxX, -minX)
+          : (size.width - spanX) / 2 - minX;
+      const ty =
+        spanY >= size.height
+          ? clamp(next.ty, size.height - maxY, -minY)
+          : (size.height - spanY) / 2 - minY;
+      return { k, tx, ty };
+    },
+    [size.height, size.width, worldBounds],
+  );
+
+  const zoomAt = useCallback(
+    (factor: number, pointX: number, pointY: number) => {
+      setView((previous) => {
+        const nextK = clamp(previous.k * factor, MIN_ZOOM, MAX_ZOOM);
+        if (Math.abs(nextK - previous.k) < 0.001) {
+          return previous;
+        }
+        const baseX = (pointX - previous.tx) / previous.k;
+        const baseY = (pointY - previous.ty) / previous.k;
+        return clampView({
+          k: nextK,
+          tx: pointX - baseX * nextK,
+          ty: pointY - baseY * nextK,
+        });
+      });
+    },
+    [clampView],
+  );
+
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element || !canExplore) {
+      return;
+    }
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) {
+        return;
+      }
+      event.preventDefault();
+      const rect = element.getBoundingClientRect();
+      const factor = Math.exp(-event.deltaY * 0.002);
+      zoomAt(factor, event.clientX - rect.left, event.clientY - rect.top);
+    };
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleWheel);
+  }, [canExplore, zoomAt]);
 
   const countryPaths = useMemo(() => {
     const path = geoPath(projection);
@@ -400,6 +553,15 @@ export function AtlasMap({
     const list: MapLabel[] = [];
     const codeOnly = size.width > 0 && size.width < 640;
     for (const node of nodes) {
+      if (
+        size.width > 0 &&
+        (node.x < -90 ||
+          node.x > size.width + 90 ||
+          node.y < -90 ||
+          node.y > size.height + 90)
+      ) {
+        continue;
+      }
       let ox = 0;
       let oy = 0;
       let connections = 0;
@@ -470,7 +632,7 @@ export function AtlasMap({
       });
     }
     return list;
-  }, [language, mapped, nodes, projection, size.width]);
+  }, [language, mapped, nodes, projection, size.height, size.width]);
 
   const chipPositions = useMemo(() => {
     const positions = new Map<string, { left: number; top: number }>();
@@ -482,7 +644,7 @@ export function AtlasMap({
     const gap = 7;
     const minLeft = 12;
     const maxLeft = Math.max(minLeft, size.width - chipWidth - 12);
-    const minTop = 96;
+    const minTop = 112;
     const maxTop = Math.max(minTop, size.height - 96);
 
     const placed = labels.map((label) => {
@@ -515,6 +677,14 @@ export function AtlasMap({
     });
 
     for (const route of ordered) {
+      if (
+        route.chip[0] < -120 ||
+        route.chip[0] > size.width + 120 ||
+        route.chip[1] < -120 ||
+        route.chip[1] > size.height + 120
+      ) {
+        continue;
+      }
       const baseLeft = clamp(route.chip[0] - chipWidth / 2, minLeft, maxLeft);
       const baseTop = clamp(route.chip[1] - 40, minTop, maxTop);
       const candidates: Array<{ left: number; top: number }> = [];
@@ -583,7 +753,7 @@ export function AtlasMap({
       14,
       size.width - width - 14,
     );
-    const top = clamp(chip.top - 190, 96, size.height - 190);
+    const top = clamp(chip.top - 190, 112, size.height - 190);
     return { left, top, width };
   }, [chipPositions, hoveredRoute, size]);
 
@@ -596,11 +766,85 @@ export function AtlasMap({
     setHoveredId(routeId);
   }
 
+  function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
+    if (
+      !canExplore ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, [data-route-hit]")) {
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startTx: view.tx,
+      startTy: view.ty,
+    };
+    setDragging(true);
+    setHoveredId(null);
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
+    setView(
+      clampView({
+        k: view.k,
+        tx: drag.startTx + (event.clientX - drag.startX),
+        ty: drag.startTy + (event.clientY - drag.startY),
+      }),
+    );
+  }
+
+  function finishPointerDrag(event: ReactPointerEvent<HTMLElement>) {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) {
+      return;
+    }
+    dragRef.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  function resetMapView() {
+    setView(DEFAULT_VIEW);
+    setHoveredId(null);
+  }
+
+  const viewAtDefault =
+    Math.abs(view.k - 1) < 0.001 &&
+    Math.abs(view.tx) < 0.5 &&
+    Math.abs(view.ty) < 0.5;
+  const zoomedOut = view.k <= MIN_ZOOM + 0.001;
+
   return (
     <section
       ref={sectionRef}
       aria-label={t("Interactive route atlas")}
-      className="map-ocean relative h-[540px] overflow-hidden rounded-[26px] border border-ink/10 sm:h-[600px] lg:h-[660px]"
+      className={`map-ocean relative h-[540px] select-none overflow-hidden rounded-[26px] border border-ink/10 sm:h-[600px] lg:h-[660px] ${
+        canExplore
+          ? dragging
+            ? "cursor-grabbing"
+            : "cursor-grab"
+          : ""
+      }`}
+      style={{ touchAction: canExplore ? "none" : "auto" }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishPointerDrag}
+      onPointerCancel={finishPointerDrag}
+      onLostPointerCapture={() => {
+        dragRef.current = null;
+        setDragging(false);
+      }}
       onMouseLeave={() => setHoveredId(null)}
     >
       {size.width > 0 ? (
@@ -658,6 +902,7 @@ export function AtlasMap({
                   strokeOpacity={route.paused ? 0.65 : route.waiting ? 0.82 : 1}
                   pathLength={route.paused ? undefined : 1}
                   className={route.paused ? "route-path" : "route-path route-draw"}
+                  pointerEvents="none"
                 />
                 <polygon
                   points="5.5,0 -4,-3.8 -4,3.8"
@@ -720,6 +965,7 @@ export function AtlasMap({
               strokeWidth="18"
               strokeLinecap="round"
               pointerEvents="stroke"
+              data-route-hit="true"
               className="cursor-pointer"
               onMouseEnter={() => handleRouteHover(route.view.id)}
               onMouseLeave={() =>
@@ -825,6 +1071,42 @@ export function AtlasMap({
         <p className="mt-2 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-secondary sm:block">
           {t("YOUR PERSONAL ROUTE NETWORK")}
         </p>
+        {canExplore ? (
+          <div className="pointer-events-auto mt-3 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => zoomAt(1.35, size.width / 2, size.height / 2)}
+              aria-label={t("Zoom in")}
+              title={t("Zoom in (Ctrl + wheel)")}
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </button>
+            <button
+              type="button"
+              onClick={() => zoomAt(1 / 1.35, size.width / 2, size.height / 2)}
+              aria-label={t("Zoom out")}
+              title={t("Zoom out (Ctrl + wheel)")}
+              disabled={zoomedOut}
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+            >
+              <Minus className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </button>
+            <button
+              type="button"
+              onClick={resetMapView}
+              aria-label={t("Reset map view")}
+              title={t("Reset map view")}
+              disabled={viewAtDefault}
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+            </button>
+            <span className="ml-1 whitespace-nowrap font-mono text-[7px] uppercase tracking-[0.12em] text-secondary sm:text-[8px]">
+              {t("Drag to explore")}
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {/* Top-right live atlas HUD. */}

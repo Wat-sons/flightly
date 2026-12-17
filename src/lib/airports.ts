@@ -65,6 +65,9 @@ const CITY_OVERRIDES: Record<string, string> = {
   KUL: "Kuala Lumpur",
   TYN: "Taiyuan",
   FOC: "Fuzhou",
+  FRA: "Frankfurt",
+  FCO: "Rome",
+  SCL: "Santiago",
 };
 
 const CITY_ZH: Record<string, string> = {
@@ -126,6 +129,8 @@ const CITY_ZH: Record<string, string> = {
   London: "伦敦",
   Paris: "巴黎",
   Frankfurt: "法兰克福",
+  Rome: "罗马",
+  Santiago: "圣地亚哥",
   Amsterdam: "阿姆斯特丹",
   "New York": "纽约",
   "Los Angeles": "洛杉矶",

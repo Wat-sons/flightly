@@ -544,6 +544,12 @@ const aerialZh: Record<string, string> = {
   "Paused route": "已暂停航线",
   "PLOTTING ROUTES": "正在绘制航线",
   "Base map": "底图",
+  "Zoom in": "放大",
+  "Zoom out": "缩小",
+  "Zoom in (Ctrl + wheel)": "放大（Ctrl + 滚轮）",
+  "Zoom out (Ctrl + wheel)": "缩小（Ctrl + 滚轮）",
+  "Reset map view": "重置地图视图",
+  "Drag to explore": "拖动浏览",
 
   "HOW IT WORKS": "工作方式",
   "An atlas of your own.": "属于你的图集。",
