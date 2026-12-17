@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { formatTerminalDate, formatTerminalTime } from "../lib/format";
 import { isNavActive, navHref } from "../lib/router";
+import { useI18n } from "../i18n";
 import type { AppLocation, SystemSummary } from "../types";
 import { SourceBadge } from "./SourceBadge";
 
@@ -17,6 +18,7 @@ interface TopNavProps {
 }
 
 function NavLinks({ location }: { location: AppLocation }) {
+  const { t } = useI18n();
   return (
     <>
       {NAV_ITEMS.map((item) => {
@@ -33,7 +35,7 @@ function NavLinks({ location }: { location: AppLocation }) {
             }`}
           >
             <span className="text-[8px] opacity-50">{item.index}</span>
-            {item.label}
+            {t(item.label)}
           </a>
         );
       })}
@@ -42,6 +44,7 @@ function NavLinks({ location }: { location: AppLocation }) {
 }
 
 export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
+  const { language, t, toggleLanguage } = useI18n();
   const lastSync = summary.lastSuccessfulAt;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-terminal text-chalk">
@@ -50,7 +53,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
           <a
             href={navHref("overview")}
             className="focus-ring-dark flex shrink-0 items-center gap-3"
-            aria-label="FLIGHTLY Terminal 02 overview"
+            aria-label={t("FLIGHTLY Terminal 02 overview")}
           >
             <span className="relative flex h-9 w-9 items-center justify-center border border-line font-mono text-[10px] text-chalk">
               <span className="absolute left-1.5 top-1.5 h-1.5 w-1.5 bg-amber" />
@@ -66,11 +69,11 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
             </span>
           </a>
           <span className="ml-2 hidden items-center border-l border-line pl-4 font-mono text-[8px] uppercase tracking-[0.2em] text-muted lg:flex">
-            PERSONAL FLIGHT MONITOR
+            {t("PERSONAL FLIGHT MONITOR")}
           </span>
 
           <nav
-            aria-label="Primary"
+            aria-label={t("Primary")}
             className="hidden h-full items-center gap-0.5 md:flex"
           >
             <NavLinks location={location} />
@@ -89,36 +92,50 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
               title={lastSync ? formatTerminalDate(lastSync) : undefined}
             >
               <span className="block font-mono text-[8px] uppercase tracking-[0.16em] text-muted">
-                <span className="hidden sm:inline">LAST </span>SYNC
+                <span className="hidden sm:inline">{t("LAST SYNC")}</span>
+                <span className="sm:hidden">{t("SYNC")}</span>
               </span>
               <span className="mt-1 block font-mono text-[10px] text-chalk">
                 {lastSync ? (
                   <>
-                    <span className="hidden sm:inline">
+                    <span className="hidden lg:inline">
                       {formatTerminalDate(lastSync)}{" "}
                     </span>
                     {formatTerminalTime(lastSync)}
                   </>
                 ) : (
-                  "NO SYNC"
+                  t("NO SYNC")
                 )}
               </span>
             </div>
             <button
               type="button"
+              onClick={toggleLanguage}
+              aria-label={t(
+                language === "zh" ? "Switch to English" : "Switch to Chinese",
+              )}
+              title={t(
+                language === "zh" ? "Switch to English" : "Switch to Chinese",
+              )}
+              className="focus-ring-dark flex h-9 min-w-[32px] items-center justify-center border border-line px-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-chalk transition-colors hover:border-amber hover:text-amber"
+            >
+              {language === "zh" ? "EN" : "中"}
+            </button>
+            <button
+              type="button"
               onClick={onOpenSettings}
-              aria-label="Open system settings"
-              title="System settings"
+              aria-label={t("Open system settings")}
+              title={t("System settings")}
               className="focus-ring-dark flex h-9 items-center gap-2 border border-line px-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-chalk transition-colors hover:border-amber hover:text-amber"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span className="hidden lg:inline">SETTINGS</span>
+              <span className="hidden lg:inline">{t("SETTINGS")}</span>
             </button>
           </div>
         </div>
 
         <nav
-          aria-label="Primary mobile"
+          aria-label={t("Primary mobile")}
           className="flex items-center justify-center border-t border-line md:hidden"
         >
           <NavLinks location={location} />

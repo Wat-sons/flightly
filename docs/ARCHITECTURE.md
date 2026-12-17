@@ -160,11 +160,19 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - 数据来源不是 production：全局 source 提示条
 - 采集部分失败：活动日志显示 collection partial；数据状态显示 DEGRADED
 
+### 界面语言与本地化
+
+- 语言状态集中在 `src/i18n.tsx`：React Context 提供 `language`、`t()` 和复数辅助；英文原文作为翻译 key，中文词条集中在 `zh` 字典中。
+- 顶部导航的 `EN` / `中` 按钮和 Settings 的 **显示语言** 共用同一状态；首次访问按 `navigator.language` 选择，之后写入 `localStorage` 的 `flightly.language`，并同步 `<html lang>` 与 `document.title`。
+- 日期在中文模式下使用数字格式（`YYYY.MM.DD` / `MM.DD`），英文保持航空终端风格（`17 DEC 2026`）；时间格式不变。机场代码、航班号、币种、文件路径和用户填写的航线 `label` 属于原始数据，不翻译。
+- 已知的数据读取错误、历史文件错误和表单校验错误通过 `translateDataError` / 表单词典做中文化；无法识别的动态错误详情保留原文。
+- 字体由 `@fontsource` 打进构建产物，不依赖 Google Fonts；中文按字体栈回退到 PingFang SC / Microsoft YaHei。
+
 ## TERMINAL 02 视觉系统
 
 视觉不是独立的皮肤，而是信息结构的一部分：
 
-- 顶部始终是窄导航：`FLIGHTLY / TERMINAL 02`、三个主页面、feed 状态、最近同步时间、Settings
+- 顶部始终是窄导航：`FLIGHTLY / TERMINAL 02`、三个主页面、feed 状态、最近同步时间、语言按钮、Settings
 - 深色区域用于导航、系统读数、价格显示屏、目标表盘、图表和运行日志
 - 明亮纸面用于页面背景、航线寄存器、分析读数和表单
 - 航线卡片使用 `FROM / TO`、`DATE`、`CURRENT OBSERVED`、`TARGET` 的 FIDS 式字段
@@ -219,4 +227,3 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - 数据文件体积影响克隆、构建或加载
 
 届时可以保持接口边界，把 `collector` 的存储实现替换为数据库、把静态 `dataService` 换成只读 API；页面和规则不需要推倒重来。
-

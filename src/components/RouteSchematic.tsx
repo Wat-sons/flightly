@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n";
+
 interface RouteSchematicProps {
   animated?: boolean;
   className?: string;
@@ -7,6 +9,7 @@ export function RouteSchematic({
   animated = true,
   className = "",
 }: RouteSchematicProps) {
+  const { t } = useI18n();
   return (
     <div className={`relative ${className}`} aria-hidden="true">
       <svg
@@ -35,11 +38,10 @@ export function RouteSchematic({
         <line x1="188" y1="33" x2="196" y2="33" stroke="#34434B" strokeWidth="1" />
       </svg>
       <div className="mt-1 flex justify-between font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-        <span>ORIGIN</span>
-        <span className="text-amber">SECTOR</span>
-        <span>DESTINATION</span>
+        <span>{t("ORIGIN")}</span>
+        <span className="text-amber">{t("SECTOR")}</span>
+        <span>{t("DESTINATION")}</span>
       </div>
     </div>
   );
 }
-

@@ -1,10 +1,12 @@
 import type { SystemSummary } from "../types";
+import { useI18n } from "../i18n";
 
 interface FeedNoticeProps {
   summary: SystemSummary;
 }
 
 export function FeedNotice({ summary }: FeedNoticeProps) {
+  const { t } = useI18n();
   if (summary.feedKind === "production" || summary.feedKind === "empty") {
     return null;
   }
@@ -17,9 +19,8 @@ export function FeedNotice({ summary }: FeedNoticeProps) {
       }`}
     >
       <div className="mx-auto max-w-[1480px]">
-        {summary.feedLabel} — {summary.feedDetail}
+        {t(summary.feedLabel)} — {t(summary.feedDetail)}
       </div>
     </div>
   );
 }
-

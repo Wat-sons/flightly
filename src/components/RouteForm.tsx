@@ -7,6 +7,8 @@ import {
 } from "../lib/configDraft";
 import type { Cabin, RouteConfig, TripType } from "../types";
 import { SidePanel } from "./SidePanel";
+import { useI18n } from "../i18n";
+import { cabinLabel } from "../lib/format";
 
 interface RouteFormProps {
   open: boolean;
@@ -87,6 +89,7 @@ export function RouteForm({
   routes,
   defaultCurrency,
 }: RouteFormProps) {
+  const { t } = useI18n();
   const [form, setForm] = useState<FormState>(() => initialState(defaultCurrency));
   const [error, setError] = useState<string | null>(null);
 
@@ -143,14 +146,15 @@ export function RouteForm({
     <SidePanel
       open={open}
       onClose={onClose}
-      eyebrow="ROUTE CONTROL / CONFIG ENTRY"
-      title="ADD ROUTE"
+      eyebrow={t("ROUTE CONTROL / CONFIG ENTRY")}
+      title={t("ADD ROUTE")}
     >
       <form onSubmit={handleSubmit} className="flex min-h-full flex-col">
         <div className="space-y-6 p-4 sm:p-5">
           <div className="border border-amber bg-amber px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-terminal">
-            LOCAL DRAFT ONLY · EXPORT routes.json AFTER EDITING. THE BROWSER
-            CANNOT WRITE TO THE REPOSITORY.
+            {t(
+              "LOCAL DRAFT ONLY · EXPORT routes.json AFTER EDITING. THE BROWSER CANNOT WRITE TO THE REPOSITORY.",
+            )}
           </div>
 
           {error ? (
@@ -158,21 +162,21 @@ export function RouteForm({
               role="alert"
               className="bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-terminal"
             >
-              {error}
+              {t(error)}
             </div>
           ) : null}
 
           <section>
             <div className="border-b border-terminal/20 pb-2">
               <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                IDENTITY
+                {t("IDENTITY")}
               </h3>
             </div>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <Field
-                label="ROUTE ID *"
+                label={t("ROUTE ID *")}
                 htmlFor="route-id"
-                hint="Stable id. Lowercase, digits, '-' or '_'."
+                hint={t("Stable id. Lowercase, digits, '-' or '_'.")}
               >
                 <input
                   id="route-id"
@@ -184,13 +188,13 @@ export function RouteForm({
                   spellCheck={false}
                 />
               </Field>
-              <Field label="LABEL" htmlFor="route-label">
+              <Field label={t("LABEL")} htmlFor="route-label">
                 <input
                   id="route-label"
                   value={form.label}
                   onChange={(event) => update("label", event.target.value)}
                   className={inputClass}
-                  placeholder="Osaka Kansai → Taipei"
+                  placeholder={t("Osaka Kansai → Taipei")}
                   autoComplete="off"
                   maxLength={80}
                 />
@@ -201,11 +205,11 @@ export function RouteForm({
           <section>
             <div className="border-b border-terminal/20 pb-2">
               <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                ROUTE
+                {t("ROUTE")}
               </h3>
             </div>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <Field label="ORIGIN IATA *" htmlFor="route-origin">
+              <Field label={t("ORIGIN IATA *")} htmlFor="route-origin">
                 <input
                   id="route-origin"
                   value={form.origin}
@@ -219,7 +223,7 @@ export function RouteForm({
                   spellCheck={false}
                 />
               </Field>
-              <Field label="DESTINATION IATA *" htmlFor="route-destination">
+              <Field label={t("DESTINATION IATA *")} htmlFor="route-destination">
                 <input
                   id="route-destination"
                   value={form.destination}
@@ -237,7 +241,7 @@ export function RouteForm({
 
             <div className="mt-4">
               <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-terminal/65">
-                TRIP TYPE *
+                {t("TRIP TYPE *")}
               </span>
               <div className="mt-1.5 flex gap-1">
                 {(["one_way", "round_trip"] as const).map((type) => (
@@ -252,14 +256,14 @@ export function RouteForm({
                         : "border-terminal/25 text-terminal/65 hover:border-terminal"
                     }`}
                   >
-                    {type === "one_way" ? "ONE WAY" : "RETURN"}
+                    {type === "one_way" ? t("ONE WAY") : t("RETURN")}
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="DEPARTURE DATE *" htmlFor="route-departure">
+              <Field label={t("DEPARTURE DATE *")} htmlFor="route-departure">
                 <input
                   id="route-departure"
                   type="date"
@@ -269,7 +273,7 @@ export function RouteForm({
                 />
               </Field>
               {form.tripType === "round_trip" ? (
-                <Field label="RETURN DATE *" htmlFor="route-return">
+                <Field label={t("RETURN DATE *")} htmlFor="route-return">
                   <input
                     id="route-return"
                     type="date"
@@ -284,7 +288,7 @@ export function RouteForm({
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="PASSENGERS *" htmlFor="route-passengers">
+              <Field label={t("PASSENGERS *")} htmlFor="route-passengers">
                 <input
                   id="route-passengers"
                   type="number"
@@ -295,7 +299,7 @@ export function RouteForm({
                   className={inputClass}
                 />
               </Field>
-              <Field label="CABIN *" htmlFor="route-cabin">
+              <Field label={t("CABIN *")} htmlFor="route-cabin">
                 <select
                   id="route-cabin"
                   value={form.cabin}
@@ -304,7 +308,7 @@ export function RouteForm({
                 >
                   {CABIN_OPTIONS.map((cabin) => (
                     <option key={cabin} value={cabin}>
-                      {cabin.replaceAll("_", " ")}
+                      {t(cabinLabel(cabin))}
                     </option>
                   ))}
                 </select>
@@ -315,11 +319,11 @@ export function RouteForm({
           <section>
             <div className="border-b border-terminal/20 pb-2">
               <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                FARE
+                {t("FARE")}
               </h3>
             </div>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <Field label="CURRENCY *" htmlFor="route-currency">
+              <Field label={t("CURRENCY *")} htmlFor="route-currency">
                 <input
                   id="route-currency"
                   value={form.currency}
@@ -334,9 +338,9 @@ export function RouteForm({
                 />
               </Field>
               <Field
-                label="TARGET PRICE"
+                label={t("TARGET PRICE")}
                 htmlFor="route-target"
-                hint="Optional. Alerts fire when the observed price is below it."
+                hint={t("Optional. Alerts fire when the observed price is below it.")}
               >
                 <input
                   id="route-target"
@@ -359,11 +363,12 @@ export function RouteForm({
               />
               <span>
                 <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-terminal">
-                  ENABLE IMMEDIATELY IN WORKING COPY
+                  {t("ENABLE IMMEDIATELY IN WORKING COPY")}
                 </span>
                 <span className="mt-1 block text-xs leading-relaxed text-terminal/65">
-                  The collector only queries enabled routes after this config
-                  is exported and deployed.
+                  {t(
+                    "The collector only queries enabled routes after this config is exported and deployed.",
+                  )}
                 </span>
               </span>
             </label>
@@ -376,18 +381,17 @@ export function RouteForm({
             onClick={onClose}
             className="focus-ring border border-terminal/25 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal/65 transition-colors hover:border-terminal hover:text-terminal"
           >
-            CANCEL
+            {t("CANCEL")}
           </button>
           <button
             type="submit"
             className="focus-ring inline-flex items-center gap-2 border border-terminal bg-terminal px-3 py-2 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-chalk transition-colors hover:border-amber hover:text-amber"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-            ADD TO WORKING COPY
+            {t("ADD TO WORKING COPY")}
           </button>
         </div>
       </form>
     </SidePanel>
   );
 }
-

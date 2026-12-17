@@ -7,7 +7,7 @@
 - 数据采集：Python 3.12 标准库 + Amadeus 官方 Flight Offers Search API
 - 定时任务：GitHub Actions
 - 数据：Git 仓库内的 JSON / JSONL
-- 前端：React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide React
+- 前端：React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide React；字体通过 `@fontsource` 自托管
 - 部署：GitHub Pages（也支持 Vercel）
 
 没有数据库、Redis、Celery、FastAPI、用户注册、登录、RBAC、微服务或独立服务器。浏览器中没有 GitHub Token。
@@ -63,6 +63,7 @@
 - 数据来源与 feed 状态
 - 最后成功采集、最后一次采集运行结果
 - 数据文件清单
+- 界面语言切换（English / 中文）
 - 重新读取静态数据（不会启动 GitHub Actions）
 - 重置本地配置工作副本
 
@@ -82,7 +83,16 @@ TERMINAL 02 使用：
 - 正文：Inter
 - 机场代码、价格、时间、航班号：IBM Plex Mono
 
+字体文件随站点一起构建，不依赖 Google Fonts，因此离线或受限网络下也能保持终端排版。中文使用系统 CJK 字体 fallback（PingFang SC / Microsoft YaHei）。
+
 绿色只用于价格下降；红色只用于价格上涨、采集失败、数据异常和错误。状态和来源标签使用琥珀色、灰白色或暗色，不用霓虹发光。页面采用方形面板和细分隔线，不使用玻璃拟态或大量圆角卡片。扫描线只在深色仪表表面上以很低的强度出现。
+
+### 中英文切换
+
+- 顶部导航右侧的 `EN` / `中` 按钮，以及 Settings 面板里的 **显示语言**，都可以即时切换界面语言。
+- 首次访问默认跟随浏览器语言：`zh*` 使用中文，其余使用英文；选择会写入 `localStorage`（`flightly.language`），同时更新 `<html lang>` 与标签页标题。
+- 界面文案、状态、表单校验、数据读取错误、历史文件错误和目标提醒都有中英文两套。
+- 中文模式下日期显示为 `2026.12.17` 这类数字格式；时间、机场代码、航班号、币种、文件路径和用户填写的航线 `label` 保持原样，不做机器翻译。
 
 ## 快速开始
 
@@ -282,4 +292,5 @@ Output directory: dist
 - 价格是观测时点的报价，不代表实时可订或当前库存
 - Amadeus 测试/免费环境的配额与数据限制由 API 提供方决定，生产访问需要审批并遵守条款
 - 航线工作副本只在当前标签页内有效，必须导出后提交
+- 航线 `label`、机场代码、航班号和币种属于原始数据，不随界面语言切换
 - 浏览器内的 **REFRESH FEED** 只重新读取静态数据，不会触发采集

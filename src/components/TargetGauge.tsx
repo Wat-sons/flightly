@@ -1,4 +1,5 @@
 import { formatMoney } from "../lib/format";
+import { useI18n } from "../i18n";
 
 interface TargetGaugeProps {
   currentPrice: number | null;
@@ -21,11 +22,12 @@ export function TargetGauge({
   targetPrice,
   currency,
 }: TargetGaugeProps) {
+  const { t } = useI18n();
   if (currentPrice === null || targetPrice === null || targetPrice <= 0) {
     return (
       <div className="flex h-[166px] items-center justify-center border-y border-line/70">
         <span className="font-mono text-[9px] uppercase tracking-label text-muted">
-          Gauge inactive · target or observation missing
+          {t("Gauge inactive · target or observation missing")}
         </span>
       </div>
     );
@@ -33,8 +35,8 @@ export function TargetGauge({
 
   const ratio = (currentPrice - targetPrice) / targetPrice;
   const clampedRatio = Math.max(-SCALE, Math.min(SCALE, ratio));
-  const t = clampedRatio / SCALE;
-  const angle = 90 - t * 90;
+  const ratioPosition = clampedRatio / SCALE;
+  const angle = 90 - ratioPosition * 90;
   const [markerX, markerY] = pointOnArc(angle, RADIUS);
   const [needleX, needleY] = pointOnArc(angle, RADIUS - 14);
   const ticks = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
@@ -43,8 +45,20 @@ export function TargetGauge({
   const absPercent = Math.abs(ratio * 100).toFixed(1);
   const ariaLabel =
     direction === "at"
-      ? `${formatMoney(currentPrice, currency)} is at the target of ${formatMoney(targetPrice, currency)}`
-      : `${formatMoney(currentPrice, currency)} is ${absPercent}% ${direction} the target of ${formatMoney(targetPrice, currency)}`;
+      ? t("{price} is at the target of {target}", {
+          price: formatMoney(currentPrice, currency),
+          target: formatMoney(targetPrice, currency),
+        })
+      : t(
+          direction === "below"
+            ? "{price} is {percent}% below the target of {target}"
+            : "{price} is {percent}% above the target of {target}",
+          {
+            price: formatMoney(currentPrice, currency),
+            percent: absPercent,
+            target: formatMoney(targetPrice, currency),
+          },
+        );
 
   return (
     <div>
@@ -104,13 +118,13 @@ export function TargetGauge({
             fontFamily="IBM Plex Mono, monospace"
             letterSpacing="1"
           >
-            OUT OF RANGE
+            {t("OUT OF RANGE")}
           </text>
         ) : null}
       </svg>
       <div className="-mt-2 flex justify-between px-1 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
         <span>−25%</span>
-        <span className="text-chalk">TARGET</span>
+        <span className="text-chalk">{t("TARGET")}</span>
         <span>+25%</span>
       </div>
     </div>

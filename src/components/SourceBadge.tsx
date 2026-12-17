@@ -1,4 +1,5 @@
 import { cn } from "../lib/cn";
+import { useI18n } from "../i18n";
 import type { FeedKind, SourceKind } from "../types";
 
 const TONE: Record<FeedKind, string> = {
@@ -43,9 +44,10 @@ export function SourceBadge({
   compact = false,
   className,
 }: SourceBadgeProps) {
+  const { t } = useI18n();
   return (
     <span
-      title={detail}
+      title={t(detail)}
       className={cn(
         "inline-flex h-7 items-center gap-2 border px-2 font-mono text-[9px] font-medium uppercase tracking-[0.12em]",
         TONE[kind],
@@ -53,7 +55,7 @@ export function SourceBadge({
       )}
     >
       <span className={cn("h-1.5 w-1.5 shrink-0", DOT[kind])} aria-hidden="true" />
-      {compact ? SHORT[kind] : label}
+      {compact ? t(SHORT[kind]) : t(label)}
     </span>
   );
 }
@@ -68,4 +70,3 @@ const SOURCE_TONE: Record<SourceKind, string> = {
 export function sourceTone(kind: SourceKind): string {
   return SOURCE_TONE[kind];
 }
-

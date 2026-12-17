@@ -6,6 +6,7 @@ import {
   formatTerminalTime,
 } from "../lib/format";
 import type { ActivityEvent } from "../types";
+import { useI18n } from "../i18n";
 
 interface ActivityLogProps {
   events: ActivityEvent[];
@@ -65,18 +66,26 @@ function eventCode(event: ActivityEvent): string {
 }
 
 function EventDetail({ event }: { event: ActivityEvent }) {
+  const { t } = useI18n();
   if (event.kind.startsWith("collection_")) {
     if (event.kind === "collection_failed") {
       return (
         <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-up">
-          NO ROUTES RECORDED
+          {t("NO ROUTES RECORDED")}
         </span>
       );
     }
     return (
       <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-chalk">
-        {event.routeCount} / {event.activeRouteCount} ROUTE
-        {event.activeRouteCount === 1 ? "" : "S"}
+        {t(
+          event.activeRouteCount === 1
+            ? "{count} / {active} ROUTE"
+            : "{count} / {active} ROUTES",
+          {
+            count: event.routeCount ?? 0,
+            active: event.activeRouteCount ?? 0,
+          },
+        )}
       </span>
     );
   }
@@ -85,7 +94,9 @@ function EventDetail({ event }: { event: ActivityEvent }) {
     return (
       <span className="font-mono text-[10px] tracking-[0.04em] text-chalk">
         <span className="text-amber">{formatMoney(event.price, event.currency)}</span>{" "}
-        below {formatMoney(event.targetPrice, event.currency)}
+        {t("below {target}", {
+          target: formatMoney(event.targetPrice, event.currency),
+        })}
       </span>
     );
   }
@@ -118,27 +129,32 @@ function EventDetail({ event }: { event: ActivityEvent }) {
 }
 
 export function ActivityLog({ events, limit }: ActivityLogProps) {
+  const { t } = useI18n();
   const visible = limit ? events.slice(0, limit) : events;
   return (
     <div className="display-surface border border-line text-chalk">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
           <span className="h-1.5 w-1.5 bg-amber" aria-hidden="true" />
-          FLIGHT ACTIVITY LOG
+          {t("FLIGHT ACTIVITY LOG")}
         </span>
         <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
-          {visible.length} / {events.length} EVENTS
+          {t("{visible} / {total} EVENTS", {
+            visible: visible.length,
+            total: events.length,
+          })}
         </span>
       </div>
 
       {visible.length === 0 ? (
         <div className="px-4 py-9">
           <p className="font-mono text-[9px] uppercase tracking-label text-muted">
-            NO ACTIVITY RECORDED
+            {t("NO ACTIVITY RECORDED")}
           </p>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
-            Successful collector runs will appear here as price updates, stable
-            observations and completed collection batches.
+            {t(
+              "Successful collector runs will appear here as price updates, stable observations and completed collection batches.",
+            )}
           </p>
         </div>
       ) : (
@@ -160,12 +176,12 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
                 <span
                   className={`font-mono text-[9px] font-medium uppercase tracking-[0.1em] ${eventTone(event)}`}
                 >
-                  {eventLabel(event)}
+                  {t(eventLabel(event))}
                 </span>
               </div>
               <div className="sm:col-span-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.04em] text-chalk">
-                  {eventCode(event)}
+                  {t(eventCode(event))}
                 </span>
               </div>
               <div className="sm:col-span-5 sm:text-right">

@@ -15,6 +15,7 @@ import { ObservationLog } from "../components/ObservationLog";
 import { PageBand } from "../components/PageBand";
 import { SectionHeader } from "../components/SectionHeader";
 import { SourceBadge } from "../components/SourceBadge";
+import { translateDataError, useI18n } from "../i18n";
 
 interface AnalyticsPageProps {
   views: RouteView[];
@@ -53,6 +54,7 @@ export function AnalyticsPage({
   summary,
   onSelectRoute,
 }: AnalyticsPageProps) {
+  const { t, plural } = useI18n();
   const candidates = views.filter(
     (route) => route.currentPrice !== null || route.history.length > 0,
   );
@@ -64,8 +66,8 @@ export function AnalyticsPage({
   return (
     <>
       <PageBand
-        eyebrow="FARE ANALYTICS / TERMINAL 02"
-        title="FARE ANALYTICS"
+        eyebrow={t("FARE ANALYTICS / TERMINAL 02")}
+        title={t("FARE ANALYTICS")}
         meta={
           <SourceBadge
             kind={summary.feedKind}
@@ -78,7 +80,7 @@ export function AnalyticsPage({
           <div
             className="flex gap-1 overflow-x-auto pb-1"
             role="group"
-            aria-label="Analytics route"
+            aria-label={t("Analytics route")}
           >
             {candidates.map((candidate) => (
               <button
@@ -107,7 +109,7 @@ export function AnalyticsPage({
           </div>
         ) : (
           <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-            NO OBSERVED ROUTES IN THE FEED
+            {t("NO OBSERVED ROUTES IN THE FEED")}
           </p>
         )}
       </PageBand>
@@ -115,15 +117,17 @@ export function AnalyticsPage({
       <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
         {!route ? (
           <EmptyPanel
-            code="NO ANALYTICS SOURCE"
-            title="No fare history to analyse"
-            description="Activate a route and complete a collector run. Analytics is built from stored observations only; no synthetic series are generated."
+            code={t("NO ANALYTICS SOURCE")}
+            title={t("No fare history to analyse")}
+            description={t(
+              "Activate a route and complete a collector run. Analytics is built from stored observations only; no synthetic series are generated.",
+            )}
             action={
               <a
                 href={navHref("routes")}
                 className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk"
               >
-                OPEN ROUTE REGISTER
+                {t("OPEN ROUTE REGISTER")}
               </a>
             }
           />
@@ -131,7 +135,7 @@ export function AnalyticsPage({
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="label-light">SELECTED CHANNEL</p>
+                <p className="label-light">{t("SELECTED CHANNEL")}</p>
                 <h2 className="mt-2 font-display text-xl font-medium uppercase tracking-terminal text-terminal">
                   {route.origin}/{route.destination}
                   <span className="ml-3 font-mono text-[10px] text-terminal/65">
@@ -140,7 +144,7 @@ export function AnalyticsPage({
                 </h2>
               </div>
               <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-terminal/65">
-                LAST OBSERVED{" "}
+                {t("LAST OBSERVED")}{" "}
                 {route.latest?.observedAt
                   ? formatTerminalDateTime(route.latest.observedAt)
                   : "—"}
@@ -149,7 +153,7 @@ export function AnalyticsPage({
 
             <div className="mt-4 grid grid-cols-2 gap-px border border-terminal/15 bg-terminal/15 lg:grid-cols-5">
               <div className="col-span-2 bg-terminal p-4 text-chalk lg:col-span-1">
-                <p className="label">CURRENT OBSERVED</p>
+                <p className="label">{t("CURRENT OBSERVED")}</p>
                 <p
                   key={`${route.id}:${route.currentPrice ?? "none"}`}
                   className="price-tick mt-2.5 font-mono text-xl leading-none text-amber"
@@ -181,61 +185,71 @@ export function AnalyticsPage({
                   </div>
                 ) : (
                   <p className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
-                    FIRST OBSERVATION
+                    {t("FIRST OBSERVATION")}
                   </p>
                 )}
               </div>
               <StatCell
-                label="HISTORIC LOW"
+                label={t("HISTORIC LOW")}
                 value={formatMoney(route.analytics?.lowestPrice, route.currency)}
                 note={
                   route.analytics?.lowestAt
                     ? formatTerminalDate(route.analytics.lowestAt)
-                    : "NO SAMPLE"
+                    : t("NO SAMPLE")
                 }
               />
               <StatCell
-                label="AVERAGE"
+                label={t("AVERAGE")}
                 value={formatMoney(route.analytics?.averagePrice, route.currency)}
                 note={
                   route.analytics
-                    ? `${route.analytics.sampleCount} OBSERVATIONS`
-                    : "NO SAMPLE"
+                    ? plural(
+                        route.analytics.sampleCount,
+                        "{count} OBSERVATION",
+                        "{count} OBSERVATIONS",
+                      )
+                    : t("NO SAMPLE")
                 }
               />
               <StatCell
-                label="HIGHEST"
+                label={t("HIGHEST")}
                 value={formatMoney(route.analytics?.highestPrice, route.currency)}
                 note={
                   route.analytics?.highestAt
                     ? formatTerminalDate(route.analytics.highestAt)
-                    : "NO SAMPLE"
+                    : t("NO SAMPLE")
                 }
               />
               <StatCell
-                label="TARGET"
+                label={t("TARGET")}
                 value={formatMoney(route.targetPrice, route.currency)}
                 note={
                   route.targetPrice === null
-                    ? "NOT SET"
+                    ? t("NOT SET")
                     : route.belowTarget
-                      ? "BELOW TARGET"
-                      : "ABOVE TARGET"
+                      ? t("BELOW TARGET")
+                      : t("ABOVE TARGET")
                 }
               />
             </div>
 
             {route.historyError ? (
               <div className="mt-4 bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-terminal">
-                HISTORY FILE UNAVAILABLE — {route.historyError}
+                {t("HISTORY FILE UNAVAILABLE — {error}", {
+                  error: translateDataError(route.historyError, t),
+                })}
               </div>
             ) : null}
 
             <section className="pt-8">
               <SectionHeader
                 index="01"
-                title="PRICE HISTORY"
-                aside={`${route.history.length} OBSERVATIONS FROM THE CURRENT SOURCE`}
+                title={t("PRICE HISTORY")}
+                aside={plural(
+                  route.history.length,
+                  "{count} OBSERVATION FROM THE CURRENT SOURCE",
+                  "{count} OBSERVATIONS FROM THE CURRENT SOURCE",
+                )}
               />
               <div className="mt-4">
                 <FareChartPanel route={route} />
@@ -245,8 +259,13 @@ export function AnalyticsPage({
             <section className="pb-16 pt-10">
               <SectionHeader
                 index="02"
-                title="PRICE OBSERVATION LOG"
-                aside={`${route.history.length} RECORD${route.history.length === 1 ? "" : "S"} · ${sourceName(route.latest?.source)}`}
+                title={t("PRICE OBSERVATION LOG")}
+                aside={plural(
+                  route.history.length,
+                  "{count} RECORD · {source}",
+                  "{count} RECORDS · {source}",
+                  { source: t(sourceName(route.latest?.source)) },
+                )}
               />
               <div className="mt-4">
                 <ObservationLog route={route} />
@@ -258,4 +277,3 @@ export function AnalyticsPage({
     </>
   );
 }
-

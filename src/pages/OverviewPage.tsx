@@ -18,6 +18,7 @@ import { PriceIndicator } from "../components/PriceIndicator";
 import { RouteBoard } from "../components/RouteBoard";
 import { SectionHeader } from "../components/SectionHeader";
 import { SourceBadge } from "../components/SourceBadge";
+import { useI18n } from "../i18n";
 
 interface OverviewPageProps {
   views: RouteView[];
@@ -74,6 +75,7 @@ export function OverviewPage({
   activity,
   onSelectRoute,
 }: OverviewPageProps) {
+  const { t, plural } = useI18n();
   const activeRoutes = views.filter((route) => route.enabled);
   const indicatorRoute =
     activeRoutes.find((route) => route.id === selectedRoute?.id) ??
@@ -84,8 +86,8 @@ export function OverviewPage({
   return (
     <>
       <PageBand
-        eyebrow="FLIGHT MONITORING SYSTEM"
-        title="OVERVIEW"
+        eyebrow={t("FLIGHT MONITORING SYSTEM")}
+        title={t("OVERVIEW")}
         meta={
           <SourceBadge
             kind={summary.feedKind}
@@ -95,14 +97,14 @@ export function OverviewPage({
         }
       >
         <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
-          <MetricCell label="CURRENT DATE" value={todayTerminalDate()} />
+          <MetricCell label={t("CURRENT DATE")} value={todayTerminalDate()} />
           <MetricCell
-            label="ACTIVE ROUTES"
+            label={t("ACTIVE ROUTES")}
             value={String(summary.activeCount).padStart(2, "0")}
-            note={`${summary.configuredCount} configured`}
+            note={t("{count} configured", { count: summary.configuredCount })}
           />
           <MetricCell
-            label="LAST SUCCESSFUL"
+            label={t("LAST SUCCESSFUL")}
             value={
               summary.lastSuccessfulAt
                 ? formatTerminalTime(summary.lastSuccessfulAt)
@@ -111,17 +113,20 @@ export function OverviewPage({
             note={
               summary.lastSuccessfulAt
                 ? formatTerminalDate(summary.lastSuccessfulAt)
-                : "NO SUCCESSFUL CAPTURE"
+                : t("NO SUCCESSFUL CAPTURE")
             }
           />
           <MetricCell
-            label="DATA STATUS"
-            value={status.label}
+            label={t("DATA STATUS")}
+            value={t(status.label)}
             tone={status.tone}
             note={
               summary.lastRun
-                ? `${summary.lastRun.successCount}/${summary.lastRun.activeRouteCount} ROUTES IN LAST RUN`
-                : "NO RUN RECORDED"
+                ? t("{success}/{active} ROUTES IN LAST RUN", {
+                    success: summary.lastRun.successCount,
+                    active: summary.lastRun.activeRouteCount,
+                  })
+                : t("NO RUN RECORDED")
             }
           />
         </div>
@@ -131,22 +136,28 @@ export function OverviewPage({
         <section className="pt-8 sm:pt-10">
           <SectionHeader
             index="01"
-            title="ACTIVE ROUTES"
-            aside={`${activeRoutes.length} MONITOR${activeRoutes.length === 1 ? "" : "S"}`}
+            title={t("ACTIVE ROUTES")}
+            aside={plural(
+              activeRoutes.length,
+              "{count} MONITOR",
+              "{count} MONITORS",
+            )}
           />
 
           {activeRoutes.length === 0 ? (
             <div className="mt-5">
               <EmptyPanel
-                code="NO ACTIVE CHANNELS"
-                title="No routes are being monitored"
-                description="The terminal only shows active routes. Open the route register, enable a route in the local working copy, export routes.json and replace config/routes.json. The next collector run will begin filling its channel."
+                code={t("NO ACTIVE CHANNELS")}
+                title={t("No routes are being monitored")}
+                description={t(
+                  "The terminal only shows active routes. Open the route register, enable a route in the local working copy, export routes.json and replace config/routes.json. The next collector run will begin filling its channel.",
+                )}
                 action={
                   <a
                     href={navHref("routes")}
                     className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk transition-colors hover:bg-surface"
                   >
-                    OPEN ROUTE REGISTER
+                    {t("OPEN ROUTE REGISTER")}
                   </a>
                 }
               />
@@ -180,11 +191,13 @@ export function OverviewPage({
         <section className="pb-16 pt-10 sm:pt-14">
           <SectionHeader
             index="02"
-            title="FLIGHT ACTIVITY LOG"
+            title={t("FLIGHT ACTIVITY LOG")}
             aside={
               summary.lastSuccessfulAt
-                ? `LATEST CAPTURE ${formatTerminalDateTime(summary.lastSuccessfulAt)}`
-                : "NO CAPTURE RECORDED"
+                ? t("LATEST CAPTURE {date}", {
+                    date: formatTerminalDateTime(summary.lastSuccessfulAt),
+                  })
+                : t("NO CAPTURE RECORDED")
             }
           />
           <div className="mt-5">

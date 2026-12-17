@@ -2,6 +2,16 @@ import type { Offer, RouteConfig } from "../types";
 
 const ZERO_DECIMAL_CURRENCIES = new Set(["JPY", "KRW", "VND", "CLP", "ISK"]);
 
+let formatLanguage: "en" | "zh" = "en";
+
+export function setFormatLanguage(language: "en" | "zh"): void {
+  formatLanguage = language;
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 function fractionDigits(currency: string): number {
   return ZERO_DECIMAL_CURRENCIES.has(currency) ? 0 : 2;
 }
@@ -69,7 +79,7 @@ export function formatPlainNumber(value: number, currency: string): string {
 export function formatCompactNumber(value: number): string {
   return new Intl.NumberFormat("en-US", {
     notation: Math.abs(value) >= 100_000 ? "compact" : "standard",
-    maximumFractionDigits: 1,
+    maximumFractionDigits: Math.abs(value) >= 100_000 ? 1 : 0,
   }).format(value);
 }
 
@@ -100,6 +110,11 @@ export function formatTerminalDate(value: string | Date | null | undefined): str
   if (!date) {
     return "—";
   }
+  if (formatLanguage === "zh") {
+    return `${date.getFullYear()}.${pad2(date.getMonth() + 1)}.${pad2(
+      date.getDate(),
+    )}`;
+  }
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "short",
@@ -117,6 +132,9 @@ export function formatTerminalDay(value: string | Date | null | undefined): stri
   const date = typeof value === "string" ? validDate(value) : value;
   if (!date) {
     return "—";
+  }
+  if (formatLanguage === "zh") {
+    return `${pad2(date.getMonth() + 1)}.${pad2(date.getDate())}`;
   }
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
@@ -159,6 +177,9 @@ export function formatTerminalMonthYear(
   if (!date) {
     return "—";
   }
+  if (formatLanguage === "zh") {
+    return `${date.getFullYear()}.${pad2(date.getMonth() + 1)}`;
+  }
   return new Intl.DateTimeFormat("en-GB", {
     month: "short",
     year: "2-digit",
@@ -172,6 +193,9 @@ export function formatLongDate(value: string | null | undefined): string {
   const date = validDate(value);
   if (!date) {
     return "—";
+  }
+  if (formatLanguage === "zh") {
+    return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
   }
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",

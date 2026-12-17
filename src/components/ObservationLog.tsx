@@ -8,6 +8,7 @@ import {
   formatTerminalTime,
 } from "../lib/format";
 import type { RouteView } from "../types";
+import { useI18n } from "../i18n";
 
 interface ObservationLogProps {
   route: RouteView;
@@ -21,6 +22,7 @@ interface Row {
 }
 
 export function ObservationLog({ route }: ObservationLogProps) {
+  const { t } = useI18n();
   const rows: Row[] = [];
   let previousPrice: number | null = null;
   for (const record of route.history) {
@@ -41,19 +43,20 @@ export function ObservationLog({ route }: ObservationLogProps) {
   return (
     <div className="border border-terminal/15 bg-chalk">
       <div className="hidden grid-cols-12 gap-3 border-b border-line bg-terminal px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-muted sm:grid">
-        <span className="col-span-4">CAPTURED / LOCAL</span>
-        <span className="col-span-5">OBSERVED FARE / CHANGE</span>
-        <span className="col-span-3">FLIGHT</span>
+        <span className="col-span-4">{t("CAPTURED / LOCAL")}</span>
+        <span className="col-span-5">{t("OBSERVED FARE / CHANGE")}</span>
+        <span className="col-span-3">{t("FLIGHT")}</span>
       </div>
 
       {rows.length === 0 ? (
         <div className="px-4 py-10">
           <p className="font-mono text-[9px] uppercase tracking-label text-terminal/65">
-            NO OBSERVATIONS RECORDED
+            {t("NO OBSERVATIONS RECORDED")}
           </p>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-terminal/65">
-            This route has no stored price observations. Nothing is estimated or
-            back-filled here.
+            {t(
+              "This route has no stored price observations. Nothing is estimated or back-filled here.",
+            )}
           </p>
         </div>
       ) : (
@@ -76,7 +79,7 @@ export function ObservationLog({ route }: ObservationLogProps) {
               <li
                 key={record.observationId}
                 className="grid gap-2 border-t border-terminal/10 px-4 py-3 first:border-t-0 sm:grid-cols-12 sm:items-center sm:gap-3"
-                title={`Captured at ${record.capturedAt}`}
+                title={t("Captured at {date}", { date: record.capturedAt })}
               >
                 <div className="sm:col-span-4">
                   <div className="font-mono text-[11px] leading-none text-terminal">
@@ -94,7 +97,7 @@ export function ObservationLog({ route }: ObservationLogProps) {
                     </span>
                     {change === null ? (
                       <span className="text-[8px] uppercase tracking-[0.08em] text-muted">
-                        FIRST SAMPLE
+                        {t("FIRST SAMPLE")}
                       </span>
                     ) : (
                       <span
@@ -102,7 +105,7 @@ export function ObservationLog({ route }: ObservationLogProps) {
                       >
                         <ChangeIcon className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
                         {change === 0
-                          ? "STABLE"
+                          ? t("STABLE")
                           : `${formatSignedMoney(change, record.currency)} ${
                               changePercent !== null
                                 ? `(${formatPercent(changePercent)})`
@@ -129,5 +132,4 @@ export function ObservationLog({ route }: ObservationLogProps) {
     </div>
   );
 }
-
 

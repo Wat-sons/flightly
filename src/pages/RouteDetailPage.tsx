@@ -23,6 +23,7 @@ import { ObservationLog } from "../components/ObservationLog";
 import { RouteSchematic } from "../components/RouteSchematic";
 import { SectionHeader } from "../components/SectionHeader";
 import { SourceBadge } from "../components/SourceBadge";
+import { translateDataError, useI18n } from "../i18n";
 
 interface RouteDetailPageProps {
   routeId: string | null;
@@ -57,6 +58,7 @@ export function RouteDetailPage({
   routeId,
   views,
 }: RouteDetailPageProps) {
+  const { t, plural } = useI18n();
   const route = routeId ? views.find((item) => item.id === routeId) ?? null : null;
 
   if (!route) {
@@ -64,23 +66,26 @@ export function RouteDetailPage({
       <>
         <section className="border-b border-line bg-terminal px-4 py-7 text-chalk sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1480px]">
-            <p className="label text-muted">ROUTE DETAIL / ERROR</p>
+            <p className="label text-muted">{t("ROUTE DETAIL / ERROR")}</p>
             <h1 className="mt-2 font-display text-[26px] font-medium uppercase tracking-terminal">
-              SIGNAL LOST
+              {t("SIGNAL LOST")}
             </h1>
           </div>
         </section>
         <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
           <EmptyPanel
-            code="ROUTE NOT FOUND"
-            title="No route matches that channel"
-            description={`The route id ${routeId ? `"${routeId}"` : "(missing)"} is not in the current working copy. It may have been deleted locally or removed from the configuration.`}
+            code={t("ROUTE NOT FOUND")}
+            title={t("No route matches that channel")}
+            description={t(
+              "The route id {routeId} is not in the current working copy. It may have been deleted locally or removed from the configuration.",
+              { routeId: routeId ? `"${routeId}"` : "(missing)" },
+            )}
             action={
               <a
                 href={navHref("routes")}
                 className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk"
               >
-                RETURN TO ROUTE REGISTER
+                {t("RETURN TO ROUTE REGISTER")}
               </a>
             }
           />
@@ -103,10 +108,10 @@ export function RouteDetailPage({
   const distance = route.targetDistance;
   const stateLabel =
     route.state === "monitoring"
-      ? "MONITORING"
+      ? t("MONITORING")
       : route.state === "paused"
-        ? "PAUSED"
-        : "AWAITING FIRST CAPTURE";
+        ? t("PAUSED")
+        : t("AWAITING FIRST CAPTURE");
 
   return (
     <>
@@ -121,7 +126,7 @@ export function RouteDetailPage({
               href={navHref("routes")}
               className="focus-ring-dark inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-chalk"
             >
-              ← ROUTE REGISTER
+              ← {t("ROUTE REGISTER")}
             </a>
             <SourceBadge
               kind={route.latest?.source ? route.sourceKind : "empty"}
@@ -132,7 +137,10 @@ export function RouteDetailPage({
           </div>
 
           <h1 className="sr-only">
-            Route detail {route.origin} to {route.destination}
+            {t("Route detail {origin} to {destination}", {
+              origin: route.origin,
+              destination: route.destination,
+            })}
           </h1>
 
           <div className="mt-6 grid gap-8 xl:grid-cols-12 xl:items-center">
@@ -142,7 +150,7 @@ export function RouteDetailPage({
               </p>
               <div className="mt-4 flex items-center gap-3 sm:gap-5">
                 <div className="shrink-0">
-                  <span className="label">FROM</span>
+                  <span className="label">{t("FROM")}</span>
                   <div className="mt-1.5 font-mono text-[2.8rem] font-medium leading-none tracking-[-0.07em] sm:text-[3.4rem]">
                     {route.origin}
                   </div>
@@ -155,11 +163,11 @@ export function RouteDetailPage({
                     {formatTerminalDate(route.departureDate)}
                     {route.returnDate
                       ? ` → ${formatTerminalDate(route.returnDate)}`
-                      : " / ONE WAY"}
+                      : ` / ${t("One way")}`}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <span className="label">TO</span>
+                  <span className="label">{t("TO")}</span>
                   <div className="mt-1.5 font-mono text-[2.8rem] font-medium leading-none tracking-[-0.07em] sm:text-[3.4rem]">
                     {route.destination}
                   </div>
@@ -167,9 +175,9 @@ export function RouteDetailPage({
               </div>
 
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                <span>{tripLabel(route.tripType)}</span>
-                <span>{route.passengers} PAX</span>
-                <span>{cabinLabel(route.cabin)}</span>
+                <span>{t(tripLabel(route.tripType))}</span>
+                <span>{t("{count} PAX", { count: route.passengers })}</span>
+                <span>{t(cabinLabel(route.cabin))}</span>
                 <span
                   className={
                     route.state === "monitoring"
@@ -182,13 +190,13 @@ export function RouteDetailPage({
                   {stateLabel}
                 </span>
                 {route.historyError ? (
-                  <span className="text-up">HISTORY UNAVAILABLE</span>
+                  <span className="text-up">{t("HISTORY UNAVAILABLE")}</span>
                 ) : null}
               </div>
             </div>
 
             <div className="xl:col-span-5 xl:border-l xl:border-line xl:pl-8">
-              <p className="label">CURRENT OBSERVED QUOTE</p>
+              <p className="label">{t("CURRENT OBSERVED QUOTE")}</p>
               <p
                 key={`${route.id}:${route.currentPrice ?? "none"}`}
                 className="price-tick mt-2 font-mono text-[2.4rem] font-medium leading-none text-amber sm:text-[2.8rem]"
@@ -205,20 +213,20 @@ export function RouteDetailPage({
                     <span className="opacity-75">{formatPercent(changePercent)}</span>
                   </span>
                 ) : (
-                  <span className="text-muted">NO PRIOR OBSERVATION</span>
+                  <span className="text-muted">{t("NO PRIOR OBSERVATION")}</span>
                 )}
-                <span className="text-muted">/ VS PREV</span>
+                <span className="text-muted">{t("/ VS PREV")}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-3">
                 <div>
-                  <p className="label">TARGET PRICE</p>
+                  <p className="label">{t("TARGET PRICE")}</p>
                   <p className="mt-1.5 font-mono text-base text-chalk">
                     {formatMoney(route.targetPrice, route.currency)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="label">DISTANCE</p>
+                  <p className="label">{t("DISTANCE")}</p>
                   {distance ? (
                     <>
                       <p
@@ -230,16 +238,18 @@ export function RouteDetailPage({
                       </p>
                       <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
                         {distance.direction === "below"
-                          ? "BELOW TARGET"
+                          ? t("BELOW TARGET")
                           : distance.direction === "above"
-                            ? "ABOVE TARGET"
-                            : "AT TARGET"}{" "}
+                            ? t("ABOVE TARGET")
+                            : t("AT TARGET")}{" "}
                         · {Math.abs(distance.percent).toFixed(1)}%
                       </p>
                     </>
                   ) : (
                     <p className="mt-1.5 font-mono text-[9px] uppercase text-muted">
-                      {route.targetPrice === null ? "NO TARGET SET" : "NO OBSERVATION"}
+                      {route.targetPrice === null
+                        ? t("NO TARGET SET")
+                        : t("NO OBSERVATION")}
                     </p>
                   )}
                 </div>
@@ -247,28 +257,28 @@ export function RouteDetailPage({
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-3">
                 <div>
-                  <p className="label">TRACKED FLIGHT</p>
+                  <p className="label">{t("TRACKED FLIGHT")}</p>
                   <p className="mt-1.5 font-mono text-[10px] text-chalk">
                     {flightNumber(currentOffer)}
                   </p>
                 </div>
                 <div>
-                  <p className="label">ROUTING</p>
+                  <p className="label">{t("ROUTING")}</p>
                   <p className="mt-1.5 font-mono text-[10px] text-chalk">
-                    {stopsLabel(currentOffer)}
+                    {t(stopsLabel(currentOffer))}
                   </p>
                 </div>
               </div>
 
               <div className="mt-5 border-t border-line pt-3 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-muted">
                 <p>
-                  {sourceName(route.latest?.source)}
+                  {t(sourceName(route.latest?.source))}
                   {route.latest?.observedAt
                     ? ` / ${formatTerminalDateTime(route.latest.observedAt)}`
-                    : " / NO SUCCESSFUL OBSERVATION"}
+                    : ` / ${t("NO SUCCESSFUL OBSERVATION")}`}
                 </p>
                 <p className="mt-2 text-muted">
-                  OBSERVED FARE — NOT A CURRENTLY BOOKABLE QUOTE
+                  {t("OBSERVED FARE — NOT A CURRENTLY BOOKABLE QUOTE")}
                 </p>
               </div>
             </div>
@@ -279,46 +289,52 @@ export function RouteDetailPage({
       <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
         {route.historyError ? (
           <div className="mb-6 bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-terminal">
-            HISTORY FILE UNAVAILABLE — {route.historyError}
+            {t("HISTORY FILE UNAVAILABLE — {error}", {
+              error: translateDataError(route.historyError, t),
+            })}
           </div>
         ) : null}
 
         <section>
           <SectionHeader
             index="01"
-            title="ROUTE METRICS"
-            aside="CALCULATED FROM STORED OBSERVATIONS"
+            title={t("ROUTE METRICS")}
+            aside={t("CALCULATED FROM STORED OBSERVATIONS")}
           />
           <div className="mt-4 grid grid-cols-2 gap-px border border-terminal/15 bg-terminal/15 lg:grid-cols-4">
             <DetailMetric
-              label="HISTORIC LOW"
+              label={t("HISTORIC LOW")}
               value={formatMoney(route.analytics?.lowestPrice, route.currency)}
               note={
                 route.analytics?.lowestAt
                   ? formatTerminalDate(route.analytics.lowestAt)
-                  : "NO SAMPLE"
+                  : t("NO SAMPLE")
               }
             />
             <DetailMetric
-              label="AVERAGE OBSERVED"
+              label={t("AVERAGE OBSERVED")}
               value={formatMoney(route.analytics?.averagePrice, route.currency)}
               note={
                 route.analytics
-                  ? `${route.analytics.sampleCount} OBSERVATIONS`
-                  : "NO SAMPLE"
+                  ? plural(
+                      route.analytics.sampleCount,
+                      "{count} OBSERVATION",
+                      "{count} OBSERVATIONS",
+                    )
+                  : t("NO SAMPLE")
               }
             />
             <DetailMetric
-              label="HIGHEST OBSERVED"
+              label={t("HIGHEST OBSERVED")}
               value={formatMoney(route.analytics?.highestPrice, route.currency)}
               note={
                 route.analytics?.highestAt
                   ? formatTerminalDate(route.analytics.highestAt)
-                  : "NO SAMPLE"
+                  : t("NO SAMPLE")
               }
             />
             <DetailMetric
-              label="OBSERVATIONS"
+              label={t("OBSERVATIONS")}
               value={
                 route.analytics
                   ? String(route.analytics.sampleCount).padStart(2, "0")
@@ -326,8 +342,12 @@ export function RouteDetailPage({
               }
               note={
                 route.history.length > 0
-                  ? `REF ${formatTerminalDate(route.history[route.history.length - 1].capturedAt)}`
-                  : "NO RECORD"
+                  ? t("REF {date}", {
+                      date: formatTerminalDate(
+                        route.history[route.history.length - 1].capturedAt,
+                      ),
+                    })
+                  : t("NO RECORD")
               }
             />
           </div>
@@ -336,8 +356,12 @@ export function RouteDetailPage({
         <section className="pt-8">
           <SectionHeader
             index="02"
-            title="HISTORICAL TREND"
-            aside={`${route.history.length} OBSERVATIONS FROM THE CURRENT SOURCE`}
+            title={t("HISTORICAL TREND")}
+            aside={plural(
+              route.history.length,
+              "{count} OBSERVATION FROM THE CURRENT SOURCE",
+              "{count} OBSERVATIONS FROM THE CURRENT SOURCE",
+            )}
           />
           <div className="mt-4">
             <FareChartPanel route={route} />
@@ -347,8 +371,12 @@ export function RouteDetailPage({
         <section className="pb-16 pt-10">
           <SectionHeader
             index="03"
-            title="COLLECTION RECORDS"
-            aside={`${route.history.length} STORED RECORD${route.history.length === 1 ? "" : "S"}`}
+            title={t("COLLECTION RECORDS")}
+            aside={plural(
+              route.history.length,
+              "{count} STORED RECORD",
+              "{count} STORED RECORDS",
+            )}
           />
           <div className="mt-4">
             <ObservationLog route={route} />

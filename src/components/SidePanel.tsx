@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useI18n } from "../i18n";
 
 interface SidePanelProps {
   open: boolean;
@@ -20,6 +21,7 @@ export function SidePanel({
   title,
   children,
 }: SidePanelProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const panelRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -107,7 +109,7 @@ export function SidePanel({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label={`Close ${title}`}
+            aria-label={t("Close {title}", { title })}
             className="focus-ring-dark flex h-8 w-8 shrink-0 items-center justify-center border border-line text-chalk transition-colors hover:border-amber hover:text-amber"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
@@ -119,4 +121,3 @@ export function SidePanel({
     document.body,
   );
 }
-

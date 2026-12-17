@@ -15,9 +15,19 @@ export default {
         line: "#34434B",
       },
       fontFamily: {
-        display: ['"Space Grotesk"', "sans-serif"],
-        sans: ['"Inter"', "sans-serif"],
-        mono: ['"IBM Plex Mono"', "monospace"],
+        display: [
+          '"Space Grotesk"',
+          '"PingFang SC"',
+          '"Microsoft YaHei"',
+          "sans-serif",
+        ],
+        sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', "sans-serif"],
+        mono: [
+          '"IBM Plex Mono"',
+          '"PingFang SC"',
+          '"Microsoft YaHei"',
+          "monospace",
+        ],
       },
       letterSpacing: {
         label: "0.16em",
@@ -30,4 +40,3 @@ export default {
   },
   plugins: [],
 };
-

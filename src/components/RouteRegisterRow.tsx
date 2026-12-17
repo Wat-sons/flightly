@@ -22,6 +22,7 @@ import {
 import { validateTargetPrice } from "../lib/configDraft";
 import { routeHref } from "../lib/router";
 import type { RouteView } from "../types";
+import { useI18n } from "../i18n";
 
 interface RouteRegisterRowProps {
   route: RouteView;
@@ -41,6 +42,7 @@ export function RouteRegisterRow({
   onToggle,
   onDelete,
 }: RouteRegisterRowProps) {
+  const { t } = useI18n();
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetInput, setTargetInput] = useState(
     route.targetPrice !== null ? String(route.targetPrice) : "",
@@ -83,10 +85,10 @@ export function RouteRegisterRow({
       : "text-muted";
   const stateLabel =
     route.state === "monitoring"
-      ? "MONITORING"
+      ? t("MONITORING")
       : route.state === "paused"
-        ? "PAUSED"
-        : "AWAITING DATA";
+        ? t("PAUSED")
+        : t("AWAITING DATA");
   const stateDot =
     route.state === "monitoring"
       ? "bg-amber"
@@ -118,41 +120,46 @@ export function RouteRegisterRow({
           className="mt-1.5 truncate text-[11px] leading-tight text-terminal/65"
           title={route.label}
         >
-          {route.label || "Untitled route"}
+          {route.label || t("Untitled route")}
         </p>
       </div>
 
       <div className="min-w-0 xl:col-span-1">
-        <span className="label-light xl:hidden">DEPARTURE</span>
+        <span className="label-light xl:hidden">{t("DEPARTURE")}</span>
         <div className="mt-1.5 font-mono text-[9px] uppercase leading-tight tracking-[0.04em] text-terminal">
           {formatTerminalDate(route.departureDate)}
         </div>
         <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.04em] text-terminal/65">
           {route.returnDate
-            ? `RET ${formatTerminalDate(route.returnDate)}`
-            : tripLabel(route.tripType)}
+            ? t("RET {date}", { date: formatTerminalDate(route.returnDate) })
+            : t(tripLabel(route.tripType))}
         </div>
         <div className="mt-1 font-mono text-[8px] text-terminal/65">
-          {route.passengers} PAX · {cabinLabel(route.cabin)}
+          {t("{count} PAX · {cabin}", {
+            count: route.passengers,
+            cabin: t(cabinLabel(route.cabin)),
+          })}
         </div>
       </div>
 
       <div className="min-w-0 xl:col-span-2">
-        <span className="label-light xl:hidden">CURRENT OBSERVED</span>
+        <span className="label-light xl:hidden">{t("CURRENT OBSERVED")}</span>
         <div className="mt-1.5 display-surface border border-line px-2.5 py-2 text-chalk">
           <div className="font-mono text-[13px] leading-none text-amber">
             {formatMoney(route.currentPrice, route.currency)}
           </div>
           <div className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
             {route.currentPrice !== null
-              ? `OBSERVED ${formatTerminalTime(route.latest?.observedAt)}`
-              : "NO OBSERVATION"}
+              ? t("OBSERVED {time}", {
+                  time: formatTerminalTime(route.latest?.observedAt),
+                })
+              : t("NO OBSERVATION")}
           </div>
         </div>
       </div>
 
       <div className="min-w-0 xl:col-span-2">
-        <span className="label-light xl:hidden">TARGET</span>
+        <span className="label-light xl:hidden">{t("TARGET")}</span>
         {editingTarget ? (
           <div className="mt-1.5">
             <div className="flex flex-wrap items-center gap-1">
@@ -176,14 +183,17 @@ export function RouteRegisterRow({
                     setTargetError(null);
                   }
                 }}
-                aria-label={`Target price for ${route.origin} to ${route.destination}`}
+                aria-label={t("Target price for {origin} to {destination}", {
+                  origin: route.origin,
+                  destination: route.destination,
+                })}
                 className="h-7 w-24 border border-terminal/30 bg-chalk px-1.5 font-mono text-[10px] text-terminal outline-none focus:border-terminal"
               />
               <button
                 type="button"
                 onClick={saveTarget}
-                aria-label="Save target price"
-                title="Save target price"
+                aria-label={t("Save target price")}
+                title={t("Save target price")}
                 className="focus-ring flex h-7 w-7 items-center justify-center bg-amber text-terminal"
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -194,8 +204,8 @@ export function RouteRegisterRow({
                   setEditingTarget(false);
                   setTargetError(null);
                 }}
-                aria-label="Cancel target price edit"
-                title="Cancel"
+                aria-label={t("Cancel target price edit")}
+                title={t("Cancel target price edit")}
                 className="focus-ring flex h-7 w-7 items-center justify-center border border-terminal/20 text-terminal/65"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -203,11 +213,11 @@ export function RouteRegisterRow({
             </div>
             {targetError ? (
               <span className="mt-1.5 inline-block bg-up px-1.5 py-0.5 font-mono text-[8px] uppercase leading-none text-terminal">
-                {targetError}
+                {t(targetError)}
               </span>
             ) : (
               <p className="mt-1.5 font-mono text-[8px] text-terminal/65">
-                Enter to save · Esc to cancel
+                {t("Enter to save · Esc to cancel")}
               </p>
             )}
           </div>
@@ -218,19 +228,19 @@ export function RouteRegisterRow({
             </div>
             {route.targetPrice === null ? (
               <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
-                NO TARGET
+                {t("NO TARGET")}
               </span>
             ) : route.currentPrice === null ? (
               <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
-                WAITING FOR DATA
+                {t("WAITING FOR DATA")}
               </span>
             ) : route.belowTarget ? (
               <span className="mt-1.5 inline-block bg-amber px-1.5 py-0.5 font-mono text-[8px] font-medium uppercase tracking-[0.06em] text-terminal">
-                BELOW TARGET
+                {t("BELOW TARGET")}
               </span>
             ) : (
               <span className="mt-1.5 inline-block border border-terminal/20 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
-                ABOVE TARGET
+                {t("ABOVE TARGET")}
               </span>
             )}
           </div>
@@ -238,19 +248,19 @@ export function RouteRegisterRow({
       </div>
 
       <div className="min-w-0 xl:col-span-1">
-        <span className="label-light xl:hidden">HIST. LOW</span>
+        <span className="label-light xl:hidden">{t("HIST. LOW")}</span>
         <div className="mt-1.5 font-mono text-[10px] leading-none text-terminal">
           {formatMoney(route.analytics?.lowestPrice, route.currency)}
         </div>
         <div className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.04em] text-terminal/65">
           {route.analytics?.lowestAt
             ? formatTerminalDate(route.analytics.lowestAt)
-            : "NO DATA"}
+            : t("NO DATA")}
         </div>
       </div>
 
       <div className="min-w-0 xl:col-span-1">
-        <span className="label-light xl:hidden">CHANGE</span>
+        <span className="label-light xl:hidden">{t("CHANGE")}</span>
         {change === null ? (
           <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
             —          </span>
@@ -268,7 +278,7 @@ export function RouteRegisterRow({
       </div>
 
       <div className="min-w-0 xl:col-span-1">
-        <span className="label-light xl:hidden">LAST OBSERVED</span>
+        <span className="label-light xl:hidden">{t("LAST OBSERVED")}</span>
         <div className="mt-1.5 font-mono text-[9px] leading-tight text-terminal">
           {route.latest?.observedAt
             ? formatTerminalDate(route.latest.observedAt)
@@ -277,7 +287,7 @@ export function RouteRegisterRow({
         <div className="mt-1 font-mono text-[8px] text-terminal/65">
           {route.latest?.observedAt
             ? formatTerminalTime(route.latest.observedAt)
-            : "NO SYNC"}
+            : t("NO SYNC")}
         </div>
       </div>
 
@@ -285,13 +295,13 @@ export function RouteRegisterRow({
         {confirmDelete ? (
           <>
             <span className="mr-1 bg-amber px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-terminal">
-              DELETE?
+              {t("DELETE?")}
             </span>
             <button
               type="button"
               onClick={() => onDelete(route.id)}
-              aria-label="Confirm delete route"
-              title="Confirm delete route"
+              aria-label={t("Confirm delete route")}
+              title={t("Confirm delete route")}
               className="focus-ring flex h-7 w-7 items-center justify-center bg-amber text-terminal"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -299,8 +309,8 @@ export function RouteRegisterRow({
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              aria-label="Cancel delete route"
-              title="Cancel delete"
+              aria-label={t("Cancel delete route")}
+              title={t("Cancel delete")}
               className="focus-ring flex h-7 w-7 items-center justify-center border border-terminal/20 text-terminal/65"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -310,8 +320,11 @@ export function RouteRegisterRow({
           <>
             <a
               href={routeHref(route.id)}
-              aria-label={`View details for ${route.origin} to ${route.destination}`}
-              title="View details"
+              aria-label={t("View details for {origin} to {destination}", {
+                origin: route.origin,
+                destination: route.destination,
+              })}
+              title={t("View details")}
               className={actionButtonClass}
             >
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -319,8 +332,11 @@ export function RouteRegisterRow({
             <button
               type="button"
               onClick={startTargetEdit}
-              aria-label={`Edit target price for ${route.origin} to ${route.destination}`}
-              title="Edit target price"
+              aria-label={t("Edit target price for {origin} to {destination}", {
+                origin: route.origin,
+                destination: route.destination,
+              })}
+              title={t("Edit target price")}
               className={actionButtonClass}
             >
               <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -328,8 +344,8 @@ export function RouteRegisterRow({
             <button
               type="button"
               onClick={() => onToggle(route.id)}
-              aria-label={route.enabled ? "Pause monitoring" : "Resume monitoring"}
-              title={route.enabled ? "Pause monitoring" : "Resume monitoring"}
+              aria-label={route.enabled ? t("Pause monitoring") : t("Resume monitoring")}
+              title={route.enabled ? t("Pause monitoring") : t("Resume monitoring")}
               className={actionButtonClass}
             >
               {route.enabled ? (
@@ -341,8 +357,8 @@ export function RouteRegisterRow({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              aria-label="Delete route"
-              title="Delete route from working copy"
+              aria-label={t("Delete route")}
+              title={t("Delete route from working copy")}
               className="focus-ring flex h-7 w-7 items-center justify-center border border-terminal/20 text-terminal/65 transition-colors hover:border-amber hover:bg-amber hover:text-terminal"
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -353,4 +369,3 @@ export function RouteRegisterRow({
     </article>
   );
 }
-

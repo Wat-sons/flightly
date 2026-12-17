@@ -13,6 +13,7 @@ import { PageBand } from "../components/PageBand";
 import { RouteForm } from "../components/RouteForm";
 import { RouteRegisterRow } from "../components/RouteRegisterRow";
 import { SourceBadge } from "../components/SourceBadge";
+import { useI18n } from "../i18n";
 
 interface RoutesPageProps {
   routes: RouteConfig[];
@@ -31,44 +32,43 @@ export function RoutesPage({
   onRoutesChange,
   onResetDraft,
 }: RoutesPageProps) {
+  const { t } = useI18n();
   const [addOpen, setAddOpen] = useState(false);
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [exportNotice, setExportNotice] = useState(false);
   const activeCount = routes.filter((route) => route.enabled).length;
   const pausedCount = routes.length - activeCount;
   const defaultCurrency = routes[0]?.currency ?? "USD";
 
   function handleExport() {
     downloadRoutes(routes);
-    setExportNotice(
-      `routes.json exported · ${routes.length} route${routes.length === 1 ? "" : "s"} · replace config/routes.json`,
-    );
+    setExportNotice(true);
   }
 
   function handleTarget(routeId: string, targetPrice: number | null) {
-    setExportNotice(null);
+    setExportNotice(false);
     onRoutesChange(updateTargetPrice(routes, routeId, targetPrice));
   }
 
   function handleToggle(routeId: string) {
-    setExportNotice(null);
+    setExportNotice(false);
     onRoutesChange(toggleEnabled(routes, routeId));
   }
 
   function handleDelete(routeId: string) {
-    setExportNotice(null);
+    setExportNotice(false);
     onRoutesChange(removeRoute(routes, routeId));
   }
 
   function handleAdd(route: RouteConfig) {
-    setExportNotice(null);
+    setExportNotice(false);
     onRoutesChange(appendRoute(routes, route));
   }
 
   return (
     <>
       <PageBand
-        eyebrow="ROUTE CONTROL / CONFIG REGISTER"
-        title="ROUTE REGISTER"
+        eyebrow={t("ROUTE CONTROL / CONFIG REGISTER")}
+        title={t("ROUTE REGISTER")}
         meta={
           <div className="flex flex-wrap items-center gap-3">
             <SourceBadge
@@ -78,11 +78,15 @@ export function RoutesPage({
               compact
             />
             <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
-              <span>{String(routes.length).padStart(2, "0")} CONFIGURED</span>
-              <span className="text-amber">
-                {String(activeCount).padStart(2, "0")} ACTIVE
+              <span>
+                {String(routes.length).padStart(2, "0")} {t("CONFIGURED")}
               </span>
-              <span>{String(pausedCount).padStart(2, "0")} PAUSED</span>
+              <span className="text-amber">
+                {String(activeCount).padStart(2, "0")} {t("ACTIVE")}
+              </span>
+              <span>
+                {String(pausedCount).padStart(2, "0")} {t("PAUSED")}
+              </span>
             </div>
           </div>
         }
@@ -100,15 +104,17 @@ export function RoutesPage({
               />
               <div>
                 <p className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-terminal">
-                  LOCAL CONFIG WORKING COPY
-                  {hasDraftChanges ? " · UNPUBLISHED" : " · CLEAN"}
+                  {t("LOCAL CONFIG WORKING COPY")}
+                  {hasDraftChanges ? t(" · UNPUBLISHED") : t(" · CLEAN")}
                 </p>
                 <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-terminal/65">
-                  This browser cannot write to the repository. Edit here, export{" "}
+                  {t(
+                    "This browser cannot write to the repository. Edit here, export",
+                  )}{" "}
                   <code className="font-mono text-[10px] text-terminal">routes.json</code>{" "}
-                  and replace{" "}
-                  <code className="font-mono text-[10px] text-terminal">config/routes.json</code>.
-                  The next collector run activates changes.
+                  {t("and replace")}{" "}
+                  <code className="font-mono text-[10px] text-terminal">config/routes.json</code>
+                  {t(". The next collector run activates changes.")}
                 </p>
               </div>
             </div>
@@ -119,12 +125,12 @@ export function RoutesPage({
                   type="button"
                   onClick={() => {
                     onResetDraft();
-                    setExportNotice(null);
+                    setExportNotice(false);
                   }}
                   className="focus-ring inline-flex items-center gap-1.5 border border-terminal/20 px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal/65 transition-colors hover:border-terminal hover:text-terminal"
                 >
                   <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
-                  RESET
+                  {t("RESET")}
                 </button>
               ) : null}
               <button
@@ -133,7 +139,7 @@ export function RoutesPage({
                 className="focus-ring inline-flex items-center gap-2 border border-terminal/30 px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal transition-colors hover:border-terminal hover:bg-terminal hover:text-chalk"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-                EXPORT ROUTES.JSON
+                {t("EXPORT ROUTES.JSON")}
               </button>
               <button
                 type="button"
@@ -141,18 +147,24 @@ export function RoutesPage({
                 className="focus-ring inline-flex items-center gap-2 bg-terminal px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk transition-colors hover:bg-surface"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-                ADD ROUTE
+                {t("ADD ROUTE")}
               </button>
             </div>
           </div>
 
           {exportNotice ? (
             <div className="border-t border-terminal/10 bg-amber px-4 py-2 font-mono text-[9px] uppercase tracking-[0.08em] text-terminal">
-              {exportNotice}
+              {t(
+                "routes.json exported · {count} route(s) · replace config/routes.json",
+                { count: routes.length },
+              )}
             </div>
           ) : hasDraftChanges ? (
             <div className="border-t border-terminal/10 bg-amber/30 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.08em] text-terminal/75">
-              {summary.configuredCount} configured at source · changes are local until exported and committed.
+              {t(
+                "{count} configured at source · changes are local until exported and committed.",
+                { count: summary.configuredCount },
+              )}
             </div>
           ) : null}
         </div>
@@ -160,9 +172,11 @@ export function RoutesPage({
         <div className="mt-7">
           {routes.length === 0 ? (
             <EmptyPanel
-              code="CONFIG EMPTY"
-              title="No routes configured"
-              description="Add a route to the working copy, export routes.json and replace config/routes.json. The overview and analytics views stay empty until a collector has something real to display."
+              code={t("CONFIG EMPTY")}
+              title={t("No routes configured")}
+              description={t(
+                "Add a route to the working copy, export routes.json and replace config/routes.json. The overview and analytics views stay empty until a collector has something real to display.",
+              )}
               action={
                 <button
                   type="button"
@@ -170,21 +184,21 @@ export function RoutesPage({
                   className="focus-ring inline-flex items-center gap-2 bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  ADD THE FIRST ROUTE
+                  {t("ADD THE FIRST ROUTE")}
                 </button>
               }
             />
           ) : (
             <div className="border border-terminal/15 bg-chalk">
               <div className="hidden grid-cols-12 gap-2 bg-terminal px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-muted xl:grid">
-                <span className="col-span-2">ROUTE</span>
-                <span className="col-span-1">DEPARTURE</span>
-                <span className="col-span-2">CURRENT OBSERVED</span>
-                <span className="col-span-2">TARGET</span>
-                <span className="col-span-1">HIST. LOW</span>
-                <span className="col-span-1">CHANGE</span>
-                <span className="col-span-1">LAST OBSERVED</span>
-                <span className="col-span-2 text-right">ACTIONS</span>
+                <span className="col-span-2">{t("ROUTE")}</span>
+                <span className="col-span-1">{t("DEPARTURE")}</span>
+                <span className="col-span-2">{t("CURRENT OBSERVED")}</span>
+                <span className="col-span-2">{t("TARGET")}</span>
+                <span className="col-span-1">{t("HIST. LOW")}</span>
+                <span className="col-span-1">{t("CHANGE")}</span>
+                <span className="col-span-1">{t("LAST OBSERVED")}</span>
+                <span className="col-span-2 text-right">{t("ACTIONS")}</span>
               </div>
               {views.map((view, index) => (
                 <RouteRegisterRow
@@ -211,4 +225,3 @@ export function RoutesPage({
     </>
   );
 }
-

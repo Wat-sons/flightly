@@ -19,6 +19,7 @@ import {
   formatTerminalMonthYear,
 } from "../lib/format";
 import type { RouteView } from "../types";
+import { useI18n } from "../i18n";
 
 type RangeKey = "7D" | "30D" | "90D" | "ALL";
 
@@ -43,6 +44,7 @@ interface TooltipProps {
 }
 
 function FareTooltip({ active, payload, currency }: TooltipProps) {
+  const { t } = useI18n();
   if (!active || !payload?.length) {
     return null;
   }
@@ -50,7 +52,7 @@ function FareTooltip({ active, payload, currency }: TooltipProps) {
   return (
     <div className="max-w-[270px] border border-amber/60 bg-surface px-3 py-2 text-chalk">
       <p className="font-mono text-[8px] uppercase tracking-label text-muted">
-        OBSERVED FARE
+        {t("OBSERVED FARE")}
       </p>
       <p className="mt-1.5 font-mono text-xl leading-none text-amber">
         {formatMoney(point.price, currency)}
@@ -72,6 +74,7 @@ interface FareChartPanelProps {
 }
 
 export function FareChartPanel({ route }: FareChartPanelProps) {
+  const { t, plural } = useI18n();
   const [range, setRange] = useState<RangeKey>("30D");
   const source = route.latest?.source ?? null;
 
@@ -123,6 +126,7 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
 
   const empty = points.length === 0;
   const hasHistory = allPoints.length > 0;
+  const rangeLabel = range === "ALL" ? t("ALL") : range;
 
   return (
     <div className="border border-line bg-terminal text-chalk">
@@ -131,20 +135,20 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 bg-amber" aria-hidden="true" />
             <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-              PRICE TRACE
+              {t("PRICE TRACE")}
             </span>
           </div>
           <div className="mt-1.5 font-display text-base font-medium uppercase tracking-terminal text-chalk">
             {route.origin}/{route.destination}
             <span className="ml-2 font-mono text-[9px] text-muted">
-              / {range}
+              / {rangeLabel}
             </span>
           </div>
         </div>
         <div
           className="flex items-center gap-1"
           role="group"
-          aria-label="History range"
+          aria-label={t("History range")}
         >
           {RANGES.map((option) => (
             <button
@@ -158,7 +162,7 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
                   : "border-line text-muted hover:border-amber/60 hover:text-chalk"
               }`}
             >
-              {option.key}
+              {option.key === "ALL" ? t("ALL") : option.key}
             </button>
           ))}
         </div>
@@ -168,19 +172,34 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
         {empty ? (
           <div className="flex h-[270px] flex-col items-center justify-center border border-dashed border-line px-4 text-center sm:h-[320px]">
             <p className="font-mono text-[9px] uppercase tracking-label text-muted">
-              {hasHistory ? "NO OBSERVATIONS IN THIS WINDOW" : "NO PRICE HISTORY ON FILE"}
+              {hasHistory
+                ? t("NO OBSERVATIONS IN THIS WINDOW")
+                : t("NO PRICE HISTORY ON FILE")}
             </p>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
               {hasHistory
-                ? "Choose a wider range or wait for the next successful collection."
-                : "A successful collector run will write observations to this route's history file."}
+                ? t(
+                    "Choose a wider range or wait for the next successful collection.",
+                  )
+                : t(
+                    "A successful collector run will write observations to this route's history file.",
+                  )}
             </p>
           </div>
         ) : (
           <div
             className="h-[270px] w-full sm:h-[330px]"
             role="img"
-            aria-label={`Price history for ${route.origin} to ${route.destination}, ${points.length} observations in the ${range} window`}
+            aria-label={plural(
+              points.length,
+              "Price history for {origin} to {destination}, {count} observation in the {range} window",
+              "Price history for {origin} to {destination}, {count} observations in the {range} window",
+              {
+                origin: route.origin,
+                destination: route.destination,
+                range: rangeLabel,
+              },
+            )}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -242,7 +261,12 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
                     strokeOpacity={0.8}
                     ifOverflow="extendDomain"
                     label={{
-                      value: `TARGET ${formatPlainNumber(route.targetPrice, route.currency)}`,
+                      value: t("TARGET {value}", {
+                        value: formatPlainNumber(
+                          route.targetPrice,
+                          route.currency,
+                        ),
+                      }),
                       position: "insideTopRight",
                       fill: "#F0B94D",
                       fontSize: 8,
@@ -253,7 +277,7 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
                 <Area
                   type="stepAfter"
                   dataKey="price"
-                  name="Observed fare"
+                  name={t("OBSERVED FARE")}
                   stroke="#F0B94D"
                   strokeWidth={1.5}
                   fill="#F0B94D"
@@ -284,20 +308,26 @@ export function FareChartPanel({ route }: FareChartPanelProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-4 py-3 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-muted">
         <span>
-          {empty
-            ? "0 OBSERVATIONS IN WINDOW"
-            : `${points.length} OBSERVATION${points.length === 1 ? "" : "S"} IN WINDOW`}
+          {plural(
+            points.length,
+            "{count} OBSERVATION IN WINDOW",
+            "{count} OBSERVATIONS IN WINDOW",
+          )}
         </span>
         <span>
-          TARGET{" "}
+          {t("TARGET")}{" "}
           {route.targetPrice !== null
             ? formatMoney(route.targetPrice, route.currency)
-            : "NOT SET"}
+            : t("NOT SET")}
         </span>
         <span>
-          {sourceName(source)}
+          {t(sourceName(source))}
           {route.history.length > 0
-            ? ` / ${route.history.length} TOTAL RECORDS`
+            ? ` / ${plural(
+                route.history.length,
+                "{count} TOTAL RECORD",
+                "{count} TOTAL RECORDS",
+              )}`
             : ""}
         </span>
       </div>
