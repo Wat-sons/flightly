@@ -42,7 +42,7 @@ jobs:
 
       - name: Select collection slot
         run: |
-          ROUTE_ID=$(python -m collector.plan --plan config/collection-plan.json --run-number "${{ github.run_number }}")
+          ROUTE_ID=$(python -m collector.plan --plan config/collection-plan.json --routes config/routes.json --run-number "${{ github.run_number }}")
           echo "Selected route: ${ROUTE_ID}"
           echo "FLIGHTLY_ROUTE_IDS=${ROUTE_ID}" >> "$GITHUB_ENV"
 

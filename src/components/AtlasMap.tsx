@@ -553,6 +553,9 @@ export function AtlasMap({
     const list: MapLabel[] = [];
     const codeOnly = size.width > 0 && size.width < 640;
     for (const node of nodes) {
+      if (size.width > 0 && size.width < 330 && !node.selected) {
+        continue;
+      }
       if (
         size.width > 0 &&
         (node.x < -90 ||
@@ -597,7 +600,8 @@ export function AtlasMap({
       const width = codeOnly
         ? Math.max(24, node.airport.iata.length * 7)
         : 32 + text.length * (language === "zh" ? 9.5 : 5.6);
-      let left = node.x + horizontal * 14;
+      const labelOffset = size.width > 0 && size.width < 360 ? 18 : 14;
+      let left = node.x + horizontal * labelOffset;
       if (size.width > 0) {
         if (horizontal > 0) {
           left = Math.min(left, size.width - 10 - width);
@@ -1114,7 +1118,7 @@ export function AtlasMap({
       </div>
 
       {/* Top-right live atlas HUD. */}
-      <div className="pointer-events-none absolute right-5 top-5 z-30 flex items-start gap-3 sm:right-7 sm:top-6 sm:gap-5">
+      <div className="pointer-events-none absolute right-5 top-24 z-30 flex items-start gap-3 sm:right-7 sm:top-6 sm:gap-5">
         <div className="text-right">
           <p className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-secondary">
             {t("ACTIVE ROUTES")}

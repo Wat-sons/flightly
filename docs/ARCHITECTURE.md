@@ -56,7 +56,7 @@ GitHub Actions ──► collector.plan ──► 选 1 条航线
 
 GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延迟数小时，且无法保证次数。外部 cron-job.org 的两个 job 通过 `workflow_dispatch` 触发采集（96 + 4 = 100 次/天），job header 中保存一个 GitHub token；建议使用仅限本仓库 `Actions: Read and write` 的 fine-grained token。GitHub 侧只保留 `workflow_dispatch`。
 
-每次触发只查一条航线：`collector/plan.py` 用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中轮转，默认这是 60% TYN→FOC + 四条各 10%。这样 100 次触发 = 100 次 FlyAI 调用/天，不随航线数量增加。每个触发仍会产生一次 workflow run、一个运行摘要和一次 Pages 部署。
+每次触发只查一条航线：`collector/plan.py` 用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中轮转，默认这是 60% TYN→FOC + 四条各 10%。选择前会按 `config/routes.json` 过滤掉 `enabled: false` 的航线，因此暂停航线不会浪费调用，剩余航线的比例自动归一；未知 ID 会直接报错。这样 100 次触发 = 100 次 FlyAI 调用/天，不随航线数量增加。每个触发仍会产生一次 workflow run、一个运行摘要和一次 Pages 部署。
 
 ## 模块边界
 
@@ -64,7 +64,7 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | --- | --- | --- |
 | `collector/config.py` | 校验输入配置 | 后台管理 |
 | `collector/__main__.py` | provider 选择、采集循环、运行摘要、数据落盘 | 具体 API 协议 |
-| `collector/plan.py` | 从采集计划与 run number 解析本轮航线 | 采集、存储 |
+| `collector/plan.py` | 校验采集计划、跳过暂停航线，并按 run number 解析本轮航线 | 采集、存储 |
 | `collector/flyai.py` | 调用 FlyAI CLI、构造参数、规范化飞猪报价 | 存储、统计、UI |
 | `collector/amadeus.py` | 可选 Amadeus API 调用、令牌、限流重试、报价规范化 | 存储、统计、UI |
 | `collector/analytics.py` | 从历史记录计算统计、过滤当前来源 | 抓取、渲染 |
@@ -114,7 +114,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 ## 采集策略
 
 - 外部 cron-job.org 触发 `workflow_dispatch`：UTC 每 15 分钟一次共 96 次，另加 4 次补点，计划 100 次/天；GitHub 自带 schedule 已关闭；cron-job.org 免费版约 100 次执行/天，实际仍可能受外部服务与 GitHub 排队影响；支持手动触发
-- 每次触发用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中选 1 条航线；默认 TYN→FOC 6 槽、其余 4 条各 1 槽 → 60/10/10/10/10 次/天
+- 每次触发用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中选 1 条**启用**航线；默认 TYN→FOC 6 槽、其余 4 条各 1 槽 → 60/10/10/10/10 次/天；暂停航线被跳过，剩余比例自动归一
 - 每轮最多 1 次 FlyAI 调用；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，本地默认 3 次重试
 - 每轮仅处理选中且 `enabled: true` 的航线；`FLIGHTLY_ROUTE_IDS` 可显式覆盖选择（本地全量采集可留空）；计划中的未知 ID 会报错
 - provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
@@ -275,7 +275,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 ## 测试与验证
 
 - Python：`python -m unittest discover -s tests -v`
-- 配置校验、采集计划轮转、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
+- 配置校验、采集计划轮转与暂停跳过、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
   - 机场匹配（拒绝附近机场）、429 / 暂无票源重试
   - provider 选择、统计、提醒状态机、来源隔离
   - 采集流程、失败保留、运行摘要
@@ -283,7 +283,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
 - 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
-- 状态 B：当前 5 条航线（5 条 FlyAI 真实观测；TYN→FOC 为主航线）
+  - 状态 B：当前 5 条航线（5 条 FlyAI 真实观测；TYN→FOC 为主航线）
   - 状态 C：本地 5 航线夹具，含历史、目标、暂停和最近采集失败
   - 跨区域夹具：跨太平洋、欧洲—美国、全球多洲；验证最小经度弧、投影旋转、世界视图回退
   - 地图标签 / 票价气泡碰撞、紧凑模式、控件不压标签、横向溢出

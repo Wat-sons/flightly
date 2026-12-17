@@ -16,7 +16,7 @@
 
 没有数据库、Redis、Celery、FastAPI、用户注册、登录、RBAC、微服务或独立服务器。浏览器中没有 GitHub Token。
 
-> **当前仓库状态。** `config/routes.json` 当前有 5 条监控航线：**TYN → FOC（1/23）、SJW → FOC（1/30）、WUH → FOC（2/6）、TYN → XMN（1/30）、SJW → XMN（2/6）**，均为单程、1 人、经济舱、CNY、`enabled: true`、`targetPrice: null`。2026-12-17 22:41 已用 **飞猪 FlyAI** 采集到 5 条真实观测：TYN→FOC ¥560、SJW→FOC ¥610、WUH→FOC ¥530、TYN→XMN ¥650、SJW→XMN ¥970；采集计划以 TYN→FOC 为 60% 主航线，其余各 10%（见“采集计划”）。`data/analytics.json` 记录每次运行，尚未设置目标价提醒。
+> **当前仓库状态。** `config/routes.json` 当前有 5 条监控航线：**TYN → FOC（1/23）、SJW → FOC（1/30）、WUH → FOC（2/6）、TYN → XMN（1/30）、SJW → XMN（2/6）**，均为单程、1 人、经济舱、CNY、`enabled: true`、`targetPrice: null`。2026-12-17 22:49 已用 **飞猪 FlyAI** 采集到 5 条真实观测：TYN→FOC ¥560、SJW→FOC ¥610、WUH→FOC ¥530、TYN→XMN ¥650、SJW→XMN ¥970；采集计划以 TYN→FOC 为 60% 主航线，其余各 10%（见“采集计划”）。`data/analytics.json` 记录每次运行，尚未设置目标价提醒。
 
 ---
 
@@ -209,6 +209,7 @@ GitHub 自带的 `schedule` 对新仓库可能延迟数小时，且无法保证 
 - `TYN → FOC`：6/10 槽位 → 60 次/天，约 25 分钟一次
 - 其余四条：各 1/10 槽位 → 各 10 次/天，约 2.5 小时一次
 - 100 次触发 × 1 条航线 = **100 次 FlyAI 调用/天**，不会因为增加航线而超预算
+- 在页面 Route Studio 暂停某条航线后，采集计划会自动跳过它，剩余启用航线按原有槽位比例重新归一（例如暂停一条 10% 的航线，主航线会从 60% 升到 66.7%）；新增航线必须同时写入采集计划才会被查询
 
 Job 配置口径：
 
@@ -305,7 +306,7 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 ## 采集行为
 
 - 每轮只处理 `enabled: true` 的航线
-- 定时由外部 cron-job.org 触发 `workflow_dispatch`：**96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）。每次 workflow 触发先由 `collector.plan` 按 `github.run_number` 从 `config/collection-plan.json` 选出 **1 条航线**，因此每轮最多 1 次 FlyAI 调用、每天最多 100 次调用；GitHub 自带 schedule 已关闭，外部服务/GitHub 排队仍可能影响实际次数
+- 定时由外部 cron-job.org 触发 `workflow_dispatch`：**96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）。每次 workflow 触发先由 `collector.plan` 按 `github.run_number` 从 `config/collection-plan.json` 选出 **1 条启用航线**（暂停的航线跳过，未知 ID 直接报错），因此每轮最多 1 次 FlyAI 调用、每天最多 100 次调用；GitHub 自带 schedule 已关闭，外部服务/GitHub 排队仍可能影响实际次数
 - 默认使用 FlyAI：每轮对选中航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
 - FlyAI 查询使用本地机场目录中的**完整机场名**（例如 `Fuzhou Changle International Airport`），而不是 IATA 代码；只用 `FOC` 代码时接口可能把目的地解析到附近机场 JJN，用完整机场名可正确返回 FOC 航班
 - FlyAI 只接受首段出发和末段到达与 `config/routes.json` 完全匹配的行程；接口返回附近机场时仍会被丢弃，不会把其他机场的票价记到当前航线上
@@ -328,7 +329,7 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、采集计划轮转、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、路由过滤、失败保留、运行摘要、存储去重和通知文案（共 48 项）。
+当前测试覆盖配置校验、采集计划轮转与暂停跳过、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、路由过滤、失败保留、运行摘要、存储去重和通知文案（共 49 项）。
 
 需要凭证时（FlyAI 默认）：
 

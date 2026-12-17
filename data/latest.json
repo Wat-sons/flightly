@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-17T14:46:17Z",
+  "lastSuccessfulAt": "2026-12-17T14:49:25Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-17T14:46:17Z",
+      "observedAt": "2026-12-17T14:49:25Z",
       "currentPrice": 560.0,
       "flightId": "HU7623:TYN-FOC:2027-01-23 08:05:00",
       "offers": [
@@ -32,6 +32,176 @@
         {
           "flightId": "MF8176:TYN-FOC:2027-01-23 11:55:00",
           "price": 798.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        }
+      ]
+    },
+    {
+      "routeId": "sjw-foc-20270130",
+      "status": "observed",
+      "source": "fliggy_flyai",
+      "currency": "CNY",
+      "observedAt": "2026-12-17T14:49:25Z",
+      "currentPrice": 610.0,
+      "flightId": "9C7237:SJW-FOC:2027-01-30 16:55:00",
+      "offers": [
+        {
+          "flightId": "9C7237:SJW-FOC:2027-01-30 16:55:00",
+          "price": 610.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "HU7825:SJW-FOC:2027-01-30 12:50:00",
+          "price": 1600.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        }
+      ]
+    },
+    {
+      "routeId": "wuh-foc-20270206",
+      "status": "observed",
+      "source": "fliggy_flyai",
+      "currency": "CNY",
+      "observedAt": "2026-12-17T14:49:25Z",
+      "currentPrice": 530.0,
+      "flightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
+      "offers": [
+        {
+          "flightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
+          "price": 530.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MU7757:WUH-FOC:2027-02-06 09:50:00",
+          "price": 740.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MU2499:WUH-FOC:2027-02-06 12:45:00",
+          "price": 880.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MF8252:WUH-FOC:2027-02-06 22:20:00",
+          "price": 900.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MF8746:WUH-FOC:2027-02-06 16:45:00",
+          "price": 900.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "HU7623:WUH-FOC:2027-02-06 11:00:00",
+          "price": 950.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "JD5371:WUH-FOC:2027-02-06 07:30:00",
+          "price": 1050.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        }
+      ]
+    },
+    {
+      "routeId": "tyn-xmn-20270130",
+      "status": "observed",
+      "source": "fliggy_flyai",
+      "currency": "CNY",
+      "observedAt": "2026-12-17T14:49:25Z",
+      "currentPrice": 650.0,
+      "flightId": "G54055:TYN-XMN:2027-01-30 16:15:00",
+      "offers": [
+        {
+          "flightId": "G54055:TYN-XMN:2027-01-30 16:15:00",
+          "price": 650.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MF8154:TYN-XMN:2027-01-30 20:10:00",
+          "price": 650.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "SC2228:TYN-XMN:2027-01-30 16:25:00",
+          "price": 700.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MU2437:TYN-XMN:2027-01-30 13:40:00",
+          "price": 797.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "MF8152:TYN-XMN:2027-01-30 11:50:00",
+          "price": 848.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "SC2234:TYN-XMN:2027-01-30 11:40:00",
+          "price": 860.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "HU7655:TYN-XMN:2027-01-30 13:25:00",
+          "price": 1120.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        }
+      ]
+    },
+    {
+      "routeId": "sjw-xmn-20270206",
+      "status": "observed",
+      "source": "fliggy_flyai",
+      "currency": "CNY",
+      "observedAt": "2026-12-17T14:49:25Z",
+      "currentPrice": 970.0,
+      "flightId": "NS3263:SJW-XMN:2027-02-06 08:20:00",
+      "offers": [
+        {
+          "flightId": "NS3263:SJW-XMN:2027-02-06 08:20:00",
+          "price": 970.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "9C8975:SJW-XMN:2027-02-06 07:55:00",
+          "price": 980.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "9C8965:SJW-XMN:2027-02-06 16:55:00",
+          "price": 1080.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "NS3262:SJW-XMN:2027-02-06 20:10:00",
+          "price": 1760.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
+        {
+          "flightId": "NS3265:SJW-XMN:2027-02-06 15:00:00",
+          "price": 1760.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         }

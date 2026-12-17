@@ -39,6 +39,18 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(select_route(sequence, 4), "c")
         self.assertEqual(select_route(sequence, 5), "a")
 
+    def test_disabled_routes_are_skipped(self) -> None:
+        sequence = ["a", "a", "b", "c"]
+        enabled = {"a", "c"}
+
+        self.assertEqual(select_route(sequence, 1, enabled), "a")
+        self.assertEqual(select_route(sequence, 2, enabled), "a")
+        self.assertEqual(select_route(sequence, 3, enabled), "c")
+        self.assertEqual(select_route(sequence, 4, enabled), "a")
+
+        with self.assertRaises(PlanError):
+            select_route(sequence, 1, set())
+
     def test_rejects_empty_or_invalid_plan(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "plan.json"
