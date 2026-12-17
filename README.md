@@ -7,7 +7,7 @@
 它不是商业机票搜索平台，也不是后台管理系统。界面以一张可交互的航线图为核心：你的航线网络、机场节点、观测票价和价格轨迹都在同一张图上。数据来自定时采集器，图表只使用已存储的真实观测；没有观测时，页面保持安静的空状态，不生成假航线或假价格。
 
 - 数据采集：Python 3.12 标准库 + 飞猪 FlyAI 官方 MCP/CLI（默认）；Amadeus 官方 Flight Offers Search 为可选备用 provider
-- 定时任务：GitHub Actions
+- 定时任务：cron-job.org 外部定时器 → GitHub Actions `workflow_dispatch`（100 次/天）
 - 数据：Git 仓库内的 JSON / JSONL
 - 前端：React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide React
 - 地图：本地 SVG 世界地图 + 本地机场坐标目录，不需要任何地图 API Key
@@ -187,7 +187,7 @@
 5. 在 `Settings → Actions → General` 中确认 Workflow permissions 允许读写。
 6. 开启仓库 **Issues**，价格提醒以 Issue 形式投递。
 7. 编辑 `config/routes.json`，或在页面 Routes 中导入 / 添加 / 修改后导出并提交。
-8. 在 Actions 中手动运行 **Collect fares**。之后它按 UTC 每 15 分钟（`:00 / :15 / :30 / :45`）触发 96 次，并在 `00:07 / 06:07 / 12:07 / 18:07 UTC` 额外补 4 次，计划 100 次/天。GitHub Actions 的定时触发是 best-effort，实际可能延迟或漏跑，不能严格保证 100 次。
+8. 在 Actions 中手动运行 **Collect fares** 验证一次。定时由外部 cron-job.org 通过 `workflow_dispatch` 触发：UTC 每 15 分钟 96 次 + `00:07 / 06:07 / 12:07 / 18:07 UTC` 4 次补点，计划 100 次/天；GitHub 自带的 `schedule` 已关闭。配置见下方“外部定时器”。
 9. 等待 **Deploy to GitHub Pages** 完成，或手动运行该工作流。
 
 站点通常位于：
@@ -195,6 +195,24 @@
 ```text
 https://<owner>.github.io/<repo>/
 ```
+
+### 外部定时器（cron-job.org）
+
+GitHub 自带的 `schedule` 对新仓库可能延迟数小时，且无法保证 100 次/天，因此已关闭；当前用 cron-job.org 的两个 job 调 GitHub `workflow_dispatch`：
+
+- `FLIGHTLY every-15m`：UTC 每小时 `0 / 15 / 30 / 45` 分，96 次/天
+- `FLIGHTLY 4x top-up`：UTC `00:07 / 06:07 / 12:07 / 18:07`，4 次/天
+- 合计 **100 次/天**
+
+Job 配置口径：
+
+- URL：`https://api.github.com/repos/Wat-sons/flightly/actions/workflows/collect.yml/dispatches`
+- Method：`POST`
+- Headers：`Authorization: Bearer <GitHub token>`、`Accept: application/vnd.github+json`、`X-GitHub-Api-Version: 2022-11-28`、`Content-Type: application/json`、`User-Agent: flightly-cron`
+- Body：`{"ref":"main"}`
+- 免费版 cron-job.org 的执行额度约 100 次/天；执行仍可能受外部服务和 GitHub 排队影响，不能当作硬保证。
+
+安全：cron-job.org 会把 GitHub token 存在 job header 中。建议使用仅对 `Wat-sons/flightly` 有 `Actions: Read and write` 权限的 fine-grained token，不要放进仓库、前端或聊天记录；cron-job.org 的 API Key 只用于管理 job，配置完成后可以轮换。
 
 ### 当前航线
 
@@ -290,7 +308,7 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 ## 采集行为
 
 - 每轮只处理 `enabled: true` 的航线
-- 定时计划为 **96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）；单航线每轮最多 1 次 FlyAI 调用。GitHub Actions 定时是 best-effort，实际触发数可能少于 100
+- 定时由外部 cron-job.org 触发 `workflow_dispatch`：**96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）；单航线每轮最多 1 次 FlyAI 调用。GitHub 自带 schedule 已关闭；外部服务/GitHub 排队仍可能影响实际次数
 - 默认使用 FlyAI：每航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
 - FlyAI 只接受首段出发和末段到达与 `config/routes.json` 完全匹配的行程；接口返回附近机场（例如查询 FOC 却返回 JJN）时会被丢弃，不会把其他机场的票价记到当前航线上
 - FlyAI 的 429、`暂无票源` 等临时错误本地默认最多重试 3 次（间隔 5s / 10s）；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，每轮最多消耗 1 次调用，避免突破每天 100 次的预算；仍失败时保留上一次真实观测
@@ -407,7 +425,7 @@ Output directory: dist
 - 提醒事件和 GitHub Issue
 - 构建后的静态页面
 
-不要把姓名、护照号、订单号写进 `label`。`config/routes.json` 不应包含 API 凭证；FlyAI / Amadeus API Key 只放在 GitHub Secrets。
+不要把姓名、护照号、订单号写进 `label`。`config/routes.json` 不应包含 API 凭证；FlyAI / Amadeus API Key 只放在 GitHub Secrets。外部定时器需要 GitHub token，建议使用仅限本仓库 `Actions: Read and write` 的 fine-grained token，并只保存在 cron-job.org 的 job header 中。
 
 浏览器没有 GitHub Token，也不能直接写仓库。不要尝试让静态前端用 GitHub Token 读取私有仓库。如果确实需要私密数据，可使用 Vercel Deployment Protection 等平台级访问控制，或另设受保护的访问层。
 
@@ -436,7 +454,7 @@ Output directory: dist
 - FlyAI 在个别日期可能暂时无票源，或只返回附近机场；此时该轮采集失败并保留上一次真实观测，不会用附近机场的票价替代
 - FlyAI 的免费额度、配额和接口条款可能调整；Key 只放在 GitHub Secrets，不要提交到仓库或前端
 - 100 次/天是单航线、单次调用的计划值；多航线会按航线数增加调用。100 次/天也会产生约 100 条观测/天和约每天 100 次 Pages 部署（约 4 次/小时），日志与图表会明显变密
-- GitHub Actions 的定时触发是 best-effort，可能延迟或漏跑；`100 次/天` 是计划值，不是硬保证
+- 定时依赖 cron-job.org 和 GitHub workflow 调度；`100 次/天` 是计划值，外部服务或 GitHub 排队时仍可能少于 100
 - 采集器不会自动从 FlyAI 回退到 Amadeus；provider 由 `FLIGHTLY_PROVIDER` 显式选择
 - 地图默认自动 fit 所有已映射航线；可拖动、用按钮或 `Ctrl + 滚轮` 探索，并随时重置；不支持双指捏合缩放
 - 没有机场坐标的 IATA 代码不会出现在地图上，但会保留在列表并给出提示

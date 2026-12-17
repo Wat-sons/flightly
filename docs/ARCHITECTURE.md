@@ -18,11 +18,13 @@ FLIGHTLY 是一个单用户、配置驱动的机票价格观测图集。GitHub �
 ## 数据流
 
 ```text
-config/routes.json
-        │
+cron-job.org (external, 100/day)
+        │ workflow_dispatch
         ▼
-GitHub Actions ──► collector ──► FlyAI CLI (Fliggy MCP, default)
-        │                 └─────► Amadeus Flight Offers Search (optional)
+GitHub Actions ──► collector ◄── config/routes.json
+        │                 │
+        │                 ├──► FlyAI CLI (Fliggy MCP, default)
+        │                 └──► Amadeus Flight Offers Search (optional)
         │                            │
         │◄──────────── offers ───────┘
         │
@@ -47,6 +49,8 @@ GitHub Actions ──► collector ──► FlyAI CLI (Fliggy MCP, default)
 ```
 
 浏览器里的一切都是只读展示。浏览器不能回写仓库；用户改的是浏览器本地工作副本，必须导出并提交后才会进入 `config/routes.json`。
+
+GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延迟数小时，且无法保证次数。外部 cron-job.org 的两个 job 通过 `workflow_dispatch` 触发采集（96 + 4 = 100 次/天），job header 中保存一个 GitHub token；建议使用仅限本仓库 `Actions: Read and write` 的 fine-grained token。GitHub 侧只保留 `workflow_dispatch`。
 
 ## 模块边界
 
@@ -119,7 +123,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 ## 采集策略
 
-- 每天计划最多 100 次（UTC 每 15 分钟一次共 96 次，另加 4 次补点；GitHub Actions 为 best-effort，实际可能更少），支持手动触发
+- 外部 cron-job.org 触发 `workflow_dispatch`：UTC 每 15 分钟一次共 96 次，另加 4 次补点，计划 100 次/天；GitHub 自带 schedule 已关闭；cron-job.org 免费版约 100 次执行/天，实际仍可能受外部服务与 GitHub 排队影响；支持手动触发
 - 单航线每轮最多 1 次 FlyAI 调用；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，本地默认 3 次重试
 - 每轮仅处理 `enabled: true` 航线
 - provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
