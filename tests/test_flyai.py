@@ -127,8 +127,8 @@ class FlyAIClientTests(unittest.TestCase):
         self.assertEqual(args[0], "flyai")
         self.assertEqual(args[1], "search-flight")
         for flag, value in (
-            ("--origin", "TYN"),
-            ("--destination", "FOC"),
+            ("--origin", "Taiyuan Wusu International Airport"),
+            ("--destination", "Fuzhou Changle International Airport"),
             ("--dep-date", "2027-01-23"),
             ("--journey-type", "1"),
             ("--seat-class-name", "economy"),
@@ -149,6 +149,20 @@ class FlyAIClientTests(unittest.TestCase):
                 }
             ],
         )
+
+    def test_unknown_airport_names_fall_back_to_iata_codes(self) -> None:
+        runner = FakeRunner(CliResult(0, _payload(), ""))
+        client = FlyAIClient(
+            api_key="test-key",
+            runner=runner,
+            airport_names={},
+        )
+
+        self.assertEqual(client.search(_route()), [])
+
+        args = runner.calls[0][0]
+        self.assertEqual(args[args.index("--origin") + 1], "TYN")
+        self.assertEqual(args[args.index("--destination") + 1], "FOC")
 
     def test_normalises_sorting_dedupes_and_transfer_flight_ids(self) -> None:
         runner = FakeRunner(

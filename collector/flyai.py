@@ -5,12 +5,17 @@ import os
 import subprocess
 import time
 from dataclasses import dataclass
-from typing import Any, Callable
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Callable, Mapping
 
 from .config import Route
 
 
 SOURCE = "fliggy_flyai"
+DEFAULT_AIRPORTS_PATH = (
+    Path(__file__).resolve().parent.parent / "src" / "data" / "airports.json"
+)
 CABIN_BY_ROUTE = {
     "ECONOMY": "economy",
     "BUSINESS": "business",
@@ -33,6 +38,21 @@ TRANSIENT_MARKERS = (
     "请稍后",
     "try again",
 )
+
+
+@lru_cache(maxsize=1)
+def _default_airport_names() -> dict[str, str]:
+    try:
+        raw = json.loads(DEFAULT_AIRPORTS_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {
+        item["iata"]: item["name"]
+        for item in raw
+        if isinstance(item, dict)
+        and isinstance(item.get("iata"), str)
+        and isinstance(item.get("name"), str)
+    }
 
 
 @dataclass(frozen=True)
@@ -218,6 +238,7 @@ class FlyAIClient:
         retry_attempts: int = 3,
         retry_delay: float = 5.0,
         sleep: Callable[[float], None] | None = None,
+        airport_names: Mapping[str, str] | None = None,
     ) -> None:
         key = (api_key or "").strip()
         if not key:
@@ -233,6 +254,11 @@ class FlyAIClient:
         self._retry_attempts = max(1, int(retry_attempts))
         self._retry_delay = max(0.0, float(retry_delay))
         self._sleep = sleep or time.sleep
+        self._airport_names = (
+            dict(airport_names)
+            if airport_names is not None
+            else _default_airport_names()
+        )
 
         mode = (journey_type or "").strip().lower()
         if mode in {"", "all", "any", "0"}:
@@ -247,13 +273,15 @@ class FlyAIClient:
             )
 
     def _build_args(self, route: Route, cabin: str) -> list[str]:
+        origin = self._airport_names.get(route.origin, route.origin)
+        destination = self._airport_names.get(route.destination, route.destination)
         args = [
             self._cli_path,
             "search-flight",
             "--origin",
-            route.origin,
+            origin,
             "--destination",
-            route.destination,
+            destination,
             "--dep-date",
             route.departure_date.isoformat(),
             "--sort-type",
