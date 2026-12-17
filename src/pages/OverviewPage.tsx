@@ -1,210 +1,233 @@
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { useI18n } from "../i18n";
 import {
-  formatTerminalDate,
-  formatTerminalDateTime,
-  formatTerminalTime,
-  todayTerminalDate,
-} from "../lib/format";
-import type { ReactNode } from "react";
+  removeRoute,
+  toggleEnabled,
+  updateTargetPrice,
+} from "../lib/configDraft";
 import { navHref } from "../lib/router";
 import type {
-  ActivityEvent,
+  RouteConfig,
   RouteView,
   SystemSummary,
 } from "../types";
-import { ActivityLog } from "../components/ActivityLog";
-import { EmptyPanel } from "../components/EmptyPanel";
-import { PageBand } from "../components/PageBand";
-import { PriceIndicator } from "../components/PriceIndicator";
-import { RouteBoard } from "../components/RouteBoard";
-import { SectionHeader } from "../components/SectionHeader";
-import { SourceBadge } from "../components/SourceBadge";
-import { useI18n } from "../i18n";
+import { AtlasMap } from "../components/AtlasMap";
+import { AtlasDrawer } from "../components/AtlasDrawer";
+import { PriceChart } from "../components/PriceChart";
+import { RouteDossier } from "../components/RouteDossier";
+import { RouteRow } from "../components/RouteRow";
 
 interface OverviewPageProps {
+  routes: RouteConfig[];
   views: RouteView[];
   selectedRoute: RouteView | null;
   summary: SystemSummary;
-  activity: ActivityEvent[];
   onSelectRoute: (routeId: string) => void;
+  onRoutesChange: (routes: RouteConfig[]) => void;
+  onStartAddRoute: () => void;
 }
 
-function dataStatus(summary: SystemSummary): {
-  label: string;
-  tone: string;
-} {
-  if (!summary.lastSuccessfulAt) {
-    return { label: "EMPTY", tone: "text-muted" };
-  }
-  if (summary.lastRun && summary.lastRun.failureCount > 0) {
-    return { label: "DEGRADED", tone: "text-up" };
-  }
-  return { label: "READY", tone: "text-chalk" };
-}
-
-function MetricCell({
-  label,
-  value,
-  note,
-  tone = "text-chalk",
-  children,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  tone?: string;
-  children?: ReactNode;
-}) {
+function SectionTitle({ children }: { children: string }) {
   return (
-    <div className="bg-terminal px-4 py-3 sm:px-5">
-      <p className="label">{label}</p>
-      <p className={`mt-2 font-mono text-[15px] leading-none ${tone}`}>{value}</p>
-      {note ? (
-        <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-          {note}
-        </p>
-      ) : null}
-      {children}
+    <div className="flex items-center gap-3">
+      <span className="h-px w-6 bg-coral" aria-hidden="true" />
+      <h2 className="font-display text-[25px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]">
+        {children}
+      </h2>
     </div>
   );
 }
 
 export function OverviewPage({
+  routes,
   views,
   selectedRoute,
   summary,
-  activity,
   onSelectRoute,
+  onRoutesChange,
+  onStartAddRoute,
 }: OverviewPageProps) {
   const { t, plural } = useI18n();
-  const activeRoutes = views.filter((route) => route.enabled);
-  const indicatorRoute =
-    activeRoutes.find((route) => route.id === selectedRoute?.id) ??
-    activeRoutes[0] ??
-    null;
-  const status = dataStatus(summary);
+  const [dossierId, setDossierId] = useState<string | null>(null);
+  const dossier = dossierId
+    ? views.find((route) => route.id === dossierId) ?? null
+    : null;
+
+  useEffect(() => {
+    if (dossierId && !views.some((route) => route.id === dossierId)) {
+      setDossierId(null);
+    }
+  }, [dossierId, views]);
+
+  function handleUpdateTarget(routeId: string, targetPrice: number | null) {
+    onRoutesChange(updateTargetPrice(routes, routeId, targetPrice));
+  }
+
+  function handleToggle(routeId: string) {
+    onRoutesChange(toggleEnabled(routes, routeId));
+  }
+
+  function handleDelete(routeId: string) {
+    onRoutesChange(removeRoute(routes, routeId));
+  }
+
+  function openDossier(routeId: string) {
+    onSelectRoute(routeId);
+    setDossierId(routeId);
+  }
 
   return (
     <>
-      <PageBand
-        eyebrow={t("FLIGHT MONITORING SYSTEM")}
-        title={t("OVERVIEW")}
-        meta={
-          <SourceBadge
-            kind={summary.feedKind}
-            label={summary.feedLabel}
-            detail={summary.feedDetail}
-          />
-        }
-      >
-        <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
-          <MetricCell label={t("CURRENT DATE")} value={todayTerminalDate()} />
-          <MetricCell
-            label={t("ACTIVE ROUTES")}
-            value={String(summary.activeCount).padStart(2, "0")}
-            note={t("{count} configured", { count: summary.configuredCount })}
-          />
-          <MetricCell
-            label={t("LAST SUCCESSFUL")}
-            value={
-              summary.lastSuccessfulAt
-                ? formatTerminalTime(summary.lastSuccessfulAt)
-                : "—"
-            }
-            note={
-              summary.lastSuccessfulAt
-                ? formatTerminalDate(summary.lastSuccessfulAt)
-                : t("NO SUCCESSFUL CAPTURE")
-            }
-          />
-          <MetricCell
-            label={t("DATA STATUS")}
-            value={t(status.label)}
-            tone={status.tone}
-            note={
-              summary.lastRun
-                ? t("{success}/{active} ROUTES IN LAST RUN", {
-                    success: summary.lastRun.successCount,
-                    active: summary.lastRun.activeRouteCount,
-                  })
-                : t("NO RUN RECORDED")
-            }
-          />
-        </div>
-      </PageBand>
+      <div className="mx-auto max-w-[1480px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+        <AtlasMap
+          views={views}
+          selectedRouteId={selectedRoute?.id ?? null}
+          summary={summary}
+          onSelectRoute={onSelectRoute}
+          onOpenRoute={openDossier}
+          onStartAddRoute={onStartAddRoute}
+        />
+      </div>
 
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-        <section className="pt-8 sm:pt-10">
-          <SectionHeader
-            index="01"
-            title={t("ACTIVE ROUTES")}
-            aside={plural(
-              activeRoutes.length,
-              "{count} MONITOR",
-              "{count} MONITORS",
-            )}
-          />
-
-          {activeRoutes.length === 0 ? (
-            <div className="mt-5">
-              <EmptyPanel
-                code={t("NO ACTIVE CHANNELS")}
-                title={t("No routes are being monitored")}
-                description={t(
-                  "The terminal only shows active routes. Open the route register, enable a route in the local working copy, export routes.json and replace config/routes.json. The next collector run will begin filling its channel.",
-                )}
-                action={
+        {views.length === 0 ? (
+          <section className="pb-6 pt-12 sm:pt-16">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
+              <div>
+                <p className="eyebrow-coral">{t("HOW IT WORKS")}</p>
+                <h2 className="mt-2 font-display text-[28px] font-semibold tracking-[-0.03em] text-ink sm:text-[36px]">
+                  {t("An atlas of your own.")}
+                </h2>
+              </div>
+              <a
+                href={navHref("routes")}
+                className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+              >
+                {t("Open Route Studio")}
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+              </a>
+            </div>
+            <div className="grid divide-y divide-ink/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+              {[
+                {
+                  index: "01",
+                  title: t("Pick a route."),
+                  body: t(
+                    "Choose an airport pair and the date you care about.",
+                  ),
+                },
+                {
+                  index: "02",
+                  title: t("FLIGHTLY does the looking."),
+                  body: t(
+                    "Scheduled scans record observed fares in your own atlas.",
+                  ),
+                },
+                {
+                  index: "03",
+                  title: t("Read the pattern."),
+                  body: t(
+                    "Follow the price trace and set a target when you're ready.",
+                  ),
+                },
+              ].map((step) => (
+                <div key={step.index} className="py-6 md:px-7 md:first:pl-0">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
+                    {step.index}
+                  </p>
+                  <h3 className="mt-4 font-display text-[18px] font-semibold tracking-[-0.01em] text-ink">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/70">
+                    {step.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="pt-12 sm:pt-16">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <SectionTitle>{t("Tracked Routes")}</SectionTitle>
+                </div>
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-secondary">
+                    {plural(views.length, "{count} ROUTE", "{count} ROUTES")}
+                  </span>
                   <a
                     href={navHref("routes")}
-                    className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk transition-colors hover:bg-surface"
+                    className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
                   >
-                    {t("OPEN ROUTE REGISTER")}
+                    {t("Manage routes")}
+                    <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
                   </a>
-                }
-              />
-            </div>
-          ) : (
-            <div className="mt-5 grid gap-4 xl:grid-cols-12">
-              <div className="xl:col-span-8">
-                <div
-                  className={`grid gap-4 ${
-                    activeRoutes.length === 1 ? "grid-cols-1" : "md:grid-cols-2"
-                  }`}
-                >
-                  {activeRoutes.map((route, index) => (
-                    <RouteBoard key={route.id} route={route} index={index + 1} />
-                  ))}
                 </div>
               </div>
-              <div className="xl:col-span-4">
-                {indicatorRoute ? (
-                  <PriceIndicator
-                    routes={activeRoutes}
-                    selected={indicatorRoute}
-                    onSelect={onSelectRoute}
-                  />
-                ) : null}
-              </div>
-            </div>
-          )}
-        </section>
 
-        <section className="pb-16 pt-10 sm:pt-14">
-          <SectionHeader
-            index="02"
-            title={t("FLIGHT ACTIVITY LOG")}
-            aside={
-              summary.lastSuccessfulAt
-                ? t("LATEST CAPTURE {date}", {
-                    date: formatTerminalDateTime(summary.lastSuccessfulAt),
-                  })
-                : t("NO CAPTURE RECORDED")
-            }
-          />
-          <div className="mt-5">
-            <ActivityLog events={activity} limit={6} />
-          </div>
-        </section>
+              <div className="mt-5 border-y border-ink/10">
+                {views.map((route, index) => (
+                  <RouteRow
+                    key={route.id}
+                    route={route}
+                    index={index + 1}
+                    selected={route.id === selectedRoute?.id}
+                    lastRun={summary.lastRun}
+                    onSelect={() => onSelectRoute(route.id)}
+                    onOpenDetails={() => openDossier(route.id)}
+                    onUpdateTarget={handleUpdateTarget}
+                    onToggle={handleToggle}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {selectedRoute ? (
+              <section className="pb-10 pt-12 sm:pt-16">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <SectionTitle>{t("Price Intelligence")}</SectionTitle>
+                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-secondary">
+                      {selectedRoute.origin} → {selectedRoute.destination}
+                      <span className="mx-2 text-ink/20">/</span>
+                      {selectedRoute.label || selectedRoute.id}
+                    </p>
+                  </div>
+                  <a
+                    href={navHref("analytics")}
+                    className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
+                  >
+                    {t("Full analysis")}
+                    <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
+                  </a>
+                </div>
+                <div className="mt-5">
+                  <PriceChart route={selectedRoute} lastRun={summary.lastRun} />
+                </div>
+              </section>
+            ) : null}
+          </>
+        )}
       </div>
+
+      <AtlasDrawer
+        open={Boolean(dossier)}
+        onClose={() => setDossierId(null)}
+        eyebrow={t("ROUTE DOSSIER")}
+        title={
+          dossier
+            ? `${dossier.origin} → ${dossier.destination}`
+            : t("Route Dossier")
+        }
+        tone="dark"
+      >
+        {dossier ? (
+          <RouteDossier route={dossier} lastRun={summary.lastRun} />
+        ) : null}
+      </AtlasDrawer>
     </>
   );
 }

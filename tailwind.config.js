@@ -4,19 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        terminal: "#111D25",
-        surface: "#1D2C35",
-        paper: "#E8E5DB",
-        chalk: "#F2F0E8",
-        amber: "#F0B94D",
-        down: "#78A68C",
-        up: "#D86C57",
-        muted: "#879398",
-        line: "#34434B",
+        canvas: "#E9F0EF",
+        ocean: "#D8E7E8",
+        land: "#EEF0E7",
+        ink: "#183344",
+        "ink-soft": "#28495C",
+        coral: "#EC674F",
+        teal: "#3D8985",
+        highlight: "#D8B35E",
+        secondary: "#71848A",
+        paper: "#F7FAF9",
+        white: "#FFFFFF",
+        line: "#D2DEDC",
+        "line-strong": "#B6C9C7",
+        down: "#2F7D5F",
+        up: "#D65A45",
+        "down-soft": "#8CC8AA",
+        "up-soft": "#F49A84",
       },
       fontFamily: {
         display: [
-          '"Space Grotesk"',
+          '"Manrope"',
           '"PingFang SC"',
           '"Microsoft YaHei"',
           "sans-serif",
@@ -32,6 +40,7 @@ export default {
       letterSpacing: {
         label: "0.16em",
         terminal: "0.08em",
+        atlas: "0.18em",
       },
       borderRadius: {
         terminal: "2px",

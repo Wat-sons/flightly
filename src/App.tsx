@@ -5,8 +5,12 @@ import {
   loadMonitorData,
   summarizeSystem,
 } from "./dataService";
-import { routesEqual } from "./lib/configDraft";
-import { parseHash } from "./lib/router";
+import {
+  loadRouteDraft,
+  routesEqual,
+  saveRouteDraft,
+} from "./lib/configDraft";
+import { navHref, parseHash } from "./lib/router";
 import type {
   AppLocation,
   MonitorData,
@@ -43,7 +47,7 @@ function errorMessage(error: unknown): string {
   if (error instanceof Error) {
     return error.message;
   }
-  return "The data feed could not be read.";
+  return "No data could be loaded.";
 }
 
 export default function App() {
@@ -51,9 +55,12 @@ export default function App() {
   const [location, setLocation] = useState<AppLocation>(() =>
     parseHash(window.location.hash),
   );
-  const [draftRoutes, setDraftRoutes] = useState<RouteConfig[] | null>(null);
+  const [draftRoutes, setDraftRoutes] = useState<RouteConfig[] | null>(() =>
+    loadRouteDraft(),
+  );
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pendingAddRoute, setPendingAddRoute] = useState(false);
 
   const refresh = useCallback(async (initial = false) => {
     setLoadState((previous) => {
@@ -149,9 +156,39 @@ export default function App() {
     );
   }, [selectedRouteId, views]);
 
-  function handleRoutesChange(nextRoutes: RouteConfig[]) {
-    setDraftRoutes(routesEqual(nextRoutes, baseRoutes) ? null : nextRoutes);
-  }
+  useEffect(() => {
+    if (data && draftRoutes && routesEqual(draftRoutes, baseRoutes)) {
+      setDraftRoutes(null);
+      saveRouteDraft(null);
+    }
+  }, [baseRoutes, data, draftRoutes]);
+
+  const handleRoutesChange = useCallback(
+    (nextRoutes: RouteConfig[]) => {
+      const normalized = routesEqual(nextRoutes, baseRoutes)
+        ? null
+        : nextRoutes;
+      setDraftRoutes(normalized);
+      saveRouteDraft(normalized);
+    },
+    [baseRoutes],
+  );
+
+  const handleResetDraft = useCallback(() => {
+    setDraftRoutes(null);
+    saveRouteDraft(null);
+  }, []);
+
+  const handleStartAddRoute = useCallback(() => {
+    setPendingAddRoute(true);
+    if (location.page !== "routes") {
+      window.location.hash = navHref("routes");
+    }
+  }, [location.page]);
+
+  const handlePendingAddHandled = useCallback(() => {
+    setPendingAddRoute(false);
+  }, []);
 
   if (!data && loadState.loading) {
     return <BootScreen />;
@@ -184,11 +221,13 @@ export default function App() {
       <main key={pageKey} className="page-enter">
         {location.page === "overview" ? (
           <OverviewPage
+            routes={routes}
             views={views}
             selectedRoute={selectedRoute}
             summary={summary}
-            activity={activity}
             onSelectRoute={setSelectedRouteId}
+            onRoutesChange={handleRoutesChange}
+            onStartAddRoute={handleStartAddRoute}
           />
         ) : null}
         {location.page === "routes" ? (
@@ -197,8 +236,10 @@ export default function App() {
             views={views}
             summary={summary}
             hasDraftChanges={hasDraftChanges}
+            pendingAddRoute={pendingAddRoute}
+            onPendingAddHandled={handlePendingAddHandled}
             onRoutesChange={handleRoutesChange}
-            onResetDraft={() => setDraftRoutes(null)}
+            onResetDraft={handleResetDraft}
           />
         ) : null}
         {location.page === "analytics" ? (
@@ -206,11 +247,17 @@ export default function App() {
             views={views}
             selectedRoute={selectedRoute}
             summary={summary}
+            activity={activity}
             onSelectRoute={setSelectedRouteId}
           />
         ) : null}
         {location.page === "route" ? (
-          <RouteDetailPage routeId={location.routeId} views={views} />
+          <RouteDetailPage
+            routeId={location.routeId}
+            views={views}
+            summary={summary}
+            activity={activity}
+          />
         ) : null}
       </main>
 
@@ -226,9 +273,8 @@ export default function App() {
         hasDraftChanges={hasDraftChanges}
         routeCount={routes.length}
         onRefresh={() => void refresh()}
-        onResetDraft={() => setDraftRoutes(null)}
+        onResetDraft={handleResetDraft}
       />
     </div>
   );
 }
-

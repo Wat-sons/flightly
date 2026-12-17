@@ -3,29 +3,40 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useI18n } from "../i18n";
 
-interface SidePanelProps {
+interface AtlasDrawerProps {
   open: boolean;
   onClose: () => void;
   eyebrow: string;
   title: string;
+  tone?: "light" | "dark";
+  size?: "narrow" | "default" | "wide";
   children: ReactNode;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function SidePanel({
+const WIDTH: Record<NonNullable<AtlasDrawerProps["size"]>, string> = {
+  narrow: "sm:max-w-[440px]",
+  default: "sm:max-w-[520px]",
+  wide: "sm:max-w-[620px]",
+};
+
+export function AtlasDrawer({
   open,
   onClose,
   eyebrow,
   title,
+  tone = "light",
+  size = "default",
   children,
-}: SidePanelProps) {
+}: AtlasDrawerProps) {
   const { t } = useI18n();
   const titleId = useId();
   const panelRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const dark = tone === "dark";
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -84,7 +95,7 @@ export function SidePanel({
   return createPortal(
     <div className="fixed inset-0 z-[60] flex justify-end">
       <div
-        className="absolute inset-0 bg-terminal/80"
+        className="fade-enter absolute inset-0 bg-ink/35"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -93,14 +104,26 @@ export function SidePanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="panel-enter relative z-10 flex h-full w-full flex-col border-l border-line bg-chalk text-terminal shadow-none sm:max-w-[520px]"
+        className={`panel-enter relative z-10 flex h-full w-full flex-col border-l ${
+          dark ? "border-white/10 bg-ink text-white" : "border-ink/10 bg-paper text-ink"
+        } ${WIDTH[size]}`}
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line bg-terminal px-4 py-4 text-chalk sm:px-5">
-          <div>
-            <p className="label text-muted">{eyebrow}</p>
+        <div
+          className={`flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-6 ${
+            dark ? "border-white/10" : "border-ink/10"
+          }`}
+        >
+          <div className="min-w-0">
+            <p
+              className={`font-mono text-[9px] font-medium uppercase tracking-[0.18em] ${
+                dark ? "text-white/50" : "text-secondary"
+              }`}
+            >
+              {eyebrow}
+            </p>
             <h2
               id={titleId}
-              className="mt-1.5 font-display text-lg font-medium uppercase tracking-terminal"
+              className="mt-1.5 font-display text-[20px] font-semibold leading-tight tracking-[-0.01em]"
             >
               {title}
             </h2>
@@ -110,7 +133,11 @@ export function SidePanel({
             type="button"
             onClick={onClose}
             aria-label={t("Close {title}", { title })}
-            className="focus-ring-dark flex h-8 w-8 shrink-0 items-center justify-center border border-line text-chalk transition-colors hover:border-amber hover:text-amber"
+            className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              dark
+                ? "border-white/15 text-white/70 hover:border-coral hover:text-coral"
+                : "border-ink/15 text-secondary hover:border-coral hover:text-coral"
+            }`}
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>

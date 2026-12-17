@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { Info, Plus } from "lucide-react";
+import { useI18n } from "../i18n";
 import {
   CABIN_OPTIONS,
   validateRoute,
   validateTargetPrice,
 } from "../lib/configDraft";
-import type { Cabin, RouteConfig, TripType } from "../types";
-import { SidePanel } from "./SidePanel";
-import { useI18n } from "../i18n";
 import { cabinLabel } from "../lib/format";
+import type { Cabin, RouteConfig, TripType } from "../types";
+import { AtlasDrawer } from "./AtlasDrawer";
 
 interface RouteFormProps {
   open: boolean;
@@ -39,12 +39,12 @@ function initialState(currency: string): FormState {
     label: "",
     origin: "",
     destination: "",
-    tripType: "round_trip",
+    tripType: "one_way",
     departureDate: "",
     returnDate: "",
     passengers: "1",
     cabin: "ECONOMY",
-    currency: currency || "USD",
+    currency: currency || "CNY",
     targetPrice: "",
     enabled: true,
   };
@@ -65,13 +65,13 @@ function Field({
     <div>
       <label
         htmlFor={htmlFor}
-        className="font-mono text-[9px] uppercase tracking-[0.12em] text-terminal/65"
+        className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-secondary"
       >
         {label}
       </label>
-      <div className="mt-1.5">{children}</div>
+      <div className="mt-2">{children}</div>
       {hint ? (
-        <p className="mt-1 font-mono text-[8px] leading-relaxed text-terminal/65">
+        <p className="mt-2 text-[11px] leading-relaxed text-ink/70">
           {hint}
         </p>
       ) : null}
@@ -80,7 +80,7 @@ function Field({
 }
 
 const inputClass =
-  "h-9 w-full border border-terminal/25 bg-paper px-2.5 font-mono text-[11px] text-terminal outline-none transition-colors placeholder:text-terminal/25 focus:border-terminal";
+  "h-11 w-full rounded-xl border border-ink/15 bg-white px-3 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-secondary/45 focus:border-coral";
 
 export function RouteForm({
   open,
@@ -90,7 +90,9 @@ export function RouteForm({
   defaultCurrency,
 }: RouteFormProps) {
   const { t } = useI18n();
-  const [form, setForm] = useState<FormState>(() => initialState(defaultCurrency));
+  const [form, setForm] = useState<FormState>(() =>
+    initialState(defaultCurrency),
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export function RouteForm({
       setForm(initialState(defaultCurrency));
       setError(null);
     }
-  }, [open, defaultCurrency]);
+  }, [defaultCurrency, open]);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -143,36 +145,44 @@ export function RouteForm({
   }
 
   return (
-    <SidePanel
+    <AtlasDrawer
       open={open}
       onClose={onClose}
-      eyebrow={t("ROUTE CONTROL / CONFIG ENTRY")}
-      title={t("ADD ROUTE")}
+      eyebrow={t("NEW DESTINATION")}
+      title={t("Add route")}
+      tone="light"
+      size="wide"
     >
       <form onSubmit={handleSubmit} className="flex min-h-full flex-col">
-        <div className="space-y-6 p-4 sm:p-5">
-          <div className="border border-amber bg-amber px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-terminal">
-            {t(
-              "LOCAL DRAFT ONLY · EXPORT routes.json AFTER EDITING. THE BROWSER CANNOT WRITE TO THE REPOSITORY.",
-            )}
+        <div className="space-y-7 p-5 sm:p-6">
+          <div className="flex items-start gap-3 border border-highlight/40 bg-highlight/15 px-4 py-3 text-[12px] leading-relaxed text-ink">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-coral" strokeWidth={1.6} />
+            <p>
+              {t(
+                "This route is saved to your local working copy. Export routes.json and commit it to start automatic monitoring.",
+              )}
+            </p>
           </div>
 
           {error ? (
             <div
               role="alert"
-              className="bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-terminal"
+              className="border border-coral/40 bg-coral/10 px-4 py-3 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-ink"
             >
               {t(error)}
             </div>
           ) : null}
 
           <section>
-            <div className="border-b border-terminal/20 pb-2">
-              <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                {t("IDENTITY")}
+            <div className="flex items-center gap-3 border-b border-ink/10 pb-2.5">
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
+                01
+              </span>
+              <h3 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">
+                {t("Identity")}
               </h3>
             </div>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field
                 label={t("ROUTE ID *")}
                 htmlFor="route-id"
@@ -183,7 +193,7 @@ export function RouteForm({
                   value={form.id}
                   onChange={(event) => update("id", event.target.value)}
                   className={inputClass}
-                  placeholder="kix-tpe-feb"
+                  placeholder="tyn-foc-jan23"
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -194,7 +204,7 @@ export function RouteForm({
                   value={form.label}
                   onChange={(event) => update("label", event.target.value)}
                   className={inputClass}
-                  placeholder={t("Osaka Kansai → Taipei")}
+                  placeholder={t("Taiyuan → Fuzhou")}
                   autoComplete="off"
                   maxLength={80}
                 />
@@ -203,12 +213,15 @@ export function RouteForm({
           </section>
 
           <section>
-            <div className="border-b border-terminal/20 pb-2">
-              <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                {t("ROUTE")}
+            <div className="flex items-center gap-3 border-b border-ink/10 pb-2.5">
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
+                02
+              </span>
+              <h3 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">
+                {t("The itinerary")}
               </h3>
             </div>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label={t("ORIGIN IATA *")} htmlFor="route-origin">
                 <input
                   id="route-origin"
@@ -217,7 +230,7 @@ export function RouteForm({
                     update("origin", event.target.value.toUpperCase())
                   }
                   className={`${inputClass} uppercase`}
-                  placeholder="KIX"
+                  placeholder="TYN"
                   maxLength={3}
                   autoComplete="off"
                   spellCheck={false}
@@ -231,7 +244,7 @@ export function RouteForm({
                     update("destination", event.target.value.toUpperCase())
                   }
                   className={`${inputClass} uppercase`}
-                  placeholder="TPE"
+                  placeholder="FOC"
                   maxLength={3}
                   autoComplete="off"
                   spellCheck={false}
@@ -239,21 +252,21 @@ export function RouteForm({
               </Field>
             </div>
 
-            <div className="mt-4">
-              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-terminal/65">
+            <div className="mt-5">
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-secondary">
                 {t("TRIP TYPE *")}
               </span>
-              <div className="mt-1.5 flex gap-1">
+              <div className="mt-2 inline-flex rounded-full border border-ink/15 bg-white p-1">
                 {(["one_way", "round_trip"] as const).map((type) => (
                   <button
                     key={type}
                     type="button"
                     aria-pressed={form.tripType === type}
                     onClick={() => handleTripType(type)}
-                    className={`border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors ${
+                    className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
                       form.tripType === type
-                        ? "border-terminal bg-terminal text-chalk"
-                        : "border-terminal/25 text-terminal/65 hover:border-terminal"
+                        ? "bg-ink text-white"
+                        : "text-secondary hover:text-ink"
                     }`}
                   >
                     {type === "one_way" ? t("ONE WAY") : t("RETURN")}
@@ -262,13 +275,15 @@ export function RouteForm({
               </div>
             </div>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label={t("DEPARTURE DATE *")} htmlFor="route-departure">
                 <input
                   id="route-departure"
                   type="date"
                   value={form.departureDate}
-                  onChange={(event) => update("departureDate", event.target.value)}
+                  onChange={(event) =>
+                    update("departureDate", event.target.value)
+                  }
                   className={inputClass}
                 />
               </Field>
@@ -278,7 +293,9 @@ export function RouteForm({
                     id="route-return"
                     type="date"
                     value={form.returnDate}
-                    onChange={(event) => update("returnDate", event.target.value)}
+                    onChange={(event) =>
+                      update("returnDate", event.target.value)
+                    }
                     className={inputClass}
                   />
                 </Field>
@@ -287,7 +304,7 @@ export function RouteForm({
               )}
             </div>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label={t("PASSENGERS *")} htmlFor="route-passengers">
                 <input
                   id="route-passengers"
@@ -295,7 +312,9 @@ export function RouteForm({
                   min={1}
                   max={9}
                   value={form.passengers}
-                  onChange={(event) => update("passengers", event.target.value)}
+                  onChange={(event) =>
+                    update("passengers", event.target.value)
+                  }
                   className={inputClass}
                 />
               </Field>
@@ -303,7 +322,9 @@ export function RouteForm({
                 <select
                   id="route-cabin"
                   value={form.cabin}
-                  onChange={(event) => update("cabin", event.target.value as Cabin)}
+                  onChange={(event) =>
+                    update("cabin", event.target.value as Cabin)
+                  }
                   className={inputClass}
                 >
                   {CABIN_OPTIONS.map((cabin) => (
@@ -317,12 +338,15 @@ export function RouteForm({
           </section>
 
           <section>
-            <div className="border-b border-terminal/20 pb-2">
-              <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-                {t("FARE")}
+            <div className="flex items-center gap-3 border-b border-ink/10 pb-2.5">
+              <span className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
+                03
+              </span>
+              <h3 className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">
+                {t("Fare & monitoring")}
               </h3>
             </div>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label={t("CURRENCY *")} htmlFor="route-currency">
                 <input
                   id="route-currency"
@@ -331,7 +355,7 @@ export function RouteForm({
                     update("currency", event.target.value.toUpperCase())
                   }
                   className={`${inputClass} uppercase`}
-                  placeholder="JPY"
+                  placeholder="CNY"
                   maxLength={3}
                   autoComplete="off"
                   spellCheck={false}
@@ -348,24 +372,26 @@ export function RouteForm({
                   min={0}
                   step="any"
                   value={form.targetPrice}
-                  onChange={(event) => update("targetPrice", event.target.value)}
+                  onChange={(event) =>
+                    update("targetPrice", event.target.value)
+                  }
                   className={inputClass}
-                  placeholder="22000"
+                  placeholder="1500"
                 />
               </Field>
             </div>
-            <label className="mt-4 flex cursor-pointer items-start gap-2 border border-terminal/15 bg-paper px-3 py-2.5">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-ink/10 bg-white/65 px-4 py-3">
               <input
                 type="checkbox"
                 checked={form.enabled}
                 onChange={(event) => update("enabled", event.target.checked)}
-                className="mt-0.5 h-3.5 w-3.5 accent-[#111D25]"
+                className="mt-0.5 h-4 w-4 accent-[#EC674F]"
               />
               <span>
-                <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-terminal">
+                <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
                   {t("ENABLE IMMEDIATELY IN WORKING COPY")}
                 </span>
-                <span className="mt-1 block text-xs leading-relaxed text-terminal/65">
+                <span className="mt-1 block text-[11px] leading-relaxed text-ink/70">
                   {t(
                     "The collector only queries enabled routes after this config is exported and deployed.",
                   )}
@@ -375,23 +401,23 @@ export function RouteForm({
           </section>
         </div>
 
-        <div className="sticky bottom-0 mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-terminal/20 bg-chalk px-4 py-3 sm:px-5">
+        <div className="sticky bottom-0 mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-ink/10 bg-paper/95 px-5 py-3 sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="focus-ring border border-terminal/25 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal/65 transition-colors hover:border-terminal hover:text-terminal"
+            className="focus-ring rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-secondary transition-colors hover:border-ink hover:text-ink"
           >
             {t("CANCEL")}
           </button>
           <button
             type="submit"
-            className="focus-ring inline-flex items-center gap-2 border border-terminal bg-terminal px-3 py-2 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-chalk transition-colors hover:border-amber hover:text-amber"
+            className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
             {t("ADD TO WORKING COPY")}
           </button>
         </div>
       </form>
-    </SidePanel>
+    </AtlasDrawer>
   );
 }

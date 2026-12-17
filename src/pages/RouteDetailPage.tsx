@@ -1,387 +1,347 @@
+import { useMemo } from "react";
 import {
   ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Minus,
 } from "lucide-react";
 import { sourceName } from "../dataService";
+import { useI18n } from "../i18n";
+import {
+  airportByCode,
+  airportCity,
+} from "../lib/airports";
 import {
   cabinLabel,
-  flightNumber,
   formatMoney,
   formatPercent,
   formatSignedMoney,
   formatTerminalDate,
   formatTerminalDateTime,
-  stopsLabel,
   tripLabel,
 } from "../lib/format";
+import { quoteFreshness } from "../lib/routeStatus";
 import { navHref } from "../lib/router";
-import type { RouteView } from "../types";
-import { EmptyPanel } from "../components/EmptyPanel";
-import { FareChartPanel } from "../components/FareChartPanel";
+import { useAirportCatalog } from "../lib/useAirportCatalog";
+import type {
+  ActivityEvent,
+  RouteView,
+  SystemSummary,
+} from "../types";
+import { ActivityLog } from "../components/ActivityLog";
 import { ObservationLog } from "../components/ObservationLog";
-import { RouteSchematic } from "../components/RouteSchematic";
-import { SectionHeader } from "../components/SectionHeader";
+import { PriceChart } from "../components/PriceChart";
 import { SourceBadge } from "../components/SourceBadge";
-import { translateDataError, useI18n } from "../i18n";
+import { translateDataError } from "../i18n";
 
 interface RouteDetailPageProps {
   routeId: string | null;
   views: RouteView[];
-}
-
-function DetailMetric({
-  label,
-  value,
-  note,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-}) {
-  return (
-    <div className="bg-chalk p-4">
-      <p className="label-light">{label}</p>
-      <p className="mt-2.5 font-mono text-[17px] leading-none text-terminal">
-        {value}
-      </p>
-      {note ? (
-        <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
-          {note}
-        </p>
-      ) : null}
-    </div>
-  );
+  summary: SystemSummary;
+  activity: ActivityEvent[];
 }
 
 export function RouteDetailPage({
   routeId,
   views,
+  summary,
+  activity,
 }: RouteDetailPageProps) {
-  const { t, plural } = useI18n();
-  const route = routeId ? views.find((item) => item.id === routeId) ?? null : null;
+  const { language, t } = useI18n();
+  const { catalog } = useAirportCatalog(true);
+  const route = routeId
+    ? views.find((item) => item.id === routeId) ?? null
+    : null;
+
+  const routeEvents = useMemo(() => {
+    if (!route) {
+      return [];
+    }
+    return activity.filter(
+      (event) =>
+        event.kind.startsWith("collection_") || event.routeId === route.id,
+    );
+  }, [activity, route]);
 
   if (!route) {
     return (
-      <>
-        <section className="border-b border-line bg-terminal px-4 py-7 text-chalk sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-[1480px]">
-            <p className="label text-muted">{t("ROUTE DETAIL / ERROR")}</p>
-            <h1 className="mt-2 font-display text-[26px] font-medium uppercase tracking-terminal">
-              {t("SIGNAL LOST")}
-            </h1>
-          </div>
-        </section>
-        <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
-          <EmptyPanel
-            code={t("ROUTE NOT FOUND")}
-            title={t("No route matches that channel")}
-            description={t(
+      <div className="mx-auto max-w-[1480px] px-4 pb-20 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <a
+          href={navHref("routes")}
+          className="focus-ring inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-secondary transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+          {t("ROUTES")}
+        </a>
+        <div className="mt-14 max-w-2xl">
+          <p className="eyebrow-coral">{t("ROUTE NOT FOUND")}</p>
+          <h1 className="mt-3 font-display text-[42px] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[56px]">
+            {t("This route is not on the map.")}
+          </h1>
+          <p className="mt-5 max-w-lg text-[13px] leading-relaxed text-ink/70">
+            {t(
               "The route id {routeId} is not in the current working copy. It may have been deleted locally or removed from the configuration.",
               { routeId: routeId ? `"${routeId}"` : "(missing)" },
             )}
-            action={
-              <a
-                href={navHref("routes")}
-                className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk"
-              >
-                {t("RETURN TO ROUTE REGISTER")}
-              </a>
-            }
-          />
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={navHref("routes")}
+              className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+            >
+              {t("Return to routes")}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </a>
+            <a
+              href={navHref("overview")}
+              className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+            >
+              {t("Back to atlas")}
+            </a>
+          </div>
         </div>
-      </>
+      </div>
     );
   }
 
-  const change = route.analytics?.changeAmount;
-  const changePercent = route.analytics?.changePercent;
-  const movingDown = change !== null && change !== undefined && change < 0;
-  const movingUp = change !== null && change !== undefined && change > 0;
-  const ChangeIcon = movingDown ? ArrowDownRight : movingUp ? ArrowUpRight : Minus;
-  const changeTone = movingDown
-    ? "text-down"
-    : movingUp
-      ? "text-up"
-      : "text-muted";
-  const currentOffer = route.latest?.offers[0] ?? null;
+  const origin = airportByCode(catalog, route.origin);
+  const destination = airportByCode(catalog, route.destination);
+  const freshness = quoteFreshness(route, summary.lastRun);
+  const change = route.analytics?.changeAmount ?? null;
+  const changePercent = route.analytics?.changePercent ?? null;
   const distance = route.targetDistance;
-  const stateLabel =
-    route.state === "monitoring"
-      ? t("MONITORING")
-      : route.state === "paused"
+  const movingDown = change !== null && change < 0;
+  const movingUp = change !== null && change > 0;
+  const ChangeIcon = movingDown
+    ? ArrowDownRight
+    : movingUp
+      ? ArrowUpRight
+      : Minus;
+  const statusLabel =
+    freshness === "awaiting"
+      ? t("AWAITING FIRST SCAN")
+      : freshness === "paused"
         ? t("PAUSED")
-        : t("AWAITING FIRST CAPTURE");
-
+        : freshness === "failed"
+          ? t("LATEST SCAN FAILED")
+          : t("MONITORING");
+  const priceLabel =
+    freshness === "current" || freshness === "awaiting"
+      ? t("CURRENT OBSERVED")
+      : t("LAST OBSERVED");
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-terminal text-chalk">
+      <section className="relative overflow-hidden">
         <div
+          className="pointer-events-none absolute inset-0 opacity-70"
           aria-hidden="true"
-          className="terminal-grid pointer-events-none absolute inset-0 opacity-45"
-        />
-        <div className="relative mx-auto max-w-[1480px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        >
+          <svg
+            viewBox="0 0 1400 560"
+            className="absolute left-1/2 top-0 h-full w-[1400px] max-w-none -translate-x-1/2"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <g stroke="#183344" strokeOpacity="0.06" strokeWidth="1">
+              <path d="M 0 110 H 1400" />
+              <path d="M 0 230 H 1400" />
+              <path d="M 0 350 H 1400" />
+              <path d="M 0 470 H 1400" />
+              <path d="M 210 0 V 560" />
+              <path d="M 470 0 V 560" />
+              <path d="M 730 0 V 560" />
+              <path d="M 990 0 V 560" />
+              <path d="M 1250 0 V 560" />
+            </g>
+            <path
+              d="M 110 510 C 390 150, 1010 130, 1300 410"
+              stroke="#EC674F"
+              strokeOpacity="0.22"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 110 510 C 390 150, 1010 130, 1300 410"
+              stroke="#3D8985"
+              strokeOpacity="0.16"
+              strokeWidth="1"
+              strokeDasharray="4 10"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        <div className="relative mx-auto max-w-[1480px] px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <a
               href={navHref("routes")}
-              className="focus-ring-dark inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-chalk"
+              className="focus-ring inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-secondary transition-colors hover:text-ink"
             >
-              ← {t("ROUTE REGISTER")}
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+              {t("Back to routes")}
             </a>
-            <SourceBadge
-              kind={route.latest?.source ? route.sourceKind : "empty"}
-              label={sourceName(route.latest?.source)}
-              detail="Source attached to the latest observation for this route."
-              compact
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <SourceBadge
+                kind={route.latest?.source ? route.sourceKind : "empty"}
+                label={sourceName(route.latest?.source)}
+                detail="Source attached to the latest observation for this route."
+              />
+              <a
+                href={navHref("overview")}
+                className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+              >
+                {t("View on atlas")}
+                <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
+              </a>
+            </div>
           </div>
 
-          <h1 className="sr-only">
-            {t("Route detail {origin} to {destination}", {
-              origin: route.origin,
-              destination: route.destination,
-            })}
-          </h1>
-
-          <div className="mt-6 grid gap-8 xl:grid-cols-12 xl:items-center">
+          <div className="mt-8 grid gap-8 xl:grid-cols-12 xl:items-end">
             <div className="xl:col-span-7">
-              <p className="font-mono text-[9px] uppercase tracking-label text-muted">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
                 {route.label || route.id}
               </p>
-              <div className="mt-4 flex items-center gap-3 sm:gap-5">
-                <div className="shrink-0">
-                  <span className="label">{t("FROM")}</span>
-                  <div className="mt-1.5 font-mono text-[2.8rem] font-medium leading-none tracking-[-0.07em] sm:text-[3.4rem]">
-                    {route.origin}
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <RouteSchematic
-                    animated={route.enabled && route.currentPrice !== null}
-                  />
-                  <p className="mt-1 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-                    {formatTerminalDate(route.departureDate)}
-                    {route.returnDate
-                      ? ` → ${formatTerminalDate(route.returnDate)}`
-                      : ` / ${t("One way")}`}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <span className="label">{t("TO")}</span>
-                  <div className="mt-1.5 font-mono text-[2.8rem] font-medium leading-none tracking-[-0.07em] sm:text-[3.4rem]">
-                    {route.destination}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                <span>{t(tripLabel(route.tripType))}</span>
-                <span>{t("{count} PAX", { count: route.passengers })}</span>
-                <span>{t(cabinLabel(route.cabin))}</span>
-                <span
-                  className={
-                    route.state === "monitoring"
-                      ? "text-amber"
-                      : route.state === "paused"
-                        ? "text-muted"
-                        : "text-amber/70"
-                  }
-                >
-                  {stateLabel}
+              <h1
+                className="mt-4 text-[48px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-[64px] lg:text-[74px]"
+                aria-label={t("Route detail {origin} to {destination}", {
+                  origin: route.origin,
+                  destination: route.destination,
+                })}
+              >
+                <span className="font-display">{route.origin}</span>
+                <span className="mx-3 font-mono text-[0.55em] font-normal text-coral">
+                  →
                 </span>
-                {route.historyError ? (
-                  <span className="text-up">{t("HISTORY UNAVAILABLE")}</span>
-                ) : null}
+                <span className="font-display">{route.destination}</span>
+              </h1>
+            <p className="mt-4 font-display text-[17px] text-ink/65 sm:text-[20px]">
+                {origin ? airportCity(origin, language) : route.origin}
+                <span className="mx-3 text-ink/20">→</span>
+                {destination
+                  ? airportCity(destination, language)
+                  : route.destination}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-[0.1em] text-secondary">
+                <span className="text-ink">
+                  {formatTerminalDate(route.departureDate)}
+                </span>
+                <span className="text-ink/20">/</span>
+                <span>{t(tripLabel(route.tripType))}</span>
+                <span className="text-ink/20">/</span>
+                <span>
+                  {t("{count} PAX", { count: route.passengers })}
+                </span>
+                <span className="text-ink/20">/</span>
+                <span>{t(cabinLabel(route.cabin))}</span>
+                <span className="text-ink/20">/</span>
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      freshness === "current"
+                        ? "bg-teal"
+                        : freshness === "failed"
+                          ? "bg-coral"
+                          : freshness === "awaiting"
+                            ? "bg-highlight"
+                            : "bg-secondary/60"
+                    }`}
+                  />
+                  {statusLabel}
+                </span>
               </div>
+              {route.returnDate ? (
+                <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.1em] text-secondary">
+                  {t("Return date")} {formatTerminalDate(route.returnDate)}
+                </p>
+              ) : null}
             </div>
 
-            <div className="xl:col-span-5 xl:border-l xl:border-line xl:pl-8">
-              <p className="label">{t("CURRENT OBSERVED QUOTE")}</p>
-              <p
-                key={`${route.id}:${route.currentPrice ?? "none"}`}
-                className="price-tick mt-2 font-mono text-[2.4rem] font-medium leading-none text-amber sm:text-[2.8rem]"
-              >
-                {formatMoney(route.currentPrice, route.currency)}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px]">
-                {route.currentPrice !== null &&
-                change !== null &&
-                change !== undefined ? (
-                  <span className={`flex items-center gap-1 ${changeTone}`}>
+            <div className="xl:col-span-5">
+              <div className="ink-surface rounded-[24px] border border-white/10 p-5 text-white sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
+                    {priceLabel}
+                  </p>
+                  <span className="font-mono text-[9px] text-white/35">
+                    {route.currency}
+                  </span>
+                </div>
+                <p className="mt-3 font-mono text-[44px] font-medium leading-none tracking-[-0.04em] text-white sm:text-[52px]">
+                  {route.currentPrice !== null
+                    ? formatMoney(route.currentPrice, route.currency)
+                    : "—"}
+                </p>
+                {route.currentPrice !== null && change !== null ? (
+                  <p
+                    className={`mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
+                      movingDown
+                        ? "text-down-soft"
+                        : movingUp
+                          ? "text-up-soft"
+                          : "text-white/45"
+                    }`}
+                  >
                     <ChangeIcon className="h-3.5 w-3.5" strokeWidth={1.7} />
                     {formatSignedMoney(change, route.currency)}
-                    <span className="opacity-75">{formatPercent(changePercent)}</span>
-                  </span>
+                    <span className="text-white/40">
+                      {formatPercent(changePercent)}
+                    </span>
+                    <span className="text-white/30">/ {t("VS PREV")}</span>
+                  </p>
+                ) : route.currentPrice !== null ? (
+                  <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.1em] text-white/40">
+                    {t("FIRST OBSERVATION")}
+                  </p>
                 ) : (
-                  <span className="text-muted">{t("NO PRIOR OBSERVATION")}</span>
+                  <p className="mt-3 text-[12px] leading-relaxed text-white/50">
+                    {t(
+                      "No observed fare has been recorded yet. FLIGHTLY will plot the first fare as soon as a collection succeeds.",
+                    )}
+                  </p>
                 )}
-                <span className="text-muted">{t("/ VS PREV")}</span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-3">
-                <div>
-                  <p className="label">{t("TARGET PRICE")}</p>
-                  <p className="mt-1.5 font-mono text-base text-chalk">
-                    {formatMoney(route.targetPrice, route.currency)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="label">{t("DISTANCE")}</p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.08em] text-white/40">
+                  <span>
+                    {route.latest?.observedAt
+                      ? `${t("LAST OBSERVED")} ${formatTerminalDateTime(route.latest.observedAt)}`
+                      : t("NO SUCCESSFUL OBSERVATION")}
+                  </span>
                   {distance ? (
-                    <>
-                      <p
-                        className={`mt-1.5 font-mono text-base ${
-                          distance.direction === "below" ? "text-amber" : "text-chalk"
-                        }`}
-                      >
-                        {formatMoney(Math.abs(distance.amount), route.currency)}
-                      </p>
-                      <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
-                        {distance.direction === "below"
-                          ? t("BELOW TARGET")
-                          : distance.direction === "above"
-                            ? t("ABOVE TARGET")
-                            : t("AT TARGET")}{" "}
-                        · {Math.abs(distance.percent).toFixed(1)}%
-                      </p>
-                    </>
-                  ) : (
-                    <p className="mt-1.5 font-mono text-[9px] uppercase text-muted">
-                      {route.targetPrice === null
-                        ? t("NO TARGET SET")
-                        : t("NO OBSERVATION")}
-                    </p>
-                  )}
+                    <span className="text-highlight">
+                      {distance.direction === "below"
+                        ? t("BELOW TARGET")
+                        : distance.direction === "above"
+                          ? t("ABOVE TARGET")
+                          : t("AT TARGET")}{" "}
+                      · {Math.abs(distance.percent).toFixed(1)}%
+                    </span>
+                  ) : null}
                 </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-3">
-                <div>
-                  <p className="label">{t("TRACKED FLIGHT")}</p>
-                  <p className="mt-1.5 font-mono text-[10px] text-chalk">
-                    {flightNumber(currentOffer)}
-                  </p>
-                </div>
-                <div>
-                  <p className="label">{t("ROUTING")}</p>
-                  <p className="mt-1.5 font-mono text-[10px] text-chalk">
-                    {t(stopsLabel(currentOffer))}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 border-t border-line pt-3 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-                <p>
-                  {t(sourceName(route.latest?.source))}
-                  {route.latest?.observedAt
-                    ? ` / ${formatTerminalDateTime(route.latest.observedAt)}`
-                    : ` / ${t("NO SUCCESSFUL OBSERVATION")}`}
-                </p>
-                <p className="mt-2 text-muted">
-                  {t("OBSERVED FARE — NOT A CURRENTLY BOOKABLE QUOTE")}
-                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         {route.historyError ? (
-          <div className="mb-6 bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-terminal">
+          <div className="mb-5 border border-coral/40 bg-coral/10 px-4 py-3 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-ink">
             {t("HISTORY FILE UNAVAILABLE — {error}", {
               error: translateDataError(route.historyError, t),
             })}
           </div>
         ) : null}
 
-        <section>
-          <SectionHeader
-            index="01"
-            title={t("ROUTE METRICS")}
-            aside={t("CALCULATED FROM STORED OBSERVATIONS")}
-          />
-          <div className="mt-4 grid grid-cols-2 gap-px border border-terminal/15 bg-terminal/15 lg:grid-cols-4">
-            <DetailMetric
-              label={t("HISTORIC LOW")}
-              value={formatMoney(route.analytics?.lowestPrice, route.currency)}
-              note={
-                route.analytics?.lowestAt
-                  ? formatTerminalDate(route.analytics.lowestAt)
-                  : t("NO SAMPLE")
-              }
-            />
-            <DetailMetric
-              label={t("AVERAGE OBSERVED")}
-              value={formatMoney(route.analytics?.averagePrice, route.currency)}
-              note={
-                route.analytics
-                  ? plural(
-                      route.analytics.sampleCount,
-                      "{count} OBSERVATION",
-                      "{count} OBSERVATIONS",
-                    )
-                  : t("NO SAMPLE")
-              }
-            />
-            <DetailMetric
-              label={t("HIGHEST OBSERVED")}
-              value={formatMoney(route.analytics?.highestPrice, route.currency)}
-              note={
-                route.analytics?.highestAt
-                  ? formatTerminalDate(route.analytics.highestAt)
-                  : t("NO SAMPLE")
-              }
-            />
-            <DetailMetric
-              label={t("OBSERVATIONS")}
-              value={
-                route.analytics
-                  ? String(route.analytics.sampleCount).padStart(2, "0")
-                  : "00"
-              }
-              note={
-                route.history.length > 0
-                  ? t("REF {date}", {
-                      date: formatTerminalDate(
-                        route.history[route.history.length - 1].capturedAt,
-                      ),
-                    })
-                  : t("NO RECORD")
-              }
-            />
-          </div>
-        </section>
+        <PriceChart route={route} lastRun={summary.lastRun} />
 
-        <section className="pt-8">
-          <SectionHeader
-            index="02"
-            title={t("HISTORICAL TREND")}
-            aside={plural(
-              route.history.length,
-              "{count} OBSERVATION FROM THE CURRENT SOURCE",
-              "{count} OBSERVATIONS FROM THE CURRENT SOURCE",
-            )}
-          />
-          <div className="mt-4">
-            <FareChartPanel route={route} />
-          </div>
-        </section>
-
-        <section className="pb-16 pt-10">
-          <SectionHeader
-            index="03"
-            title={t("COLLECTION RECORDS")}
-            aside={plural(
-              route.history.length,
-              "{count} STORED RECORD",
-              "{count} STORED RECORDS",
-            )}
-          />
-          <div className="mt-4">
+        <div className="mt-10 grid gap-8 pb-16 xl:grid-cols-12">
+          <div className="xl:col-span-7">
             <ObservationLog route={route} />
           </div>
-        </section>
+          <div className="xl:col-span-5">
+            <ActivityLog events={routeEvents} />
+          </div>
+        </div>
       </div>
     </>
   );

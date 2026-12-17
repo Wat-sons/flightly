@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import {
   formatMoney,
   formatPercent,
@@ -6,7 +7,6 @@ import {
   formatTerminalTime,
 } from "../lib/format";
 import type { ActivityEvent } from "../types";
-import { useI18n } from "../i18n";
 
 interface ActivityLogProps {
   events: ActivityEvent[];
@@ -35,8 +35,7 @@ function eventLabel(event: ActivityEvent): string {
 function eventTone(event: ActivityEvent): string {
   switch (event.kind) {
     case "price_recorded":
-    case "target_crossed":
-      return "text-amber";
+      return "text-teal";
     case "price_updated":
       if (event.priceChange !== null && event.priceChange < 0) {
         return "text-down";
@@ -44,15 +43,16 @@ function eventTone(event: ActivityEvent): string {
       if (event.priceChange !== null && event.priceChange > 0) {
         return "text-up";
       }
-      return "text-muted";
+      return "text-secondary";
     case "price_stable":
-      return "text-muted";
+      return "text-secondary";
+    case "target_crossed":
+      return "text-coral";
     case "collection_complete":
-      return "text-chalk";
+      return "text-teal";
     case "collection_partial":
-      return "text-amber";
     case "collection_failed":
-      return "text-up";
+      return "text-coral";
   }
 }
 
@@ -68,22 +68,15 @@ function eventCode(event: ActivityEvent): string {
 function EventDetail({ event }: { event: ActivityEvent }) {
   const { t } = useI18n();
   if (event.kind.startsWith("collection_")) {
-    if (event.kind === "collection_failed") {
-      return (
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-up">
-          {t("NO ROUTES RECORDED")}
-        </span>
-      );
-    }
     return (
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-chalk">
+      <span className="font-mono text-[10px] tracking-[0.02em] text-ink">
         {t(
           event.activeRouteCount === 1
             ? "{count} / {active} ROUTE"
             : "{count} / {active} ROUTES",
           {
             count: event.routeCount ?? 0,
-            active: event.activeRouteCount ?? 0,
+            active: event.activeRouteCount ?? event.routeCount ?? 0,
           },
         )}
       </span>
@@ -92,8 +85,10 @@ function EventDetail({ event }: { event: ActivityEvent }) {
 
   if (event.kind === "target_crossed") {
     return (
-      <span className="font-mono text-[10px] tracking-[0.04em] text-chalk">
-        <span className="text-amber">{formatMoney(event.price, event.currency)}</span>{" "}
+      <span className="font-mono text-[10px] tracking-[0.02em] text-ink">
+        <span className="text-coral">
+          {formatMoney(event.price, event.currency)}
+        </span>{" "}
         {t("below {target}", {
           target: formatMoney(event.targetPrice, event.currency),
         })}
@@ -104,15 +99,18 @@ function EventDetail({ event }: { event: ActivityEvent }) {
   if (event.kind === "price_updated" && event.previousPrice !== null) {
     const delta = event.priceChange ?? 0;
     const percent =
-      event.previousPrice > 0
-        ? (delta / event.previousPrice) * 100
-        : null;
-    const tone = delta < 0 ? "text-down" : delta > 0 ? "text-up" : "text-muted";
+      event.previousPrice > 0 ? (delta / event.previousPrice) * 100 : null;
+    const tone =
+      delta < 0 ? "text-down" : delta > 0 ? "text-up" : "text-secondary";
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px]">
-        <span className="text-muted">{formatMoney(event.previousPrice, event.currency)}</span>
-        <span className="text-muted">→</span>
-        <span className="text-amber">{formatMoney(event.price, event.currency)}</span>
+        <span className="text-secondary">
+          {formatMoney(event.previousPrice, event.currency)}
+        </span>
+        <span className="text-secondary">→</span>
+        <span className="text-ink">
+          {formatMoney(event.price, event.currency)}
+        </span>
         <span className={tone}>
           {formatSignedMoney(delta, event.currency)}
           {percent !== null ? ` · ${formatPercent(percent)}` : ""}
@@ -122,8 +120,8 @@ function EventDetail({ event }: { event: ActivityEvent }) {
   }
 
   return (
-    <span className="font-mono text-[10px] tracking-[0.04em] text-chalk">
-      <span className="text-amber">{formatMoney(event.price, event.currency)}</span>
+    <span className="font-mono text-[10px] tracking-[0.02em] text-ink">
+      {formatMoney(event.price, event.currency)}
     </span>
   );
 }
@@ -132,13 +130,18 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
   const { t } = useI18n();
   const visible = limit ? events.slice(0, limit) : events;
   return (
-    <div className="display-surface border border-line text-chalk">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-          <span className="h-1.5 w-1.5 bg-amber" aria-hidden="true" />
-          {t("FLIGHT ACTIVITY LOG")}
-        </span>
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+    <section
+      className="rounded-[20px] border border-ink/10 bg-white/45"
+      aria-label={t("COLLECTION JOURNAL")}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
+        <div className="flex items-center gap-2.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
+          <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
+            {t("COLLECTION JOURNAL")}
+          </h3>
+        </div>
+        <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
           {t("{visible} / {total} EVENTS", {
             visible: visible.length,
             total: events.length,
@@ -147,50 +150,50 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
       </div>
 
       {visible.length === 0 ? (
-        <div className="px-4 py-9">
-          <p className="font-mono text-[9px] uppercase tracking-label text-muted">
+        <div className="px-5 py-10">
+          <p className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-secondary">
             {t("NO ACTIVITY RECORDED")}
           </p>
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-ink/70">
             {t(
               "Successful collector runs will appear here as price updates, stable observations and completed collection batches.",
             )}
           </p>
         </div>
       ) : (
-        <ol>
+        <ol className="max-h-[480px] overflow-y-auto">
           {visible.map((event) => (
             <li
               key={event.id}
-              className="grid gap-1 border-t border-line/70 px-4 py-3 first:border-t-0 sm:grid-cols-12 sm:items-center sm:gap-3"
+              className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-t border-ink/10 px-5 py-4 first:border-t-0"
             >
-              <div className="flex items-baseline justify-between gap-3 sm:col-span-2 sm:block">
-                <span className="font-mono text-[11px] leading-none text-chalk">
+              <div className="font-mono leading-none">
+                <p className="text-[11px] text-ink">
                   {formatTerminalTime(event.at)}
-                </span>
-                <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                </p>
+                <p className="mt-1.5 text-[8px] uppercase tracking-[0.06em] text-secondary">
                   {formatTerminalDate(event.at)}
-                </span>
+                </p>
               </div>
-              <div className="sm:col-span-3">
-                <span
-                  className={`font-mono text-[9px] font-medium uppercase tracking-[0.1em] ${eventTone(event)}`}
-                >
-                  {t(eventLabel(event))}
-                </span>
-              </div>
-              <div className="sm:col-span-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.04em] text-chalk">
-                  {t(eventCode(event))}
-                </span>
-              </div>
-              <div className="sm:col-span-5 sm:text-right">
-                <EventDetail event={event} />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span
+                    className={`font-mono text-[9px] font-medium uppercase tracking-[0.1em] ${eventTone(event)}`}
+                  >
+                    {t(eventLabel(event))}
+                  </span>
+                  <span className="font-mono text-[8px] uppercase tracking-[0.04em] text-secondary">
+                    {t(eventCode(event))}
+                  </span>
+                </div>
+                <div className="mt-2">
+                  <EventDetail event={event} />
+                </div>
               </div>
             </li>
           ))}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

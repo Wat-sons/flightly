@@ -1,0 +1,1060 @@
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  Minus,
+  Plus,
+} from "lucide-react";
+import {
+  geoGraticule10,
+  geoNaturalEarth1,
+  geoPath,
+  type GeoProjection,
+} from "d3-geo";
+import { feature } from "topojson-client";
+import type { GeometryCollection, Topology } from "topojson-specification";
+import type { FeatureCollection, Polygon } from "geojson";
+import world from "../data/world-countries-110m.json";
+import { useI18n } from "../i18n";
+import {
+  airportByCode,
+  airportCity,
+  type Airport,
+} from "../lib/airports";
+import {
+  formatMoney,
+  formatMoneyCompact,
+  formatPercent,
+  formatSignedMoney,
+  formatTerminalDate,
+  formatTerminalTime,
+} from "../lib/format";
+import { quoteFreshness } from "../lib/routeStatus";
+import { useAirportCatalog } from "../lib/useAirportCatalog";
+import type { RouteView, SystemSummary } from "../types";
+
+const WORLD = world as unknown as Topology;
+const COUNTRIES = feature(
+  WORLD,
+  WORLD.objects.countries as GeometryCollection,
+) as unknown as FeatureCollection;
+const GRATICULE = geoGraticule10();
+
+const COLORS = {
+  ink: "#183344",
+  teal: "#3D8985",
+  coral: "#EC674F",
+  secondary: "#71848A",
+  highlight: "#D8B35E",
+  white: "#FFFFFF",
+  paper: "#F7FAF9",
+  line: "#D2DEDC",
+};
+
+type Point = [number, number];
+
+interface MappedRoute {
+  view: RouteView;
+  origin: Airport;
+  destination: Airport;
+}
+
+interface DrawRoute extends MappedRoute {
+  a: Point;
+  b: Point;
+  control: Point;
+  path: string;
+  chip: Point;
+  arrow: { x: number; y: number; angle: number };
+  selected: boolean;
+  hovered: boolean;
+  paused: boolean;
+  waiting: boolean;
+  color: string;
+}
+
+interface MapNode {
+  airport: Airport;
+  x: number;
+  y: number;
+  selected: boolean;
+  hovered: boolean;
+}
+
+interface MapLabel {
+  code: string;
+  text: string;
+  left: number;
+  top: number;
+  transform: string;
+  width: number;
+  height: number;
+  showCity: boolean;
+  selected: boolean;
+  hovered: boolean;
+}
+
+interface AtlasMapProps {
+  views: RouteView[];
+  selectedRouteId: string | null;
+  summary: SystemSummary;
+  onSelectRoute: (routeId: string) => void;
+  onOpenRoute: (routeId: string) => void;
+  onStartAddRoute: () => void;
+}
+
+function useMapSize(ref: RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return;
+    }
+    const update = (width?: number, height?: number) => {
+      const nextWidth = width ?? element.clientWidth;
+      const nextHeight = height ?? element.clientHeight;
+      setSize((previous) =>
+        previous.width === nextWidth && previous.height === nextHeight
+          ? previous
+          : { width: nextWidth, height: nextHeight },
+      );
+    };
+    update();
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        update(
+          Math.round(entry.contentRect.width),
+          Math.round(entry.contentRect.height),
+        );
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return size;
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(Math.max(value, minimum), maximum);
+}
+
+function quadPoint(a: Point, control: Point, b: Point, t: number): Point {
+  const one = 1 - t;
+  return [
+    one * one * a[0] + 2 * one * t * control[0] + t * t * b[0],
+    one * one * a[1] + 2 * one * t * control[1] + t * t * b[1],
+  ];
+}
+
+function quadTangent(a: Point, control: Point, b: Point, t: number): Point {
+  return [
+    2 * (1 - t) * (control[0] - a[0]) + 2 * t * (b[0] - control[0]),
+    2 * (1 - t) * (control[1] - a[1]) + 2 * t * (b[1] - control[1]),
+  ];
+}
+
+function boundsPolygon(
+  minLon: number,
+  minLat: number,
+  maxLon: number,
+  maxLat: number,
+): Polygon {
+  return {
+    type: "Polygon",
+    coordinates: [
+      [
+        [minLon, minLat],
+        [minLon, maxLat],
+        [maxLon, maxLat],
+        [maxLon, minLat],
+        [minLon, minLat],
+      ],
+    ],
+  };
+}
+
+function fitProjection(
+  width: number,
+  height: number,
+  mapped: MappedRoute[],
+): GeoProjection {
+  const projection = geoNaturalEarth1();
+  if (mapped.length === 0 || width < 40 || height < 40) {
+    return projection.fitExtent(
+      [
+        [14, 14],
+        [Math.max(30, width - 14), Math.max(30, height - 14)],
+      ],
+      { type: "Sphere" },
+    );
+  }
+
+  const lons: number[] = [];
+  const lats: number[] = [];
+  for (const route of mapped) {
+    lons.push(route.origin.lon, route.destination.lon);
+    lats.push(route.origin.lat, route.destination.lat);
+  }
+  let minLon = Math.min(...lons);
+  let maxLon = Math.max(...lons);
+  let minLat = Math.min(...lats);
+  let maxLat = Math.max(...lats);
+
+  // Long routes across the antimeridian are better shown in the world view.
+  if (maxLon - minLon > 180 || maxLat - minLat > 140) {
+    return projection.fitExtent(
+      [
+        [14, 14],
+        [Math.max(30, width - 14), Math.max(30, height - 14)],
+      ],
+      { type: "Sphere" },
+    );
+  }
+
+  const centerLon = (minLon + maxLon) / 2;
+  const centerLat = (minLat + maxLat) / 2;
+  const spanLon = Math.max(maxLon - minLon, 28);
+  const spanLat = Math.max(maxLat - minLat, 20);
+  minLon = centerLon - spanLon / 2;
+  maxLon = centerLon + spanLon / 2;
+  minLat = Math.max(centerLat - spanLat / 2, -72);
+  maxLat = Math.min(centerLat + spanLat / 2, 82);
+
+  const compact = width < 640;
+  const padding = {
+    left: compact ? 24 : 54,
+    right: compact ? 24 : 54,
+    top: compact ? 116 : 104,
+    bottom: compact ? 92 : 84,
+  };
+  const extent: [[number, number], [number, number]] = [
+    [padding.left, padding.top],
+    [
+      Math.max(padding.left + 80, width - padding.right),
+      Math.max(padding.top + 80, height - padding.bottom),
+    ],
+  ];
+  return projection.fitExtent(
+    extent,
+    boundsPolygon(minLon, minLat, maxLon, maxLat),
+  );
+}
+
+function routeColor(route: DrawRoute): string {
+  if (route.selected) {
+    return COLORS.coral;
+  }
+  if (route.paused) {
+    return COLORS.secondary;
+  }
+  return COLORS.teal;
+}
+
+export function AtlasMap({
+  views,
+  selectedRouteId,
+  summary,
+  onSelectRoute,
+  onOpenRoute,
+  onStartAddRoute,
+}: AtlasMapProps) {
+  const { language, t } = useI18n();
+  const clipId = useId();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const size = useMapSize(sectionRef);
+  const { catalog, failed } = useAirportCatalog(views.length > 0);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const isEmpty = views.length === 0;
+  const loadingRoutes = views.length > 0 && !catalog && !failed;
+
+  const mapped = useMemo<MappedRoute[]>(
+    () =>
+      catalog
+        ? views.flatMap((view) => {
+            const origin = airportByCode(catalog, view.origin);
+            const destination = airportByCode(catalog, view.destination);
+            return origin && destination
+              ? [{ view, origin, destination }]
+              : [];
+          })
+        : [],
+    [catalog, views],
+  );
+
+  const projection = useMemo(
+    () => fitProjection(size.width, size.height, mapped),
+    [mapped, size.width, size.height],
+  );
+
+  const countryPaths = useMemo(() => {
+    const path = geoPath(projection);
+    return COUNTRIES.features
+      .map((country) => ({ d: path(country) }))
+      .filter((entry): entry is { d: string } => Boolean(entry.d));
+  }, [projection]);
+
+  const graticulePath = useMemo(() => {
+    const path = geoPath(projection)(GRATICULE);
+    return path ?? "";
+  }, [projection]);
+
+  const drawRoutes = useMemo<DrawRoute[]>(() => {
+    const pairCounts = new Map<string, number>();
+    const routesWithChips = mapped.map((item) => {
+      const a = projection([item.origin.lon, item.origin.lat]) ?? [0, 0];
+      const b = projection([item.destination.lon, item.destination.lat]) ?? [0, 0];
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const distance = Math.hypot(dx, dy) || 1;
+      const pairKey = [item.origin.iata, item.destination.iata].sort().join("-");
+      const pairIndex = pairCounts.get(pairKey) ?? 0;
+      pairCounts.set(pairKey, pairIndex + 1);
+      const bow = pairIndex % 2 === 0 ? 1 : -1;
+      const arcHeight = Math.min(68, Math.max(22, distance * 0.17));
+      const midX = (a[0] + b[0]) / 2;
+      const midY = (a[1] + b[1]) / 2;
+      const control: Point = [
+        midX + (dy / distance) * arcHeight * 0.12 * bow,
+        midY - arcHeight * bow,
+      ];
+      const chip = quadPoint(a, control, b, 0.5);
+      const arrowPoint = quadPoint(a, control, b, 0.68);
+      const tangent = quadTangent(a, control, b, 0.68);
+      const selected = item.view.id === selectedRouteId;
+      const hovered = item.view.id === hoveredId;
+      const paused = !item.view.enabled;
+      const waiting = item.view.currentPrice === null;
+      return {
+        ...item,
+        a,
+        b,
+        control,
+        path: `M ${a[0].toFixed(2)} ${a[1].toFixed(2)} Q ${control[0].toFixed(2)} ${control[1].toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)}`,
+        chip,
+        arrow: {
+          x: arrowPoint[0],
+          y: arrowPoint[1],
+          angle: (Math.atan2(tangent[1], tangent[0]) * 180) / Math.PI,
+        },
+        selected,
+        hovered,
+        paused,
+        waiting,
+        color: "",
+      };
+    });
+
+    return routesWithChips;
+  }, [hoveredId, mapped, projection, selectedRouteId]);
+
+  for (const route of drawRoutes) {
+    route.color = routeColor(route);
+  }
+
+  const nodes = useMemo<MapNode[]>(() => {
+    const byCode = new Map<string, MapNode>();
+    for (const route of mapped) {
+      for (const airport of [route.origin, route.destination]) {
+        if (byCode.has(airport.iata)) {
+          continue;
+        }
+        const point = projection([airport.lon, airport.lat]) ?? [0, 0];
+        byCode.set(airport.iata, {
+          airport,
+          x: point[0],
+          y: point[1],
+          selected: false,
+          hovered: false,
+        });
+      }
+    }
+    for (const route of drawRoutes) {
+      if (!route.selected && !route.hovered) {
+        continue;
+      }
+      for (const airport of [route.origin, route.destination]) {
+        const node = byCode.get(airport.iata);
+        if (node) {
+          node.selected = node.selected || route.selected;
+          node.hovered = node.hovered || route.hovered;
+        }
+      }
+    }
+    return [...byCode.values()];
+  }, [drawRoutes, mapped, projection]);
+
+  const labels = useMemo<MapLabel[]>(() => {
+    const list: MapLabel[] = [];
+    const codeOnly = size.width > 0 && size.width < 640;
+    for (const node of nodes) {
+      let ox = 0;
+      let oy = 0;
+      let connections = 0;
+      for (const route of mapped) {
+        let other: Airport | null = null;
+        if (route.origin.iata === node.airport.iata) {
+          other = route.destination;
+        } else if (route.destination.iata === node.airport.iata) {
+          other = route.origin;
+        }
+        if (!other) {
+          continue;
+        }
+        const point = projection([other.lon, other.lat]);
+        if (!point) {
+          continue;
+        }
+        const dx = node.x - point[0];
+        const dy = node.y - point[1];
+        const length = Math.hypot(dx, dy) || 1;
+        ox += dx / length;
+        oy += dy / length;
+        connections += 1;
+      }
+      if (connections === 0) {
+        ox = 1;
+        oy = -1;
+      }
+      const horizontal = Math.abs(ox) > 0.25 ? (ox > 0 ? 1 : -1) : 0;
+      const vertical = Math.abs(oy) > 0.25 ? (oy > 0 ? 1 : -1) : 0;
+      const city = airportCity(node.airport, language);
+      const text = language === "zh" ? city : city.toUpperCase();
+      const width = codeOnly
+        ? Math.max(24, node.airport.iata.length * 7)
+        : 32 + text.length * (language === "zh" ? 9.5 : 5.6);
+      let left = node.x + horizontal * 14;
+      if (size.width > 0) {
+        if (horizontal > 0) {
+          left = Math.min(left, size.width - 10 - width);
+        } else if (horizontal < 0) {
+          left = Math.max(left, 10 + width);
+        } else {
+          left = clamp(
+            left,
+            10 + width / 2,
+            Math.max(10 + width / 2, size.width - 10 - width / 2),
+          );
+        }
+      }
+      list.push({
+        code: node.airport.iata,
+        text,
+        left,
+        top: node.y + vertical * (vertical < 0 ? -13 : 14),
+        transform:
+          horizontal > 0
+            ? "translate(0, -50%)"
+            : horizontal < 0
+              ? "translate(-100%, -50%)"
+              : vertical < 0
+                ? "translate(-50%, -100%)"
+                : "translate(-50%, 0)",
+        width,
+        height: 12,
+        showCity: !codeOnly,
+        selected: node.selected,
+        hovered: node.hovered,
+      });
+    }
+    return list;
+  }, [language, mapped, nodes, projection, size.width]);
+
+  const chipPositions = useMemo(() => {
+    const positions = new Map<string, { left: number; top: number }>();
+    if (size.width === 0 || size.height === 0) {
+      return positions;
+    }
+    const chipWidth = 96;
+    const chipHeight = 28;
+    const gap = 7;
+    const minLeft = 12;
+    const maxLeft = Math.max(minLeft, size.width - chipWidth - 12);
+    const minTop = 96;
+    const maxTop = Math.max(minTop, size.height - 96);
+
+    const placed = labels.map((label) => {
+      let left = label.left;
+      let top = label.top;
+      if (label.transform === "translate(-100%, -50%)") {
+        left -= label.width;
+        top -= label.height / 2;
+      } else if (label.transform === "translate(-50%, -100%)") {
+        left -= label.width / 2;
+        top -= label.height;
+      } else if (label.transform === "translate(0, -50%)") {
+        top -= label.height / 2;
+      } else if (label.transform === "translate(-50%, 0)") {
+        left -= label.width / 2;
+      }
+      return {
+        left: left - 4,
+        top: top - 4,
+        width: label.width + 8,
+        height: label.height + 8,
+      };
+    });
+
+    const ordered = [...drawRoutes].sort((left, right) => {
+      if (left.selected !== right.selected) {
+        return left.selected ? -1 : 1;
+      }
+      return left.chip[1] - right.chip[1];
+    });
+
+    for (const route of ordered) {
+      const baseLeft = clamp(route.chip[0] - chipWidth / 2, minLeft, maxLeft);
+      const baseTop = clamp(route.chip[1] - 40, minTop, maxTop);
+      const candidates: Array<{ left: number; top: number }> = [];
+      for (const dy of [0, -34, 34, -68, 68, -102, 102, -136, 136]) {
+        for (const dx of [0, -32, 32]) {
+          candidates.push({
+            left: clamp(baseLeft + dx, minLeft, maxLeft),
+            top: clamp(baseTop + dy, minTop, maxTop),
+          });
+        }
+      }
+      let chosen = candidates[0];
+      for (const candidate of candidates) {
+        const overlaps = placed.some(
+          (other) =>
+            candidate.left < other.left + other.width + gap &&
+            candidate.left + chipWidth + gap > other.left &&
+            candidate.top < other.top + other.height + gap &&
+            candidate.top + chipHeight + gap > other.top,
+        );
+        if (!overlaps) {
+          chosen = candidate;
+          break;
+        }
+      }
+      placed.push({
+        left: chosen.left,
+        top: chosen.top,
+        width: chipWidth,
+        height: chipHeight,
+      });
+      positions.set(route.view.id, chosen);
+    }
+    return positions;
+  }, [drawRoutes, labels, size.height, size.width]);
+
+  const mappedIds = new Set(mapped.map((route) => route.view.id));
+  const unmappedCount = loadingRoutes
+    ? 0
+    : views.filter((route) => !mappedIds.has(route.id)).length;
+  const hoveredRoute = drawRoutes.find((route) => route.hovered) ?? null;
+  const hasRoutes = views.length > 0;
+  const failedIds = new Set(summary.lastRun?.failedRouteIds ?? []);
+  const hasFailedRoute = views.some(
+    (route) =>
+      route.enabled &&
+      route.currentPrice !== null &&
+      failedIds.has(route.id),
+  );
+  const hoveredFreshness = hoveredRoute
+    ? quoteFreshness(hoveredRoute.view, summary.lastRun)
+    : null;
+  const showFareChips = size.width >= 640;
+
+  const hoverCardStyle = useMemo<CSSProperties | null>(() => {
+    if (!hoveredRoute || size.width === 0) {
+      return null;
+    }
+    const chip = chipPositions.get(hoveredRoute.view.id);
+    if (!chip) {
+      return null;
+    }
+    const width = Math.min(252, size.width - 28);
+    const left = clamp(
+      chip.left + 48 - width / 2,
+      14,
+      size.width - width - 14,
+    );
+    const top = clamp(chip.top - 190, 96, size.height - 190);
+    return { left, top, width };
+  }, [chipPositions, hoveredRoute, size]);
+
+  function openRoute(routeId: string) {
+    onSelectRoute(routeId);
+    onOpenRoute(routeId);
+  }
+
+  function handleRouteHover(routeId: string | null) {
+    setHoveredId(routeId);
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label={t("Interactive route atlas")}
+      className="map-ocean relative h-[540px] overflow-hidden rounded-[26px] border border-ink/10 sm:h-[600px] lg:h-[660px]"
+      onMouseLeave={() => setHoveredId(null)}
+    >
+      {size.width > 0 ? (
+        <svg
+          aria-hidden="true"
+          viewBox={`0 0 ${size.width} ${size.height}`}
+          className="absolute inset-0 h-full w-full"
+        >
+          <defs>
+            <clipPath id={clipId}>
+              <rect x="0" y="0" width={size.width} height={size.height} rx="26" />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${clipId})`} opacity={isEmpty ? 0.58 : 1}>
+            <path d={graticulePath} className="map-graticule" />
+            <g>
+              {countryPaths.map((country, index) => (
+                <path key={index} d={country.d} className="map-land" />
+              ))}
+            </g>
+          </g>
+          {drawRoutes.map((route) => {
+            const wide = route.selected || route.hovered;
+            return (
+              <g key={route.view.id}>
+                {wide ? (
+                  <path
+                    d={route.path}
+                    fill="none"
+                    stroke={route.selected ? COLORS.coral : COLORS.highlight}
+                    strokeOpacity={route.selected ? 0.2 : 0.28}
+                    strokeWidth={route.selected ? 10 : 9}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                ) : null}
+                <path
+                  d={route.path}
+                  fill="none"
+                  stroke={COLORS.white}
+                  strokeOpacity={wide ? 0.9 : 0.58}
+                  strokeWidth={wide ? 6 : 4}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="none"
+                />
+                <path
+                  d={route.path}
+                  fill="none"
+                  stroke={route.color}
+                  strokeWidth={route.selected ? 2.8 : route.hovered ? 2.5 : 1.9}
+                  strokeLinecap="round"
+                  strokeDasharray={route.paused ? "5 7" : undefined}
+                  strokeOpacity={route.paused ? 0.65 : route.waiting ? 0.82 : 1}
+                  pathLength={route.paused ? undefined : 1}
+                  className={route.paused ? "route-path" : "route-path route-draw"}
+                />
+                <polygon
+                  points="5.5,0 -4,-3.8 -4,3.8"
+                  fill={route.color}
+                  opacity={route.paused ? 0.7 : 1}
+                  transform={`translate(${route.arrow.x.toFixed(2)} ${route.arrow.y.toFixed(2)}) rotate(${route.arrow.angle.toFixed(2)})`}
+                  pointerEvents="none"
+                />
+                {route.selected || route.hovered ? (
+                  <>
+                    <circle
+                      cx={route.a[0]}
+                      cy={route.a[1]}
+                      r={route.selected ? 10 : 8}
+                      fill={route.selected ? COLORS.coral : COLORS.highlight}
+                      fillOpacity="0.14"
+                      pointerEvents="none"
+                    />
+                    <circle
+                      cx={route.b[0]}
+                      cy={route.b[1]}
+                      r={route.selected ? 10 : 8}
+                      fill={route.selected ? COLORS.coral : COLORS.highlight}
+                      fillOpacity="0.14"
+                      pointerEvents="none"
+                    />
+                  </>
+                ) : null}
+              </g>
+            );
+          })}
+          {nodes.map((node) => (
+            <g key={node.airport.iata}>
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={node.selected || node.hovered ? 8.5 : 6.5}
+                fill={COLORS.paper}
+                fillOpacity={node.selected || node.hovered ? 1 : 0.85}
+                stroke={node.selected ? COLORS.coral : node.hovered ? COLORS.ink : COLORS.ink}
+                strokeWidth={node.selected ? 2.2 : 1.5}
+                pointerEvents="none"
+              />
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={node.selected ? 3 : 2.2}
+                fill={node.selected ? COLORS.coral : node.hovered ? COLORS.ink : COLORS.teal}
+                pointerEvents="none"
+              />
+            </g>
+          ))}
+          {/* Transparent hit areas sit above the route artwork. */}
+          {drawRoutes.map((route) => (
+            <path
+              key={`${route.view.id}-hit`}
+              d={route.path}
+              fill="none"
+              stroke="transparent"
+              strokeWidth="18"
+              strokeLinecap="round"
+              pointerEvents="stroke"
+              className="cursor-pointer"
+              onMouseEnter={() => handleRouteHover(route.view.id)}
+              onMouseLeave={() =>
+                handleRouteHover(hoveredId === route.view.id ? null : hoveredId)
+              }
+              onClick={() => openRoute(route.view.id)}
+            />
+          ))}
+        </svg>
+      ) : null}
+
+      {/* Map labels and lightweight fare chips. */}
+      {!isEmpty && mapped.length > 0 ? (
+        <div className="pointer-events-none absolute inset-0 z-10">
+          {labels.map((label) => (
+            <div
+              key={label.code}
+              className={`map-label-shadow pointer-events-none absolute whitespace-nowrap font-mono text-[9px] leading-none ${
+                label.selected || label.hovered ? "text-ink" : "text-ink/75"
+              }`}
+              style={{
+                left: label.left,
+                top: label.top,
+                transform: label.transform,
+              }}
+            >
+              <span className="text-[10px] font-medium tracking-[0.08em]">
+                {label.code}
+              </span>
+              {label.showCity ? (
+                <>
+                  <span className="mx-1 text-secondary">/</span>
+                  <span className="text-[8px] uppercase tracking-[0.1em] text-ink/70">
+                    {label.text}
+                  </span>
+                </>
+              ) : null}
+            </div>
+          ))}
+          {showFareChips
+            ? drawRoutes.map((route) => {
+            const waiting = route.waiting;
+            const paused = route.paused;
+            const selected = route.selected;
+            const failed =
+              route.view.enabled &&
+              route.view.currentPrice !== null &&
+              failedIds.has(route.view.id);
+            const chip = chipPositions.get(route.view.id);
+            if (!chip) {
+              return null;
+            }
+            return (
+              <button
+                key={`${route.view.id}-chip`}
+                type="button"
+                onMouseEnter={() => handleRouteHover(route.view.id)}
+                onMouseLeave={() => handleRouteHover(null)}
+                onFocus={() => handleRouteHover(route.view.id)}
+                onBlur={() => handleRouteHover(null)}
+                onClick={() => openRoute(route.view.id)}
+                aria-label={t("Open route dossier for {route}", {
+                  route: `${route.origin.iata} to ${route.destination.iata}`,
+                })}
+                className={`pointer-events-auto absolute flex h-7 w-24 items-center justify-center gap-2 rounded-full border px-2 font-mono text-[9px] leading-none transition-colors ${
+                  selected
+                    ? "border-ink bg-ink text-white"
+                    : paused
+                      ? "border-ink/10 bg-paper/80 text-secondary"
+                      : "border-ink/10 bg-paper/95 text-ink hover:border-coral"
+                }`}
+                style={{ left: chip.left, top: chip.top }}
+              >
+                {failed ? (
+                  <AlertTriangle
+                    className={`h-3 w-3 shrink-0 ${selected ? "text-up-soft" : "text-up"}`}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      selected ? "bg-coral" : paused ? "bg-secondary/60" : "bg-teal"
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                {waiting
+                  ? t("Awaiting fare")
+                  : formatMoneyCompact(route.view.currentPrice, route.view.currency)}
+              </button>
+            );
+          })
+            : null}
+        </div>
+      ) : null}
+
+      {/* Top-left atlas plate. */}
+      <div className="pointer-events-none absolute left-5 top-5 z-30 sm:left-7 sm:top-6">
+        <p className="font-display text-[17px] font-bold uppercase leading-none tracking-[0.16em] text-ink sm:text-[20px]">
+          {t("FLIGHT ATLAS")}
+        </p>
+        <p className="mt-2 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-secondary sm:block">
+          {t("YOUR PERSONAL ROUTE NETWORK")}
+        </p>
+      </div>
+
+      {/* Top-right live atlas HUD. */}
+      <div className="pointer-events-none absolute right-5 top-5 z-30 flex items-start gap-3 sm:right-7 sm:top-6 sm:gap-5">
+        <div className="text-right">
+          <p className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-secondary">
+            {t("ACTIVE ROUTES")}
+          </p>
+          <p className="mt-1.5 font-mono text-[24px] leading-none text-ink sm:text-[28px]">
+            {String(summary.activeCount).padStart(2, "0")}
+          </p>
+        </div>
+        <span className="mt-0.5 h-10 w-px bg-ink/15" aria-hidden="true" />
+        <div className="text-right">
+          <p className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-secondary">
+            {t("LAST UPDATED")}
+          </p>
+          <p className="mt-1.5 font-mono text-[10px] leading-tight text-ink">
+            {summary.lastSuccessfulAt ? (
+              <>
+                <span className="hidden sm:inline">
+                  {formatTerminalDate(summary.lastSuccessfulAt)}{" "}
+                </span>
+                {formatTerminalTime(summary.lastSuccessfulAt)}
+              </>
+            ) : (
+              t("AWAITING FIRST SCAN")
+            )}
+          </p>
+          {summary.feedKind !== "empty" ? (
+            <p className="mt-1.5 hidden font-mono text-[8px] uppercase tracking-[0.1em] text-secondary sm:block">
+              {t(summary.feedLabel)}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Empty atlas state. */}
+      {isEmpty ? (
+        <div className="absolute inset-0 z-20 flex items-center justify-center px-5 py-24">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(247,250,249,0.92) 0%, rgba(247,250,249,0.58) 42%, rgba(247,250,249,0.02) 76%)",
+            }}
+          />
+          <div className="fade-enter relative max-w-[470px] text-center">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-coral">
+              {t("YOUR MAP IS WAITING.")}
+            </p>
+            <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[44px]">
+              {t("Start tracking your first route.")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-ink/70">
+              {t(
+                "Add a destination and let FLIGHTLY watch the price for you.",
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={onStartAddRoute}
+              className="focus-ring pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[12px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
+              {t("Add Your First Route")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Hover card for a route. */}
+      {hoveredRoute && hoverCardStyle ? (
+        <div
+          className="pointer-events-none absolute z-40 border border-ink/15 bg-paper/95 p-3.5"
+          style={hoverCardStyle}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-secondary">
+              {t("Route preview")}
+            </p>
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: hoveredRoute.color }}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="font-display text-[19px] font-semibold tracking-[-0.01em] text-ink">
+              {hoveredRoute.origin.iata}
+            </span>
+            <span className="font-mono text-[10px] text-secondary">→</span>
+            <span className="font-display text-[19px] font-semibold tracking-[-0.01em] text-ink">
+              {hoveredRoute.destination.iata}
+            </span>
+          </div>
+          <p className="mt-1 truncate font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
+            {airportCity(hoveredRoute.origin, language)} →{" "}
+            {airportCity(hoveredRoute.destination, language)}
+          </p>
+          <div className="mt-3 border-t border-ink/10 pt-3">
+            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-secondary">
+              {hoveredFreshness === "current" || hoveredFreshness === "awaiting"
+                ? t("CURRENT OBSERVED")
+                : t("LAST OBSERVED")}
+            </p>
+            <p className="mt-1.5 font-mono text-[19px] leading-none text-ink">
+              {hoveredRoute.waiting
+                ? t("Awaiting fare")
+                : formatMoney(hoveredRoute.view.currentPrice, hoveredRoute.view.currency)}
+            </p>
+            {!hoveredRoute.waiting &&
+            hoveredRoute.view.analytics?.changeAmount !== null &&
+            hoveredRoute.view.analytics?.changeAmount !== undefined ? (
+              <p
+                className={`mt-2 flex items-center gap-1 font-mono text-[9px] ${
+                  hoveredRoute.view.analytics.changeAmount < 0
+                    ? "text-down"
+                    : hoveredRoute.view.analytics.changeAmount > 0
+                      ? "text-up"
+                      : "text-secondary"
+                }`}
+              >
+                {hoveredRoute.view.analytics.changeAmount < 0 ? (
+                  <ArrowDownRight className="h-3 w-3" strokeWidth={1.7} />
+                ) : hoveredRoute.view.analytics.changeAmount > 0 ? (
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.7} />
+                ) : (
+                  <Minus className="h-3 w-3" strokeWidth={1.7} />
+                )}
+                {formatSignedMoney(
+                  hoveredRoute.view.analytics.changeAmount,
+                  hoveredRoute.view.currency,
+                )}
+                <span className="text-secondary">
+                  {formatPercent(hoveredRoute.view.analytics.changePercent)}
+                </span>
+              </p>
+            ) : null}
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-2.5 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
+            <span>
+              {formatTerminalDate(hoveredRoute.view.departureDate)}
+            </span>
+            <span>
+              {hoveredFreshness === "paused"
+                ? t("PAUSED")
+                : hoveredFreshness === "failed"
+                  ? t("LATEST SCAN FAILED")
+                  : hoveredFreshness === "awaiting"
+                    ? t("AWAITING FIRST SCAN")
+                    : t("MONITORING")}
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Bottom legend, disclaimers and compass. */}
+      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-30 flex items-end justify-between gap-3 sm:inset-x-7 sm:bottom-6">
+        <div className="min-w-0">
+          {hasRoutes ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[8px] uppercase tracking-[0.1em] text-ink/70">
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-5 rounded-full bg-coral" />
+                {t("Selected route")}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-5 rounded-full bg-teal" />
+                {t("Monitored route")}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-5 border-t border-dashed border-secondary" />
+                {t("Paused route")}
+              </span>
+              {hasFailedRoute ? (
+                <span className="flex items-center gap-1.5">
+                  <AlertTriangle className="h-3 w-3 text-up" strokeWidth={1.6} />
+                  {t("LATEST SCAN FAILED")}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {loadingRoutes ? (
+            <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.12em] text-secondary">
+              {t("PLOTTING ROUTES")}
+            </p>
+          ) : null}
+          {!loadingRoutes && unmappedCount > 0 ? (
+            <p className="mt-2 flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-coral">
+              <AlertTriangle className="h-3 w-3" strokeWidth={1.6} />
+              {t("{count} route(s) not plotted — airport coordinates unavailable.", {
+                count: unmappedCount,
+              })}
+            </p>
+          ) : null}
+          {!loadingRoutes && unmappedCount === 0 && failed ? (
+            <p className="mt-2 flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-coral">
+              <AlertTriangle className="h-3 w-3" strokeWidth={1.6} />
+              {t("Airport coordinate data unavailable. Routes remain listed below.")}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-end gap-4">
+          <div className="hidden text-right font-mono text-[7px] uppercase tracking-[0.14em] text-secondary sm:block">
+            <p>{t("Base map")}</p>
+            <p className="mt-1">Natural Earth</p>
+          </div>
+          <svg
+            viewBox="0 0 48 48"
+            className="h-10 w-10 text-ink"
+            aria-hidden="true"
+            fill="none"
+          >
+            <circle cx="24" cy="24" r="21" stroke="currentColor" strokeOpacity="0.16" />
+            <path d="M24 9 L28 25 L24 22 L20 25 Z" fill="#EC674F" />
+            <path d="M24 39 L20 23 L24 26 L28 23 Z" fill="currentColor" fillOpacity="0.22" />
+            <text
+              x="24"
+              y="7.5"
+              textAnchor="middle"
+              fontSize="5"
+              fontFamily="IBM Plex Mono, monospace"
+              fill="currentColor"
+              fillOpacity="0.65"
+            >
+              N
+            </text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  );
+}

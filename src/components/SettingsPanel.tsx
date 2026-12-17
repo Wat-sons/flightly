@@ -1,13 +1,17 @@
-import { RefreshCw, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
+import { useI18n, translateDataError } from "../i18n";
 import {
   formatTerminalDate,
   formatTerminalTime,
 } from "../lib/format";
 import { navHref } from "../lib/router";
 import type { SystemSummary } from "../types";
-import { SidePanel } from "./SidePanel";
+import { AtlasDrawer } from "./AtlasDrawer";
 import { SourceBadge } from "./SourceBadge";
-import { translateDataError, useI18n } from "../i18n";
 
 interface SettingsPanelProps {
   open: boolean;
@@ -41,84 +45,29 @@ export function SettingsPanel({
   onRefresh,
   onResetDraft,
 }: SettingsPanelProps) {
-  const { language, setLanguage, t, plural } = useI18n();
+  const { language, setLanguage, t } = useI18n();
+  const lastRun = summary.lastRun;
+
   return (
-    <SidePanel
+    <AtlasDrawer
       open={open}
       onClose={onClose}
-      eyebrow={t("TERMINAL 02 / CONTROL")}
-      title={t("SYSTEM SETTINGS")}
+      eyebrow={t("AERIAL / CONTROL ROOM")}
+      title={t("System settings")}
+      tone="light"
     >
-      <div className="space-y-5 p-4 sm:p-5">
-        <section className="display-surface border border-line p-4 text-chalk">
-          <div className="flex items-center justify-between gap-3">
-            <span className="label">{t("MONITOR FEED")}</span>
-            <SourceBadge
-              kind={summary.feedKind}
-              label={summary.feedLabel}
-              detail={summary.feedDetail}
-              compact
-            />
-          </div>
-          <p className="mt-4 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            {t(summary.feedDetail)}
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-3">
-            <div>
-              <p className="label">{t("ACTIVE ROUTES")}</p>
-              <p className="mt-1.5 font-mono text-lg text-chalk">
-                {String(summary.activeCount).padStart(2, "0")}
-              </p>
-            </div>
-            <div>
-              <p className="label">{t("OBSERVED ROUTES")}</p>
-              <p className="mt-1.5 font-mono text-lg text-chalk">
-                {String(summary.observedCount).padStart(2, "0")}
-              </p>
-            </div>
-            <div>
-              <p className="label">{t("LAST SUCCESSFUL")}</p>
-              <p className="mt-1.5 font-mono text-[10px] text-chalk">
-                {summary.lastSuccessfulAt
-                  ? `${formatTerminalDate(summary.lastSuccessfulAt)} ${formatTerminalTime(summary.lastSuccessfulAt)}`
-                  : t("NO SYNC")}
-              </p>
-            </div>
-            <div>
-              <p className="label">{t("LAST RUN")}</p>
-              <p
-                className={`mt-1.5 font-mono text-[10px] uppercase ${
-                  summary.lastRun
-                    ? summary.lastRun.failureCount > 0
-                      ? "text-up"
-                      : "text-chalk"
-                    : "text-muted"
-                }`}
-              >
-                {summary.lastRun
-                  ? summary.lastRun.failureCount > 0
-                    ? t("{success}/{active} COLLECTED", {
-                        success: summary.lastRun.successCount,
-                        active: summary.lastRun.activeRouteCount,
-                      })
-                    : t("COMPLETE")
-                  : t("NO RUN RECORDED")}
-              </p>
-            </div>
-          </div>
-        </section>
-
+      <div className="space-y-7 p-5 sm:p-6">
         <section>
-          <div className="flex items-center justify-between border-b border-terminal/20 pb-2">
-            <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
+            <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("DISPLAY LANGUAGE")}
             </h3>
-            <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-terminal/65">
+            <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
               {language === "zh" ? "中文 / EN" : "EN / 中文"}
             </span>
           </div>
           <div
-            className="mt-3 flex gap-1"
+            className="mt-3 inline-flex rounded-full border border-ink/15 bg-white p-1"
             role="group"
             aria-label={t("DISPLAY LANGUAGE")}
           >
@@ -133,10 +82,10 @@ export function SettingsPanel({
                 type="button"
                 aria-pressed={language === value}
                 onClick={() => setLanguage(value)}
-                className={`focus-ring border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors ${
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
                   language === value
-                    ? "border-terminal bg-terminal text-chalk"
-                    : "border-terminal/25 text-terminal/65 hover:border-terminal"
+                    ? "bg-ink text-white"
+                    : "text-secondary hover:text-ink"
                 }`}
               >
                 {label}
@@ -146,120 +95,175 @@ export function SettingsPanel({
         </section>
 
         <section>
-          <div className="flex items-center justify-between border-b border-terminal/20 pb-2">
-            <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
-              {t("DATA FILES")}
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
+            <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
+              {t("DATA FEED")}
             </h3>
-            <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-terminal/65">
-              {t("STATIC READ-ONLY FEED")}
-            </span>
+            <SourceBadge
+              kind={summary.feedKind}
+              label={summary.feedLabel}
+              detail={summary.feedDetail}
+              compact
+            />
           </div>
-          <ul className="mt-2">
-            {DATA_FILES.map((file) => (
-              <li
-                key={file}
-                className="flex items-center justify-between border-b border-terminal/10 py-2 font-mono text-[10px] text-terminal/75"
-              >
-                <span>{file}</span>
-                <span className="text-[8px] uppercase tracking-[0.1em] text-terminal/65">
-                  JSON{file.endsWith(".jsonl") ? "L" : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm leading-relaxed text-terminal/65">
-            {t(
-              "The browser has no GitHub token and cannot write to the repository. Route changes stay in this tab until exported and committed.",
-            )}
+          <p className="mt-3 text-[12px] leading-relaxed text-ink/70">
+            {t(summary.feedDetail)}
           </p>
+          <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4">
+            <div>
+              <dt className="label">{t("ACTIVE ROUTES")}</dt>
+              <dd className="mt-1.5 font-mono text-[18px] leading-none text-ink">
+                {String(summary.activeCount).padStart(2, "0")}
+              </dd>
+            </div>
+            <div>
+              <dt className="label">{t("OBSERVED ROUTES")}</dt>
+              <dd className="mt-1.5 font-mono text-[18px] leading-none text-ink">
+                {String(summary.observedCount).padStart(2, "0")}
+              </dd>
+            </div>
+            <div>
+              <dt className="label">{t("LAST SUCCESSFUL")}</dt>
+              <dd className="mt-1.5 font-mono text-[10px] leading-relaxed text-ink">
+                {summary.lastSuccessfulAt
+                  ? `${formatTerminalDate(summary.lastSuccessfulAt)} · ${formatTerminalTime(summary.lastSuccessfulAt)}`
+                  : t("NO SYNC")}
+              </dd>
+            </div>
+            <div>
+              <dt className="label">{t("LAST RUN")}</dt>
+              <dd
+                className={`mt-1.5 font-mono text-[10px] uppercase leading-relaxed ${
+                  lastRun
+                    ? lastRun.failureCount > 0
+                      ? "text-coral"
+                      : "text-teal"
+                    : "text-secondary"
+                }`}
+              >
+                {lastRun
+                  ? lastRun.failureCount > 0
+                    ? t("{success}/{active} COLLECTED", {
+                        success: lastRun.successCount,
+                        active: lastRun.activeRouteCount,
+                      })
+                    : t("COMPLETE")
+                  : t("NO RUN RECORDED")}
+              </dd>
+            </div>
+          </dl>
         </section>
 
         <section>
-          <div className="flex items-center justify-between border-b border-terminal/20 pb-2">
-            <h3 className="font-display text-sm font-semibold uppercase tracking-terminal">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
+            <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("WORKING COPY")}
             </h3>
-            <span
-              className={`font-mono text-[8px] uppercase tracking-[0.1em] ${
-                hasDraftChanges
-                  ? "bg-amber px-1.5 py-0.5 text-terminal"
-                  : "text-terminal/65"
-              }`}
-            >
-              {hasDraftChanges ? t("UNPUBLISHED") : t("CLEAN")}
+            <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
+              {t("{count} ROUTES", { count: routeCount })}
             </span>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-terminal/65">
-            {plural(
-              routeCount,
-              "{count} configured route in the current working copy. Export the configuration from the route register and replace",
-              "{count} configured routes in the current working copy. Export the configuration from the route register and replace",
-            )}{" "}
-            <code className="font-mono text-[11px]">config/routes.json</code>
-            {language === "zh" ? "。" : "."}
+          <p className="mt-3 text-[12px] leading-relaxed text-ink/70">
+            {hasDraftChanges
+              ? t(
+                  "A local draft is saved on this device. It is not live until exported and committed.",
+                )
+              : t(
+                  "The working copy matches the repository. Local edits stay on this device until exported and committed.",
+                )}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <a
               href={navHref("routes")}
               onClick={onClose}
-              className="focus-ring inline-flex items-center border border-terminal/25 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal transition-colors hover:border-terminal hover:bg-terminal hover:text-chalk"
+              className="focus-ring inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-coral"
             >
-              {t("OPEN ROUTE REGISTER")}
+              {t("Open Route Studio")}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
             </a>
             {hasDraftChanges ? (
               <button
                 type="button"
                 onClick={onResetDraft}
-                className="focus-ring inline-flex items-center gap-1.5 border border-amber px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-terminal transition-colors hover:bg-amber"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-secondary transition-colors hover:border-coral hover:text-coral"
               >
-                <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t("RESET WORKING COPY")}
               </button>
             ) : null}
           </div>
+          <p className="mt-3 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-ink/70">
+            {t(
+              "To go live: export routes.json, commit it as config/routes.json, then wait for the next scheduled scan.",
+            )}
+          </p>
         </section>
 
-        <section className="border-t border-terminal/20 pt-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="font-display text-sm font-semibold uppercase tracking-terminal">
-                {t("MANUAL SYNC")}
-              </p>
-              <p className="mt-1 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-terminal/65">
-                {loadedAt
-                  ? t("BROWSER READ AT {date} {time}", {
-                      date: formatTerminalDate(loadedAt),
-                      time: formatTerminalTime(loadedAt),
-                    })
-                  : t("FEED NOT READ")}
-              </p>
-            </div>
+        <section>
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
+            <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
+              {t("DATA FILES")}
+            </h3>
+            <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
+              {t("STATIC READ-ONLY FEED")}
+            </span>
+          </div>
+          <ul className="mt-3 space-y-2 font-mono text-[9px] uppercase tracking-[0.06em] text-secondary">
+            {DATA_FILES.map((file) => (
+              <li key={file} className="flex items-center justify-between gap-4 border-b border-ink/5 pb-2 last:border-b-0 last:pb-0">
+                <span className="text-ink">{file}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[8px] uppercase tracking-[0.08em] text-secondary">
+              {loadedAt
+                ? t("BROWSER READ AT {date} {time}", {
+                    date: formatTerminalDate(loadedAt),
+                    time: formatTerminalTime(loadedAt),
+                  })
+                : t("FEED NOT READ")}
+            </p>
             <button
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="focus-ring inline-flex items-center gap-2 border border-terminal bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk transition-colors hover:border-amber hover:text-amber disabled:cursor-wait disabled:opacity-60"
+              className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                strokeWidth={1.5}
+                strokeWidth={1.6}
               />
-              {refreshing ? t("READING") : t("REFRESH FEED")}
+              {refreshing ? t("READING") : t("Refresh feed")}
             </button>
           </div>
+          <p className="mt-2 font-mono text-[8px] uppercase leading-relaxed tracking-[0.08em] text-ink/70">
+            {t(
+              "Refreshing re-reads the static data files. It does not start a collector run.",
+            )}
+          </p>
           {refreshError ? (
-            <p className="mt-3 bg-up px-2.5 py-1.5 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-terminal">
+            <p
+              role="alert"
+              className="mt-3 border border-coral/40 bg-coral/10 px-3 py-2 font-mono text-[9px] leading-relaxed tracking-[0.04em] text-ink"
+            >
               {translateDataError(refreshError, t)}
             </p>
           ) : null}
         </section>
 
-        <p className="border-t border-terminal/20 pt-4 font-mono text-[8px] uppercase leading-relaxed tracking-[0.1em] text-terminal/65">
-          {t(
-            "OBSERVED FARES ARE NOT LIVE BOOKABLE QUOTES. THIS TERMINAL STORES OBSERVATIONS, NOT RESERVATIONS.",
-          )}
-        </p>
+        <section className="border-t border-ink/10 pt-5">
+          <p className="text-[12px] leading-relaxed text-ink/70">
+            {t(
+              "Observed fares are not live bookable quotes. This atlas stores observations, not reservations.",
+            )}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
+            <span>{t("Map: Natural Earth · Airports: OurAirports")}</span>
+            <span>FLIGHTLY / AERIAL</span>
+          </div>
+        </section>
       </div>
-    </SidePanel>
+    </AtlasDrawer>
   );
 }

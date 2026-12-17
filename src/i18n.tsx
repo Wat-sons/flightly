@@ -25,7 +25,6 @@ const STORAGE_KEY = "flightly.language";
 
 const zh: Record<string, string> = {
   // Navigation, brand and feed
-  "PERSONAL FLIGHT MONITOR": "个人航班监测",
   OVERVIEW: "总览",
   ROUTES: "航线",
   ANALYTICS: "分析",
@@ -37,7 +36,6 @@ const zh: Record<string, string> = {
   "NO SYNC RECORDED": "无同步记录",
   "Open system settings": "打开系统设置",
   "System settings": "系统设置",
-  "FLIGHTLY Terminal 02 overview": "FLIGHTLY 终端 02 总览",
   Primary: "主导航",
   "Primary mobile": "移动端主导航",
   "Switch to English": "切换到英文",
@@ -279,7 +277,6 @@ const zh: Record<string, string> = {
   "EXPORT ROUTES.JSON": "导出 ROUTES.JSON",
 
   // Settings
-  "TERMINAL 02 / CONTROL": "终端 02 / 控制",
   "SYSTEM SETTINGS": "系统设置",
   "MONITOR FEED": "监测数据源",
   "OBSERVED ROUTES": "已观测航线",
@@ -308,7 +305,6 @@ const zh: Record<string, string> = {
   "DISPLAY LANGUAGE": "显示语言",
 
   // Analytics
-  "FARE ANALYTICS / TERMINAL 02": "票价分析 / 终端 02",
   "FARE ANALYTICS": "票价分析",
   "NO OBSERVED ROUTES IN THE FEED": "数据源中暂无已观测航线",
   "NO ANALYTICS SOURCE": "无分析数据源",
@@ -389,8 +385,6 @@ const zh: Record<string, string> = {
   "6 STOPS": "经停 6 次",
   "OBSERVED FARES, NOT BOOKABLE QUOTES. FARE AVAILABILITY CAN CHANGE. DATA IS WRITTEN BY SCHEDULED COLLECTORS.":
     "观测票价，并非可预订报价。票价与库存可能变化。数据由定时采集器写入。",
-  "TERMINAL 02 · PERSONAL USE · NO ACCOUNT · NO TOKEN IN BROWSER":
-    "TERMINAL 02 · 个人使用 · 无账户 · 浏览器无令牌",
 
   // Schematic and panels
   ORIGIN: "出发",
@@ -416,6 +410,175 @@ const zh: Record<string, string> = {
   "latest.json is missing the routes array": "latest.json 缺少 routes 数组",
   "analytics.json is missing the routes array": "analytics.json 缺少 routes 数组",
   "History could not be read": "无法读取历史记录",
+};
+
+// AERIAL interface copy. Kept separate from the original TERMINAL deck so the
+// map-first language can evolve without disturbing legacy dictionary entries.
+const aerialZh: Record<string, string> = {
+  "FLIGHTLY AERIAL home": "FLIGHTLY AERIAL 首页",
+  "LAST UPDATED": "最近更新",
+  "DRAWING YOUR ATLAS": "正在绘制图集",
+  "Connecting to fare data.": "正在连接票价数据。",
+  "The map will appear as soon as the latest route and observation files are loaded.":
+    "最新航线和观测文件加载完成后，地图就会显示。",
+  "ATLAS OFFLINE": "图集离线",
+  "The atlas could not be drawn.": "无法绘制图集。",
+  "FLIGHTLY reads static JSON and JSONL files from this terminal. One of the required files was missing, unavailable, or malformed.":
+    "FLIGHTLY 从本地读取静态 JSON 与 JSONL 文件。某个必需文件缺失、不可用或格式错误。",
+  "FLIGHTLY reads static JSON and JSONL files from this site. One of the required files was missing, unavailable, or malformed.":
+    "FLIGHTLY 从本地读取静态 JSON 与 JSONL 文件。某个必需文件缺失、不可用或格式错误。",
+
+  "AERIAL / CONTROL ROOM": "AERIAL / 控制室",
+  "DATA FEED": "数据源",
+  "Refresh feed": "刷新数据源",
+  "Refreshing re-reads the static data files. It does not start a collector run.":
+    "刷新只会重新读取静态数据文件，不会启动采集任务。",
+  "Open Route Studio": "打开航线工作室",
+  "ROUTE STUDIO": "航线工作室",
+  "SELECTED CHANNEL": "所选航线",
+  "Tracked Routes": "关注的航线",
+  "Build your atlas: add airport pairs, set targets, and keep a local working copy ready to export.":
+    "构建你的图集：添加机场对、设置目标价，并维护一个随时可导出的本地工作副本。",
+  "LOCAL WORKING COPY": "本地工作副本",
+  "Local draft saved on this device. Not live until exported and committed.":
+    "本地草稿已保存在此设备上。导出并提交前不会生效。",
+  "In sync with the repository. Changes here stay local until exported and committed.":
+    "与仓库配置一致。此处的修改仅保存在本地，导出并提交后才会生效。",
+  "Importing replaces the local working copy.": "导入会替换当前本地工作副本。",
+  "Import routes.json": "导入 routes.json",
+  "Export routes.json": "导出 routes.json",
+  "Add route": "添加航线",
+  "EMPTY LEDGER": "空白台账",
+  "No routes in this working copy.": "当前工作副本中没有航线。",
+  "Add an airport pair, or import an existing routes.json to begin building your atlas.":
+    "添加一组机场，或导入现有的 routes.json，开始构建你的图集。",
+  "Add your first route": "添加第一条航线",
+  "Targets and monitoring can be edited in place.":
+    "目标价和监测状态可直接在此修改。",
+  "FROM DRAFT TO LIVE": "从草稿到生效",
+  "Publishing takes three steps.": "发布只需三步。",
+  "This browser cannot write to GitHub. Local drafts stay on this device. Exporting and committing are what activate automatic monitoring.":
+    "浏览器无法直接写入 GitHub。本地草稿只保存在此设备上。导出并提交后，自动监测才会启用。",
+  "No GitHub token is ever stored in this browser.":
+    "浏览器中不会保存任何 GitHub Token。",
+  Export: "导出",
+  "Click Export routes.json to download the current working copy.":
+    "点击“导出 routes.json”下载当前工作副本。",
+  Replace: "替换",
+  "Commit the file as config/routes.json in the repository.":
+    "将文件作为 config/routes.json 提交到仓库。",
+  Scan: "采集",
+  "The next scheduled collector run reads the new configuration and fills the atlas.":
+    "下一次定时采集会读取新配置并更新图集。",
+  "Working copy matches the repository config.": "工作副本与仓库配置一致。",
+  "Imported {count} route into the working copy. Nothing is live until exported and committed.":
+    "已将 {count} 条航线导入工作副本。导出并提交前不会生效。",
+  "Imported {count} routes into the working copy. Nothing is live until exported and committed.":
+    "已将 {count} 条航线导入工作副本。导出并提交前不会生效。",
+  "routes.json downloaded. Commit it as config/routes.json to activate the next scan.":
+    "已下载 routes.json。将其作为 config/routes.json 提交后，下一次采集才会生效。",
+  "Route added to the local working copy. Export and commit to make it live.":
+    "航线已添加到本地工作副本。导出并提交后才会生效。",
+  "Entry {index}: {message}": "第 {index} 项：{message}",
+  "Import failed: the file could not be read.": "导入失败：无法读取文件。",
+  "Import failed: the file is not valid JSON.": "导入失败：文件不是有效的 JSON。",
+  "Import failed: routes.json must contain an array.":
+    "导入失败：routes.json 必须包含数组。",
+  "The entry must be a route object.": "该条目必须是航线对象。",
+  "Some fields are missing or have invalid types.": "部分字段缺失或类型无效。",
+  "Trip type must be one-way or round-trip.": "行程类型必须是单程或往返。",
+
+  "A local draft is saved on this device. It is not live until exported and committed.":
+    "本地草稿已保存在此设备上。导出并提交前不会生效。",
+  "The working copy matches the repository. Local edits stay on this device until exported and committed.":
+    "工作副本与仓库一致。本地修改仅保存在此设备上，导出并提交后才会生效。",
+  "To go live: export routes.json, commit it as config/routes.json, then wait for the next scheduled scan.":
+    "要正式生效：导出 routes.json，作为 config/routes.json 提交，然后等待下一次定时采集。",
+  "Observed fares are not live bookable quotes. This atlas stores observations, not reservations.":
+    "观测票价不是实时可预订报价。本图集只存储观测，不处理预订。",
+  "Map: Natural Earth · Airports: OurAirports":
+    "地图：Natural Earth · 机场坐标：OurAirports",
+  "ATLAS CREDITS": "图集来源",
+  "TERMINAL-FREE. MAP-FIRST. OBSERVED-ONLY.": "告别终端 · 地图优先 · 只重观测",
+  "{count} ROUTES": "共 {count} 条航线",
+  "{count} ROUTE": "共 {count} 条航线",
+  "{count} ACTIVE": "活跃 {count} 条",
+  "{count} route(s) not plotted — airport coordinates unavailable.":
+    "有 {count} 条航线未绘制——缺少机场坐标。",
+  "Airport coordinate data unavailable. Routes remain listed below.":
+    "机场坐标数据不可用。航线仍列在下方。",
+
+  "AERIAL ANALYTICS": "AERIAL 分析",
+  "Price Intelligence": "价格分析",
+  "Observed fares over time, with the target line in view. Built only from stored observations.":
+    "按时间查看观测票价，并把目标价放在视野里。只使用已存储的观测。",
+  "NO OBSERVED FARES YET": "尚无观测票价",
+  "The trace starts with the first scan.": "价格轨迹从第一次采集开始。",
+  "Once a monitored route completes a collection, its observed fares appear here. No synthetic series are generated.":
+    "当监测航线完成一次采集后，观测票价会出现在这里。不生成任何合成数据。",
+  "Open full route": "打开完整航线",
+  "OPEN FULL ROUTE": "打开完整航线",
+  "Price trace for {origin} to {destination}": "{origin} 至 {destination} 的价格轨迹",
+  "OBSERVED FARES — NOT A CURRENTLY BOOKABLE QUOTE":
+    "观测票价 — 不是当前可预订报价",
+  "Awaiting first scan": "等待首次采集",
+  "AWAITING FIRST SCAN": "等待首次采集",
+  "LATEST SCAN FAILED": "最近采集失败",
+  "Awaiting fare": "等待报价",
+  "TRAVEL DATE": "出行日期",
+  "No observed fare has been recorded yet. FLIGHTLY will plot the first fare as soon as a collection succeeds.":
+    "尚未记录观测票价。首次成功采集后，FLIGHTLY 会绘制第一条价格轨迹。",
+
+  "FLIGHT ATLAS": "航线图集",
+  "YOUR PERSONAL ROUTE NETWORK": "你的个人航线网络",
+  "YOUR MAP IS WAITING.": "你的地图正在等待。",
+  "Start tracking your first route.": "开始追踪第一条航线。",
+  "Add a destination and let FLIGHTLY watch the price for you.":
+    "添加目的地，让 FLIGHTLY 替你盯住票价。",
+  "Add Your First Route": "添加第一条航线",
+  "Route preview": "航线预览",
+  "Open route dossier for {route}": "打开 {route} 的航线档案",
+  "Interactive route atlas": "交互式航线图集",
+  "Selected route": "所选航线",
+  "Monitored route": "监测航线",
+  "Paused route": "已暂停航线",
+  "PLOTTING ROUTES": "正在绘制航线",
+  "Base map": "底图",
+
+  "HOW IT WORKS": "工作方式",
+  "An atlas of your own.": "属于你的图集。",
+  "Pick a route.": "选一条航线。",
+  "Choose an airport pair and the date you care about.":
+    "选择出发/到达机场和你关心的日期。",
+  "FLIGHTLY does the looking.": "FLIGHTLY 替你看价格。",
+  "Scheduled scans record observed fares in your own atlas.":
+    "定时采集会把观测票价记录到你的图集里。",
+  "Read the pattern.": "读懂价格走势。",
+  "Follow the price trace and set a target when you're ready.":
+    "查看价格轨迹，准备好后设置目标价。",
+  "Manage routes": "管理航线",
+  "Full analysis": "完整分析",
+  "ROUTE DOSSIER": "航线档案",
+  "Route Dossier": "航线档案",
+  "This route is not on the map.": "这条航线已不在地图上。",
+  "Return to routes": "返回航线",
+  "Back to atlas": "返回图集",
+  "Back to routes": "返回航线",
+  "Return date": "返回日期",
+  "VS PREV": "较上次",
+  "View on atlas": "在地图中查看",
+  "Optional": "可选",
+  Identity: "标识",
+  "The itinerary": "行程",
+  "Fare & monitoring": "票价与监测",
+  "NEW DESTINATION": "新目的地",
+  "Taiyuan → Fuzhou": "太原 → 福州",
+  "This route is saved to your local working copy. Export routes.json and commit it to start automatic monitoring.":
+    "这条航线会保存到本地工作副本。导出 routes.json 并提交后才会开始自动监测。",
+
+  "COLLECTION JOURNAL": "采集日志",
+  "{count} RECORD": "记录 {count} 条",
+  "{count} RECORDS": "记录 {count} 条",
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -457,12 +620,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     document.title =
-      language === "zh" ? "FLIGHTLY — 终端 02" : "FLIGHTLY — Terminal 02";
+      language === "zh" ? "FLIGHTLY — AERIAL 航线图集" : "FLIGHTLY — AERIAL";
   }, [language]);
 
   const t = useCallback(
     (key: string, vars?: Vars) => {
-      const template = language === "zh" ? zh[key] ?? key : key;
+      const template =
+        language === "zh" ? aerialZh[key] ?? zh[key] ?? key : key;
       return interpolate(template, vars);
     },
     [language],

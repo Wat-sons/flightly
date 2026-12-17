@@ -1,19 +1,20 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { useMemo } from "react";
+import { ArrowRight } from "lucide-react";
 import {
   formatMoney,
-  formatPercent,
-  formatSignedMoney,
   formatTerminalDate,
-  formatTerminalDateTime,
+  tripLabel,
 } from "../lib/format";
-import { navHref } from "../lib/router";
-import { sourceName } from "../dataService";
-import type { RouteView, SystemSummary } from "../types";
-import { EmptyPanel } from "../components/EmptyPanel";
-import { FareChartPanel } from "../components/FareChartPanel";
+import { navHref, routeHref } from "../lib/router";
+import type {
+  ActivityEvent,
+  RouteView,
+  SystemSummary,
+} from "../types";
+import { ActivityLog } from "../components/ActivityLog";
 import { ObservationLog } from "../components/ObservationLog";
-import { PageBand } from "../components/PageBand";
-import { SectionHeader } from "../components/SectionHeader";
+import { PageHeader } from "../components/PageHeader";
+import { PriceChart } from "../components/PriceChart";
 import { SourceBadge } from "../components/SourceBadge";
 import { translateDataError, useI18n } from "../i18n";
 
@@ -21,40 +22,18 @@ interface AnalyticsPageProps {
   views: RouteView[];
   selectedRoute: RouteView | null;
   summary: SystemSummary;
+  activity: ActivityEvent[];
   onSelectRoute: (routeId: string) => void;
-}
-
-function StatCell({
-  label,
-  value,
-  note,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-}) {
-  return (
-    <div className="bg-paper p-4">
-      <p className="label-light">{label}</p>
-      <p className="mt-2.5 font-mono text-[17px] leading-none text-terminal">
-        {value}
-      </p>
-      {note ? (
-        <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.06em] text-terminal/65">
-          {note}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 export function AnalyticsPage({
   views,
   selectedRoute,
   summary,
+  activity,
   onSelectRoute,
 }: AnalyticsPageProps) {
-  const { t, plural } = useI18n();
+  const { t } = useI18n();
   const candidates = views.filter(
     (route) => route.currentPrice !== null || route.history.length > 0,
   );
@@ -62,218 +41,166 @@ export function AnalyticsPage({
     candidates.find((candidate) => candidate.id === selectedRoute?.id) ??
     candidates[0] ??
     null;
+  const routeEvents = useMemo(() => {
+    if (!route) {
+      return [];
+    }
+    return activity.filter(
+      (event) =>
+        event.kind.startsWith("collection_") || event.routeId === route.id,
+    );
+  }, [activity, route]);
 
   return (
-    <>
-      <PageBand
-        eyebrow={t("FARE ANALYTICS / TERMINAL 02")}
-        title={t("FARE ANALYTICS")}
-        meta={
-          <SourceBadge
-            kind={summary.feedKind}
-            label={summary.feedLabel}
-            detail={summary.feedDetail}
-          />
-        }
+    <div className="mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <PageHeader
+        eyebrow={t("AERIAL ANALYTICS")}
+        title={t("Price Intelligence")}
+        description={t(
+          "Observed fares over time, with the target line in view. Built only from stored observations.",
+        )}
       >
-        {candidates.length > 0 ? (
+        <SourceBadge
+          kind={summary.feedKind}
+          label={summary.feedLabel}
+          detail={summary.feedDetail}
+        />
+      </PageHeader>
+
+      {!route ? (
+        <section className="border-b border-ink/10 py-16">
+          <div className="mx-auto max-w-xl text-center">
+            <svg
+              viewBox="0 0 260 90"
+              className="mx-auto h-auto w-60"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 12 18 V 72 H 248"
+                stroke="#183344"
+                strokeOpacity="0.2"
+                strokeWidth="1"
+              />
+              <path
+                d="M 12 50 H 248"
+                stroke="#183344"
+                strokeOpacity="0.08"
+                strokeDasharray="2 6"
+              />
+              <path
+                d="M 12 62 C 68 18, 174 18, 248 44"
+                stroke="#EC674F"
+                strokeWidth="1.5"
+                strokeDasharray="4 7"
+                strokeLinecap="round"
+              />
+              <circle cx="12" cy="62" r="4" fill="#183344" />
+              <circle cx="248" cy="44" r="4" fill="#3D8985" />
+            </svg>
+            <p className="eyebrow-coral mt-8">{t("NO OBSERVED FARES YET")}</p>
+            <h2 className="mt-3 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[38px]">
+              {t("The trace starts with the first scan.")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-ink/70">
+              {t(
+                "Once a monitored route completes a collection, its observed fares appear here. No synthetic series are generated.",
+              )}
+            </p>
+            <a
+              href={navHref("routes")}
+              className="focus-ring mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+            >
+              {t("Open Route Studio")}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </a>
+          </div>
+        </section>
+      ) : (
+        <>
           <div
-            className="flex gap-1 overflow-x-auto pb-1"
+            className="mt-7 flex gap-2 overflow-x-auto pb-1 no-scrollbar"
             role="group"
             aria-label={t("Analytics route")}
           >
-            {candidates.map((candidate) => (
-              <button
-                key={candidate.id}
-                type="button"
-                aria-pressed={route?.id === candidate.id}
-                onClick={() => onSelectRoute(candidate.id)}
-                className={`focus-ring-dark shrink-0 border px-3 py-2 text-left font-mono uppercase transition-colors ${
-                  route?.id === candidate.id
-                    ? "border-amber bg-amber text-terminal"
-                    : "border-line text-muted hover:border-amber/60 hover:text-chalk"
-                }`}
-              >
-                <span className="block text-[10px] tracking-[0.08em]">
-                  {candidate.origin}/{candidate.destination}
-                </span>
-                <span
-                  className={`mt-1 block text-[8px] tracking-[0.04em] ${
-                    route?.id === candidate.id ? "text-terminal/65" : "text-muted"
+            {candidates.map((candidate) => {
+              const active = route.id === candidate.id;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectRoute(candidate.id)}
+                  className={`focus-ring shrink-0 rounded-full border px-4 py-2 text-left transition-colors ${
+                    active
+                      ? "border-ink bg-ink text-white"
+                      : "border-ink/15 bg-white/40 text-ink hover:border-coral"
                   }`}
                 >
-                  {formatMoney(candidate.currentPrice, candidate.currency)}
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-            {t("NO OBSERVED ROUTES IN THE FEED")}
-          </p>
-        )}
-      </PageBand>
-
-      <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
-        {!route ? (
-          <EmptyPanel
-            code={t("NO ANALYTICS SOURCE")}
-            title={t("No fare history to analyse")}
-            description={t(
-              "Activate a route and complete a collector run. Analytics is built from stored observations only; no synthetic series are generated.",
-            )}
-            action={
-              <a
-                href={navHref("routes")}
-                className="focus-ring inline-flex items-center bg-terminal px-3 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-chalk"
-              >
-                {t("OPEN ROUTE REGISTER")}
-              </a>
-            }
-          />
-        ) : (
-          <>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="label-light">{t("SELECTED CHANNEL")}</p>
-                <h2 className="mt-2 font-display text-xl font-medium uppercase tracking-terminal text-terminal">
-                  {route.origin}/{route.destination}
-                  <span className="ml-3 font-mono text-[10px] text-terminal/65">
-                    {route.label || route.id}
+                  <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.1em]">
+                    {candidate.origin}/{candidate.destination}
                   </span>
-                </h2>
-              </div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-terminal/65">
-                {t("LAST OBSERVED")}{" "}
-                {route.latest?.observedAt
-                  ? formatTerminalDateTime(route.latest.observedAt)
-                  : "—"}
-              </p>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-px border border-terminal/15 bg-terminal/15 lg:grid-cols-5">
-              <div className="col-span-2 bg-terminal p-4 text-chalk lg:col-span-1">
-                <p className="label">{t("CURRENT OBSERVED")}</p>
-                <p
-                  key={`${route.id}:${route.currentPrice ?? "none"}`}
-                  className="price-tick mt-2.5 font-mono text-xl leading-none text-amber"
-                >
-                  {formatMoney(route.currentPrice, route.currency)}
-                </p>
-                {route.analytics?.changeAmount !== null &&
-                route.analytics?.changeAmount !== undefined ? (
-                  <div
-                    className={`mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9px] ${
-                      route.analytics.changeAmount < 0
-                        ? "text-down"
-                        : route.analytics.changeAmount > 0
-                          ? "text-up"
-                          : "text-muted"
+                  <span
+                    className={`mt-1 block font-mono text-[9px] ${
+                      active ? "text-white/55" : "text-secondary"
                     }`}
                   >
-                    {route.analytics.changeAmount < 0 ? (
-                      <ArrowDownRight className="h-3 w-3" strokeWidth={1.6} />
-                    ) : route.analytics.changeAmount > 0 ? (
-                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} />
-                    ) : (
-                      <Minus className="h-3 w-3" strokeWidth={1.6} />
-                    )}
-                    {formatSignedMoney(route.analytics.changeAmount, route.currency)}
-                    <span className="opacity-70">
-                      {formatPercent(route.analytics.changePercent)}
-                    </span>
-                  </div>
-                ) : (
-                  <p className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
-                    {t("FIRST OBSERVATION")}
-                  </p>
-                )}
+                    {formatMoney(candidate.currentPrice, candidate.currency)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h2 className="font-display text-[32px] font-semibold leading-none tracking-[-0.035em] text-ink sm:text-[40px]">
+                  {route.origin} <span className="text-coral">→</span>{" "}
+                  {route.destination}
+                </h2>
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-secondary">
+                  {route.label || route.id}
+                </span>
               </div>
-              <StatCell
-                label={t("HISTORIC LOW")}
-                value={formatMoney(route.analytics?.lowestPrice, route.currency)}
-                note={
-                  route.analytics?.lowestAt
-                    ? formatTerminalDate(route.analytics.lowestAt)
-                    : t("NO SAMPLE")
-                }
-              />
-              <StatCell
-                label={t("AVERAGE")}
-                value={formatMoney(route.analytics?.averagePrice, route.currency)}
-                note={
-                  route.analytics
-                    ? plural(
-                        route.analytics.sampleCount,
-                        "{count} OBSERVATION",
-                        "{count} OBSERVATIONS",
-                      )
-                    : t("NO SAMPLE")
-                }
-              />
-              <StatCell
-                label={t("HIGHEST")}
-                value={formatMoney(route.analytics?.highestPrice, route.currency)}
-                note={
-                  route.analytics?.highestAt
-                    ? formatTerminalDate(route.analytics.highestAt)
-                    : t("NO SAMPLE")
-                }
-              />
-              <StatCell
-                label={t("TARGET")}
-                value={formatMoney(route.targetPrice, route.currency)}
-                note={
-                  route.targetPrice === null
-                    ? t("NOT SET")
-                    : route.belowTarget
-                      ? t("BELOW TARGET")
-                      : t("ABOVE TARGET")
-                }
-              />
+              <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.1em] text-secondary">
+                {formatTerminalDate(route.departureDate)}
+                <span className="mx-2 text-ink/20">/</span>
+                {t(tripLabel(route.tripType))}
+              </p>
             </div>
+            <a
+              href={routeHref(route.id)}
+              className="focus-ring inline-flex items-center gap-2 self-start rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral sm:self-auto"
+            >
+              {t("Open full route")}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </a>
+          </div>
 
-            {route.historyError ? (
-              <div className="mt-4 bg-up px-3 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-terminal">
-                {t("HISTORY FILE UNAVAILABLE — {error}", {
-                  error: translateDataError(route.historyError, t),
-                })}
-              </div>
-            ) : null}
+          {route.historyError ? (
+            <div className="mt-5 border border-coral/40 bg-coral/10 px-4 py-3 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-ink">
+              {t("HISTORY FILE UNAVAILABLE — {error}", {
+                error: translateDataError(route.historyError, t),
+              })}
+            </div>
+          ) : null}
 
-            <section className="pt-8">
-              <SectionHeader
-                index="01"
-                title={t("PRICE HISTORY")}
-                aside={plural(
-                  route.history.length,
-                  "{count} OBSERVATION FROM THE CURRENT SOURCE",
-                  "{count} OBSERVATIONS FROM THE CURRENT SOURCE",
-                )}
-              />
-              <div className="mt-4">
-                <FareChartPanel route={route} />
-              </div>
-            </section>
+          <div className="mt-5">
+            <PriceChart route={route} lastRun={summary.lastRun} />
+          </div>
 
-            <section className="pb-16 pt-10">
-              <SectionHeader
-                index="02"
-                title={t("PRICE OBSERVATION LOG")}
-                aside={plural(
-                  route.history.length,
-                  "{count} RECORD · {source}",
-                  "{count} RECORDS · {source}",
-                  { source: t(sourceName(route.latest?.source)) },
-                )}
-              />
-              <div className="mt-4">
-                <ObservationLog route={route} />
-              </div>
-            </section>
-          </>
-        )}
-      </div>
-    </>
+          <div className="mt-10 grid gap-8 xl:grid-cols-12">
+            <div className="xl:col-span-7">
+              <ObservationLog route={route} />
+            </div>
+            <div className="xl:col-span-5">
+              <ActivityLog events={routeEvents} />
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

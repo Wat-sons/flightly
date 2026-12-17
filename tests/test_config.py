@@ -12,10 +12,18 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ConfigTests(unittest.TestCase):
-    def test_repository_example_is_valid_and_disabled(self) -> None:
+    def test_repository_route_is_valid_and_enabled(self) -> None:
         routes = load_routes(ROOT / "config" / "routes.json")
-        self.assertEqual(len(routes), 2)
-        self.assertTrue(all(not route.enabled for route in routes))
+        self.assertEqual(len(routes), 1)
+        route = routes[0]
+        self.assertEqual(route.id, "tyn-foc-20270123")
+        self.assertEqual((route.origin, route.destination), ("TYN", "FOC"))
+        self.assertEqual(route.departure_date.isoformat(), "2027-01-23")
+        self.assertEqual(route.trip_type, "one_way")
+        self.assertIsNone(route.return_date)
+        self.assertIsNone(route.target_price)
+        self.assertEqual(route.currency, "CNY")
+        self.assertTrue(route.enabled)
 
     def _load(self, value: object):
         with tempfile.TemporaryDirectory() as directory:
@@ -84,4 +92,3 @@ class ConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

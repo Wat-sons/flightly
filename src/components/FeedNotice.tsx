@@ -14,12 +14,15 @@ export function FeedNotice({ summary }: FeedNoticeProps) {
   return (
     <div
       role="status"
-      className={`border-b border-terminal/15 px-4 py-1.5 font-mono text-[9px] font-medium uppercase leading-relaxed tracking-[0.13em] text-terminal sm:px-6 lg:px-8 ${
-        mock ? "bg-up" : "bg-amber"
-      }`}
+      className={`border-b border-ink/10 ${mock ? "bg-coral/10" : "bg-highlight/25"}`}
     >
-      <div className="mx-auto max-w-[1480px]">
-        {t(summary.feedLabel)} — {t(summary.feedDetail)}
+      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-ink sm:px-6 lg:px-8">
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${mock ? "bg-coral" : "bg-highlight"}`}
+          aria-hidden="true"
+        />
+        <span className="font-semibold">{t(summary.feedLabel)}</span>
+        <span className="text-secondary">— {t(summary.feedDetail)}</span>
       </div>
     </div>
   );

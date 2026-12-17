@@ -3,20 +3,10 @@
   "lastSuccessfulAt": null,
   "routes": [
     {
-      "routeId": "kix-tpe-feb",
+      "routeId": "tyn-foc-20270123",
       "status": "pending",
       "source": null,
-      "currency": "JPY",
-      "observedAt": null,
-      "currentPrice": null,
-      "flightId": null,
-      "offers": []
-    },
-    {
-      "routeId": "nrt-icn-feb",
-      "status": "pending",
-      "source": null,
-      "currency": "JPY",
+      "currency": "CNY",
       "observedAt": null,
       "currentPrice": null,
       "flightId": null,

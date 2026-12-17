@@ -64,6 +64,7 @@ class CollectTests(unittest.TestCase):
         (self.root / "config").mkdir()
         routes = json.loads((ROOT / "config" / "routes.json").read_text(encoding="utf-8"))
         routes[0]["enabled"] = True
+        routes[0]["targetPrice"] = 5000
         routes = [routes[0]]
         self.route_id = routes[0]["id"]
         (self.root / "config" / "routes.json").write_text(

@@ -7,26 +7,28 @@
     color-scheme: light;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+    --atlas-grid: rgba(24, 51, 68, 0.085);
   }
 
   html {
     min-width: 320px;
-    background: #111d25;
+    background-color: #e9f0ef;
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
 
   body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
-    background-color: #e8e5db;
-    color: #111d25;
-    font-family: "Inter", sans-serif;
-    -webkit-font-smoothing: antialiased;
+    background-color: #e9f0ef;
     background-image:
-      linear-gradient(rgba(17, 29, 37, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(17, 29, 37, 0.035) 1px, transparent 1px);
-    background-size: 28px 28px;
+      radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.62), transparent 34%),
+      radial-gradient(circle at 92% 8%, rgba(61, 137, 133, 0.08), transparent 34%);
+    background-attachment: fixed;
+    color: #183344;
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
   button,
@@ -36,28 +38,41 @@
     font: inherit;
   }
 
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   ::selection {
-    background: #f0b94d;
-    color: #111d25;
+    background: #ec674f;
+    color: #ffffff;
   }
 
   * {
-    scrollbar-color: #34434b transparent;
+    scrollbar-color: #b6c9c7 transparent;
     scrollbar-width: thin;
   }
 }
 
 @layer utilities {
-  .label {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-muted;
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-secondary;
   }
 
-  .label-dark {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-muted;
+  .eyebrow-coral {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-coral;
+  }
+
+  .label {
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-secondary;
   }
 
   .label-light {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-terminal/65;
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-white/60;
+  }
+
+  .label-dark {
+    @apply font-mono text-[9px] font-medium uppercase tracking-label text-secondary;
   }
 
   .numeric {
@@ -65,70 +80,93 @@
   }
 
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
   }
 
   .focus-ring-dark {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-terminal;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
   }
 
-  .display-surface {
-    background-color: #111d25;
+  .ink-surface {
+    background-color: #183344;
     background-image:
-      linear-gradient(rgba(242, 240, 232, 0.032) 1px, transparent 1px),
-      radial-gradient(circle at 50% 0%, rgba(240, 185, 77, 0.08), transparent 64%);
-    background-size: 100% 4px, 100% 100%;
+      radial-gradient(circle at 88% 0%, rgba(216, 179, 94, 0.13), transparent 38%),
+      radial-gradient(circle at 0% 100%, rgba(61, 137, 133, 0.16), transparent 44%);
   }
 
-  .terminal-grid {
+  .map-ocean {
+    background-color: #d8e7e8;
     background-image:
-      linear-gradient(rgba(242, 240, 232, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(242, 240, 232, 0.055) 1px, transparent 1px);
-    background-size: 32px 32px;
+      radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.58), transparent 34%),
+      radial-gradient(circle at 86% 82%, rgba(61, 137, 133, 0.1), transparent 40%);
+  }
+
+  .map-land {
+    fill: #eef0e7;
+    stroke: #d1dedc;
+    stroke-width: 0.7;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-graticule {
+    fill: none;
+    stroke: rgba(24, 51, 68, 0.08);
+    stroke-width: 0.65;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-label-shadow {
+    text-shadow: 0 1px 0 rgba(247, 250, 249, 0.95);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @layer components {
-  .panel-border {
-    @apply border border-line;
-  }
-
   .page-enter {
-    animation: page-enter 240ms ease-out both;
+    animation: page-enter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   .price-tick {
-    animation: price-tick 220ms ease-out both;
+    animation: price-tick 240ms ease-out both;
   }
 
-  .route-dash {
-    stroke-dasharray: 5 8;
-    animation: route-dash 18s linear infinite;
+  .route-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 1.25s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
 
-  .status-pulse {
-    animation: status-pulse 2.8s ease-in-out infinite;
+  .route-path {
+    transition:
+      stroke 180ms ease,
+      stroke-width 180ms ease,
+      opacity 180ms ease;
   }
 
   .panel-enter {
-    animation: panel-enter 240ms ease-out both;
+    animation: panel-enter 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
-  .boot-scan {
-    animation: boot-scan 1.45s ease-in-out infinite;
+  .fade-enter {
+    animation: fade-enter 220ms ease-out both;
+  }
+
+  .boot-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: boot-draw 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite alternate;
   }
 }
 
 @keyframes page-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes price-tick {
   from {
     opacity: 0;
     transform: translateY(5px);
@@ -139,26 +177,27 @@
   }
 }
 
-@keyframes route-dash {
+@keyframes price-tick {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
   to {
-    stroke-dashoffset: -52;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes status-pulse {
-  0%,
-  100% {
-    opacity: 0.38;
-  }
-  50% {
-    opacity: 1;
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 @keyframes panel-enter {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateX(28px);
   }
   to {
     opacity: 1;
@@ -166,17 +205,21 @@
   }
 }
 
-@keyframes boot-scan {
-  0% {
-    transform: translateX(-30%);
-    opacity: 0.35;
+@keyframes fade-enter {
+  from {
+    opacity: 0;
   }
-  50% {
+  to {
     opacity: 1;
   }
-  100% {
-    transform: translateX(260%);
-    opacity: 0.35;
+}
+
+@keyframes boot-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -190,4 +233,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-

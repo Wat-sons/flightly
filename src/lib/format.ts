@@ -68,6 +68,22 @@ export function formatMoneyCode(
   }).format(value)}`;
 }
 
+export function formatMoneyCompact(
+  value: number | null | undefined,
+  currency: string | null | undefined,
+): string {
+  if (value === null || value === undefined || !currency) {
+    return "—";
+  }
+  try {
+    return `${currency} ${new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: 0,
+    }).format(value)}`;
+  } catch {
+    return `${currency} ${Math.round(value)}`;
+  }
+}
+
 export function formatPlainNumber(value: number, currency: string): string {
   const digits = fractionDigits(currency);
   return new Intl.NumberFormat("en-US", {

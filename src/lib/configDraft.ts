@@ -75,6 +75,122 @@ export function appendRoute(
   return [...routes, route];
 }
 
+export interface RouteImportError {
+  error: string;
+  index?: number;
+}
+
+const TRIP_TYPES = new Set(["one_way", "round_trip"]);
+const DRAFT_STORAGE_KEY = "flightly.routesDraft";
+
+export function parseRouteImport(
+  text: string,
+): { routes: RouteConfig[] } | RouteImportError {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { error: "Import failed: the file is not valid JSON." };
+  }
+  if (!Array.isArray(raw)) {
+    return { error: "Import failed: routes.json must contain an array." };
+  }
+
+  const routes: RouteConfig[] = [];
+  for (let index = 0; index < raw.length; index += 1) {
+    const item = raw[index];
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return { error: "The entry must be a route object.", index };
+    }
+    const record = item as Record<string, unknown>;
+    const label = record.label === undefined ? "" : record.label;
+    if (
+      typeof record.id !== "string" ||
+      typeof label !== "string" ||
+      typeof record.origin !== "string" ||
+      typeof record.destination !== "string" ||
+      typeof record.departureDate !== "string" ||
+      (record.returnDate !== undefined &&
+        record.returnDate !== null &&
+        typeof record.returnDate !== "string") ||
+      typeof record.tripType !== "string" ||
+      typeof record.passengers !== "number" ||
+      typeof record.cabin !== "string" ||
+      (record.targetPrice !== undefined &&
+        record.targetPrice !== null &&
+        typeof record.targetPrice !== "number") ||
+      typeof record.currency !== "string" ||
+      typeof record.enabled !== "boolean"
+    ) {
+      return {
+        error: "Some fields are missing or have invalid types.",
+        index,
+      };
+    }
+    if (!TRIP_TYPES.has(record.tripType)) {
+      return {
+        error: "Trip type must be one-way or round-trip.",
+        index,
+      };
+    }
+    const route: RouteConfig = {
+      id: record.id.trim(),
+      label: label.trim(),
+      origin: record.origin.trim().toUpperCase(),
+      destination: record.destination.trim().toUpperCase(),
+      departureDate: record.departureDate,
+      returnDate:
+        record.returnDate === undefined || record.returnDate === null
+          ? null
+          : record.returnDate,
+      tripType: record.tripType as RouteConfig["tripType"],
+      passengers: record.passengers,
+      cabin: record.cabin as RouteConfig["cabin"],
+      targetPrice:
+        record.targetPrice === undefined || record.targetPrice === null
+          ? null
+          : record.targetPrice,
+      currency: record.currency.trim().toUpperCase(),
+      enabled: record.enabled,
+    };
+    const problem = validateRoute(route, routes);
+    if (problem) {
+      return { error: problem, index };
+    }
+    routes.push(route);
+  }
+  return { routes };
+}
+
+export function loadRouteDraft(): RouteConfig[] | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = parseRouteImport(raw);
+    if ("error" in parsed) {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      return null;
+    }
+    return parsed.routes;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRouteDraft(routes: RouteConfig[] | null): void {
+  try {
+    if (routes === null) {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(routes));
+    }
+  } catch {
+    // Local storage is optional; the in-memory working copy still works.
+  }
+}
+
 function isIsoDateString(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -169,4 +285,3 @@ export function downloadRoutes(routes: RouteConfig[]): void {
   link.remove();
   URL.revokeObjectURL(url);
 }
-

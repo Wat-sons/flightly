@@ -1,23 +1,14 @@
 import { cn } from "../lib/cn";
-import { useI18n } from "../i18n";
 import type { FeedKind, SourceKind } from "../types";
-
-const TONE: Record<FeedKind, string> = {
-  production: "border-line text-chalk",
-  sandbox: "border-amber/45 text-amber",
-  mock: "border-up/60 text-up",
-  mixed: "border-amber/45 text-amber",
-  unknown: "border-line text-muted",
-  empty: "border-line text-muted",
-};
+import { useI18n } from "../i18n";
 
 const DOT: Record<FeedKind, string> = {
-  production: "bg-chalk/70",
-  sandbox: "bg-amber",
-  mock: "bg-up",
-  mixed: "bg-amber",
-  unknown: "bg-muted",
-  empty: "bg-line",
+  production: "bg-teal",
+  sandbox: "bg-highlight",
+  mock: "bg-coral",
+  mixed: "bg-highlight",
+  unknown: "bg-secondary",
+  empty: "bg-secondary/60",
 };
 
 const SHORT: Record<FeedKind, string> = {
@@ -34,6 +25,7 @@ interface SourceBadgeProps {
   label: string;
   detail: string;
   compact?: boolean;
+  tone?: "light" | "dark";
   className?: string;
 }
 
@@ -42,6 +34,7 @@ export function SourceBadge({
   label,
   detail,
   compact = false,
+  tone = "light",
   className,
 }: SourceBadgeProps) {
   const { t } = useI18n();
@@ -49,22 +42,24 @@ export function SourceBadge({
     <span
       title={t(detail)}
       className={cn(
-        "inline-flex h-7 items-center gap-2 border px-2 font-mono text-[9px] font-medium uppercase tracking-[0.12em]",
-        TONE[kind],
+        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[8px] font-medium uppercase tracking-[0.12em]",
+        tone === "dark"
+          ? "border-white/15 bg-white/[0.04] text-white/80"
+          : "border-ink/10 bg-white/55 text-ink",
         className,
       )}
     >
-      <span className={cn("h-1.5 w-1.5 shrink-0", DOT[kind])} aria-hidden="true" />
+      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[kind])} aria-hidden="true" />
       {compact ? t(SHORT[kind]) : t(label)}
     </span>
   );
 }
 
 const SOURCE_TONE: Record<SourceKind, string> = {
-  production: "text-chalk",
-  sandbox: "text-amber",
-  mock: "text-up",
-  unknown: "text-muted",
+  production: "text-teal",
+  sandbox: "text-highlight",
+  mock: "text-coral",
+  unknown: "text-secondary",
 };
 
 export function sourceTone(kind: SourceKind): string {

@@ -1,8 +1,8 @@
-# FLIGHTLY Terminal 02 架构
+# FLIGHTLY — AERIAL 架构
 
 ## 目标与边界
 
-FLIGHTLY 是一个单用户、配置驱动的机票价格观测终端。GitHub 是代码仓库、数据仓库和调度器；页面是读取静态 JSON/JSONL 的 React 应用。
+FLIGHTLY 是一个单用户、配置驱动的机票价格观测图集。GitHub 是代码仓库、数据仓库和调度器；页面是读取静态 JSON / JSONL 的 React 应用，并用本地地图数据把观测结果画成一张可交互的航线图。
 
 第一版明确不引入：
 
@@ -11,8 +11,9 @@ FLIGHTLY 是一个单用户、配置驱动的机票价格观测终端。GitHub �
 - 队列 / worker
 - 用户、登录或权限系统
 - 浏览器内的 GitHub Token
+- 地图服务 API Key 或在线瓦片
 
-这是刻意选择。个人旅行工具的数据量、读写频率和并发量都很低，复杂基础设施只会增加维护成本。
+这是刻意选择。个人旅行工具的数据量、读写频率和并发量都很低，复杂基础设施只会增加维护成本；地图和机场数据也直接随仓库静态发布，保证离线或受限网络下仍能显示。
 
 ## 数据流
 
@@ -37,9 +38,14 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
         ▼
    React/Vite build ──► dist ──► GitHub Pages / Vercel
         │
-        ▼
-   dataService.fetch ──► Overview / Routes / Analytics / Detail
+        ├──► dataService.fetch ──► Overview / Routes / Analytics / Detail
+        │
+        └──► src/data/airports.json
+             src/data/world-countries-110m.json
+             d3-geo + topojson-client ──► AtlasMap
 ```
+
+浏览器里的一切都是只读展示。浏览器不能回写仓库；用户改的是浏览器本地工作副本，必须导出并提交后才会进入 `config/routes.json`。
 
 ## 模块边界
 
@@ -51,18 +57,45 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | `collector/alerts.py` | 目标价状态机 | 通知发送 |
 | `collector/notify.py` | 把未通知事件写成 GitHub Issue | 采集 |
 | `collector/store.py` | JSON/JSONL 原子写入、观测去重 | 业务判断 |
-| `src/dataService.ts` | 读取和校验静态数据、构建视图/活动/系统摘要 | 修改仓库 |
-| `src/lib/configDraft.ts` | 本地配置工作副本、校验、导出 | 提交仓库 |
+| `src/dataService.ts` | 读取和校验静态数据、构建视图 / 活动 / 系统摘要 | 修改仓库 |
+| `src/lib/configDraft.ts` | 本地配置工作副本、校验、导入 / 导出、`localStorage` 草稿 | 提交仓库 |
+| `src/lib/routeStatus.ts` | 当前观测 / 等待 / 暂停 / 最近采集失败的状态归类 | 采集 |
+| `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
+| `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
-| `src/pages/` | 四个页面的阅读与展示 | 数据抓取 |
+| `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、Hover 卡 | 价格计算 |
+| `src/components/AtlasDrawer.tsx` | 右侧抽屉的焦点管理、关闭、滚动锁 | 页面业务 |
+| `src/components/RouteDossier.tsx` | 地图点击后的深度航线摘要 | 数据读取 |
+| `src/components/PriceChart.tsx` | 深色价格图表与统计读数 | 历史抓取 |
+| `src/pages/` | 四个页面的阅读、编辑入口与状态展示 | 数据抓取 |
+| `scripts/build-map-data.py` | 从 OurAirports / Natural Earth 重建本地地图数据 | 运行时依赖 |
 
-采集器的 HTTP transport 可注入，测试不访问网络。
+采集器的 HTTP transport 可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
 
 ## 数据契约
 
 ### 输入
 
-`config/routes.json` 是唯一输入。航线使用稳定 `id`。`enabled` 决定是否查询。页面 Route Register 的修改只进入浏览器内存中的工作副本，导出后由用户替换 `config/routes.json`。
+`config/routes.json` 是唯一输入。航线使用稳定 `id`。`enabled` 决定是否查询。页面 Route Studio 的修改先进入浏览器本地工作副本；导出后由用户替换 `config/routes.json` 并提交。
+
+仓库当前只有一条启用航线：
+
+```json
+{
+  "id": "tyn-foc-20270123",
+  "label": "太原 → 福州 · 1月23日",
+  "origin": "TYN",
+  "destination": "FOC",
+  "departureDate": "2027-01-23",
+  "returnDate": null,
+  "tripType": "one_way",
+  "passengers": 1,
+  "cabin": "ECONOMY",
+  "targetPrice": null,
+  "currency": "CNY",
+  "enabled": true
+}
+```
 
 ### 输出
 
@@ -75,9 +108,11 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - `lastSuccessfulAt`
 - `routes`：当前来源的统计
 - `alerts`：提醒状态、事件及通知状态
-- `runs`：最近 200 次运行的成功/失败摘要
+- `runs`：最近 200 次运行的成功 / 失败摘要，含 `successRouteIds` / `failedRouteIds`
 
 **`data/history/<routeId>.jsonl`**：每次成功采集一行。字段包括 `observationId`、`capturedAt`、`routeId`、`source`、`currency`、`price`、`flightId`、`offers`。相同观测 ID 不重复写入。
+
+仓库当前的数据状态：`routes.json` 有一条 TYN → FOC；`latest.json` 为 `pending`；`analytics.json` 没有统计或运行记录。没有真实观测时，页面不会绘制任何合成价格。
 
 ## 采集策略
 
@@ -90,7 +125,7 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
 - 没有 Git 差异就不提交
 
-运行摘要中的 `successCount`、`failureCount`、`successRouteIds`、`failedRouteIds` 和 `complete` 是前端活动日志中 Collection 事件的真实来源；前端不再根据价格记录猜测采集是否完整。
+运行摘要中的 `successCount`、`failureCount`、`successRouteIds`、`failedRouteIds` 和 `complete` 是前端 Collection Journal 中 Collection 事件的真实来源；前端不根据价格记录猜测采集是否完整。
 
 ## 来源隔离与提醒
 
@@ -116,16 +151,25 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 
 ### 数据入口
 
-`src/dataService.ts` 是唯一的数据读取入口：
+`src/dataService.ts` 是唯一的价格数据读取入口：
 
 1. 并行读取 `routes.json`、`latest.json`、`analytics.json`
 2. 对每条航线读取 `history/<id>.jsonl`
 3. 对 404 历史文件按空历史处理，不把“没有记录”当成错误
-4. 其他读取/解析错误进入全局错误屏或历史错误提示
+4. 其他读取 / 解析错误进入全局错误屏或历史错误提示
 5. 按当前来源过滤历史，构建 `RouteView`
 6. 从 `runs` 构建采集事件，从价格记录构建价格事件，从 `alerts.events` 构建目标穿越事件
 
 浏览器使用 `fetch`，不是在组件中硬编码价格。Vite 的 `publicDir` 指向仓库的 `data/`，因此静态站点发布 `routes.json`、`latest.json`、`analytics.json` 和 `history/*.jsonl`。
+
+`src/lib/routeStatus.ts` 把每条航线归类为：
+
+- `current`：有当前来源的最新观测，且最近一次运行没有失败该航线
+- `awaiting`：已启用但还没有当前观测
+- `failed`：有历史当前价，但最近一次运行失败该航线（旧价保留，状态明确标记）
+- `paused`：`enabled: false`
+
+这个分类同时驱动地图图例、Hover 卡、列表状态、航线档案、详情页和 Settings 的最后运行摘要。
 
 ### 路由
 
@@ -136,60 +180,79 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - `#/routes/<id>`
 - `#/analytics`
 
-切换页面时触发轻量淡入；不依赖路由库。
+切换页面时触发轻量淡入；不依赖路由库。未知航线 ID 渲染 404 状态，保返回入口。
 
 ### 本地工作副本
 
-浏览器不能写 GitHub 仓库。Route Register 的所有操作都作用在内存数组中：
+浏览器不能写 GitHub 仓库。Route Studio 的所有操作都作用在本地工作副本：
 
 - 编辑目标价
 - 暂停 / 恢复
 - 删除
 - 新增
+- 导入完整 `routes.json`
+- 导出完整 `routes.json`
 
-导出按钮生成与 `config/routes.json` 同结构的 `routes.json` 文件。页面明确说明这是本地、临时的工作副本；刷新会丢失，必须导出后提交。
+工作副本的持久化分两层：
+
+- 内存中的 React 状态负责当前交互
+- `localStorage` 的 `flightly.routesDraft` 保存本地草稿，刷新页面后恢复
+- 草稿与仓库配置一致时不保留；Settings 和 Routes 都提供重置
+- 如果 `localStorage` 不可用或内容损坏，退化为内存工作副本
+
+导入会替换当前工作副本，并逐条校验字段、日期、币种、行程类型和重复 ID；错误指出条目序号。导出生成与 `config/routes.json` 同结构的 `routes.json` 文件。导入 / 导出本身都不激活采集。页面明确说明这不是线上配置，必须导出后提交。
+
+### 地图系统
+
+地图是本地 SVG，不调用地图服务：
+
+- 底图：`src/data/world-countries-110m.json`（Natural Earth 110m，经 world-atlas 提取）
+- 机场：`src/data/airports.json`（OurAirports，去重后 9,052 个 IATA 机场）
+- 投影：`d3-geo` 的 `geoNaturalEarth1`；有航线时 `fitExtent` 到航线包围盒，空状态时适配全球
+- 航线：二次贝塞尔弧线；选中珊瑚、监测青绿、暂停虚线；当前观测可带方向箭头
+- 标签：机场节点 + 城市标签 + 轻量票价气泡
+- 交互：Hover 卡、点击打开档案、选中切换、图例、空状态 CTA、HUD
+- 布局：对标签和票价气泡做屏幕空间碰撞规避；窄屏地图宽度 `< 640px` 时只显示三字码标签并隐藏票价气泡
+- 底图与标签均不使用在线字体或网络图片
+
+机场目录通过动态 `import()` 独立分包。`main.tsx` 在首屏并行预热目录，避免地图先显示世界再跳到航线范围的明显跳动。机场目录损坏或加载失败时，地图保留提示，航线仍在下方列表中。
+
+地图目前不提供拖拽 / 缩放：它自动适配航线包围盒或世界视图，优先保证手机上的页面滚动和触控点击不被地图手势吞掉。这是一项明确的取舍，不是遗漏。
 
 ### 状态与空态
 
-- 初始加载：深色数据链路连接屏
-- 核心文件读取失败：可重试的错误屏
-- 历史文件读取失败：路线级错误提示
-- 无启用航线：Overview 空状态
+- 初始加载：AERIAL 启动屏
+- 核心文件读取失败：可重试的 **ATLAS OFFLINE** 错误屏，保留语言切换和进入 Route Studio 的入口
+- 历史文件读取失败：航线级错误提示
+- 无配置航线：Overview 地图空状态 + 三步说明；Routes 空白台账
+- 有航线但无观测：地图保留航线，显示等待采集；图表与日志明确空态
 - 无数据可分析：Analytics 空状态
-- 无历史记录：图表和 Observation Log 的明确空态
-- 数据来源不是 production：全局 source 提示条
-- 采集部分失败：活动日志显示 collection partial；数据状态显示 DEGRADED
+- 采集部分失败：地图失败标记、列表「最近采集失败」、Hover 卡提示、Collection Journal 部分采集事件
+- 数据来源不是 production：全局 feed 提示条
+- 不存在合成价格或自动回溯填充
 
 ### 界面语言与本地化
 
-- 语言状态集中在 `src/i18n.tsx`：React Context 提供 `language`、`t()` 和复数辅助；英文原文作为翻译 key，中文词条集中在 `zh` 字典中。
+- 语言状态集中在 `src/i18n.tsx`：React Context 提供 `language`、`t()` 和复数辅助；英文原文作为翻译 key。
+- 新 AERIAL 界面文案集中在 `aerialZh` 对象；旧基础字典保留，用于兼容仍然复用的数据、状态、来源和错误文案。
 - 顶部导航的 `EN` / `中` 按钮和 Settings 的 **显示语言** 共用同一状态；首次访问按 `navigator.language` 选择，之后写入 `localStorage` 的 `flightly.language`，并同步 `<html lang>` 与 `document.title`。
-- 日期在中文模式下使用数字格式（`YYYY.MM.DD` / `MM.DD`），英文保持航空终端风格（`17 DEC 2026`）；时间格式不变。机场代码、航班号、币种、文件路径和用户填写的航线 `label` 属于原始数据，不翻译。
-- 已知的数据读取错误、历史文件错误和表单校验错误通过 `translateDataError` / 表单词典做中文化；无法识别的动态错误详情保留原文。
-- 字体由 `@fontsource` 打进构建产物，不依赖 Google Fonts；中文按字体栈回退到 PingFang SC / Microsoft YaHei。
+- 日期在中文模式下使用数字格式（`YYYY.MM.DD` / `MM.DD`），英文保持 `17 DEC 2026`；时间格式不变。
+- 机场代码、航班号、币种、文件路径和用户填写的航线 `label` 属于原始数据，不翻译。机场城市名优先使用 `airportCity` 的本地化映射；没有中文覆盖时回退英文。
+- 品牌锁定文字 `AERIAL / PERSONAL FLIGHT TRACKER`、`AERIAL — DIGITAL TRAVEL ATLAS` 和地图来源名保留英文。
+- 已知的数据读取错误、历史文件错误、导入错误和表单校验错误通过 `translateDataError` / 字典做中文化；无法识别的动态错误详情保留原文。
 
-## TERMINAL 02 视觉系统
+### 视觉系统
 
-视觉不是独立的皮肤，而是信息结构的一部分：
+**AERIAL — DIGITAL TRAVEL ATLAS** 是信息结构的一部分，不是独立皮肤：
 
-- 顶部始终是窄导航：`FLIGHTLY / TERMINAL 02`、三个主页面、feed 状态、最近同步时间、语言按钮、Settings
-- 深色区域用于导航、系统读数、价格显示屏、目标表盘、图表和运行日志
-- 明亮纸面用于页面背景、航线寄存器、分析读数和表单
-- 航线卡片使用 `FROM / TO`、`DATE`、`CURRENT OBSERVED`、`TARGET` 的 FIDS 式字段
-- 价格读数使用 IBM Plex Mono，价格为琥珀色
-- 目标距离使用 SVG 半圆仪表：轨迹、刻度、指针和读数均为真实当前价与目标价推导
-- 图表使用自定义暗色表面、网格、坐标轴、目标参考线、Tooltip 和范围选择器
-- 价格下降的绿色 / 上涨的珊瑚红只出现在深色读数面或有足够对比的深色芯片中；浅色区域不直接使用低对比度的彩色小字
-
-用户偏好与安全相关：
-
-- 不使用紫色渐变
-- 不使用玻璃拟态
-- 不使用大量阴影或霓虹发光
-- 不使用大型左 SaaS 导航栏
-- 不使用巨型标题或杂志式非对称版面
-- 扫描线只在深色仪表表面出现
-- `prefers-reduced-motion` 下禁用动画
+- 画布 `#E9F0EF`、海洋 `#D8E7E8`、陆地 `#EEF0E7`、墨色 `#183344`、珊瑚 `#EC674F`、青绿 `#3D8985`、高亮 `#D8B35E`、次级灰蓝 `#71848A`、纸白 `#F7FAF9`
+- 标题 Manrope；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono；中文回退 PingFang SC / Microsoft YaHei
+- 首屏地图优先；浅色阅读面 + 墨色数据面板；珊瑚只做强调，青绿只做地理与次级信息
+- 删除旧 TERMINAL 02 / 航班信息显示牌视觉：无 `02` 品牌编号、无终端控制台、无全屏深色底
+- 不使用紫色渐变、玻璃拟态、霓虹发光、大量悬浮阴影、巨型 SaaS 导航栏
+- 正文与关键数据优先使用 Ink；辅助文案可用 `ink/70` 提高浅色背景上的对比度；轻量标签保留 Secondary 灰蓝
+- 动效只在画线、抽屉入场和数字变化出现；`prefers-reduced-motion` 下禁用
+- 抽屉支持 ESC、焦点循环与滚动锁；键盘焦点有可见 coral ring
 
 ## 被否决的方案
 
@@ -200,6 +263,8 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | FastAPI / 独立后端 | 页面只需读取静态文件；后端增加部署、认证和依赖成本 |
 | 用户系统 / RBAC | 只有一个所有者 |
 | 浏览器直连 GitHub API 读取私有仓库 | 会暴露 Token；静态资源本身还需要访问控制 |
+| 在线地图瓦片 / 地图 SDK | 需要 API Key、外网依赖和额外配额；本地 TopoJSON 已满足航线图需求 |
+| 地图拖拽 / 缩放 | 会与手机滚动和点击手势冲突；自动 fit 已覆盖个人航线量级 |
 | 用模拟价格填满首屏 | 会误导价格判断 |
 
 ## 测试与验证
@@ -209,13 +274,15 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
   - 统计、提醒状态机、来源隔离
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
-- 前端：`npm run build` 包含 TypeScript 检查
-- 浏览器：实际运行构建产物，在 1440 / 1024 / 768 / 390 / 320 宽度检查页面、导航、图表、表单抽屉和设置抽屉
-- 交互：已验证编辑目标价、暂停、删除、添加、导出、设置刷新、图表切换和 hover tooltip
-- 错误：已验证数据文件读取失败时的错误屏和重试
-- 数据状态：已验证 sandbox / mock 标记与提示条
-
-临时验证数据不会提交到仓库；仓库的 `data/` 只保留空初始结构。
+- 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
+- 浏览器：实际运行构建产物，在 1440 / 1024 / 768 / 640 / 390 / 320 宽度检查
+  - 状态 A：0 航线空状态和 CTA → Add Route 流程
+  - 状态 B：当前单条 TYN → FOC（pending）
+  - 状态 C：本地 5 航线夹具，含历史、目标、暂停和最近采集失败
+  - 地图标签 / 票价气泡碰撞、紧凑模式、横向溢出
+  - Hover 卡、航线档案抽屉、目标编辑、暂停、删除、重置
+  - 导入 JSON 校验、导出下载、Settings 刷新、语言切换、404、错误屏
+- 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 只保留当前单条 pending 航线。
 
 ## 升级触发条件
 
@@ -225,5 +292,6 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 - 大规模航线、复杂查询或高并发读取
 - 实时搜索、下单或交易能力
 - 数据文件体积影响克隆、构建或加载
+- 需要地图上的实时交通 / 航班轨迹 / 缩放浏览
 
 届时可以保持接口边界，把 `collector` 的存储实现替换为数据库、把静态 `dataService` 换成只读 API；页面和规则不需要推倒重来。
