@@ -119,11 +119,12 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 ## 采集策略
 
-- 每天 4 次，支持手动触发
+- 每天计划最多 100 次（UTC 每 15 分钟一次共 96 次，另加 4 次补点；GitHub Actions 为 best-effort，实际可能更少），支持手动触发
+- 单航线每轮最多 1 次 FlyAI 调用；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，本地默认 3 次重试
 - 每轮仅处理 `enabled: true` 航线
 - provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
 - 默认 FlyAI：每航线调用一次 `flyai search-flight`，默认 `journey-type=1`（直达/经停），按价格升序取最低价；当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱
-- FlyAI 结果按首段出发 / 末段到达校验机场；附近机场（如查询 FOC 返回 JJN）会被丢弃；429 / `暂无票源` 最多重试 3 次
+- FlyAI 结果按首段出发 / 末段到达校验机场；附近机场（如查询 FOC 返回 JJN）会被丢弃；429 / `暂无票源` 本地默认最多重试 3 次，定时 workflow 只调用 1 次以守住每天 100 次预算
 - 可选 Amadeus：每航线 `max=5`；token 单次运行复用；401 时刷新一次；429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
 - 失败线路保留旧数据；记录失败运行摘要
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
@@ -267,7 +268,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 | 方案 | 原因 |
 | --- | --- |
 | PostgreSQL / MySQL | 数据量小；Git 历史本身就是版本记录 |
-| Redis / Celery | 每天 4 次、少量航线不需要队列和常驻 worker |
+| Redis / Celery | 每天 100 次、少量航线仍然不需要队列和常驻 worker |
 | FastAPI / 独立后端 | 页面只需读取静态文件；后端增加部署、认证和依赖成本 |
 | 用户系统 / RBAC | 只有一个所有者 |
 | 浏览器直连 GitHub API 读取私有仓库 | 会暴露 Token；静态资源本身还需要访问控制 |

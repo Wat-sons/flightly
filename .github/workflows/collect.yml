@@ -2,9 +2,11 @@ name: Collect fares
 
 on:
   schedule:
-    # Four quiet checks per day. Times are UTC: 08:17, 14:17, 20:17, 02:17
-    # in Asia/Shanghai. The odd minute avoids the top-of-hour API rush.
-    - cron: "17 0,6,12,18 * * *"
+    # 96 calls at :00/:15/:30/:45 UTC plus 4 top-up calls = 100 calls/day.
+    # GitHub Actions scheduled runs are best-effort and may be delayed or
+    # dropped under load; each scheduled run makes at most one FlyAI call.
+    - cron: "*/15 * * * *"
+    - cron: "7 0,6,12,18 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +25,7 @@ jobs:
       FLIGHTLY_PROVIDER: ${{ vars.FLIGHTLY_PROVIDER || 'flyai' }}
       FLYAI_API_KEY: ${{ secrets.FLYAI_API_KEY }}
       FLIGHTLY_FLYAI_JOURNEY_TYPE: ${{ vars.FLIGHTLY_FLYAI_JOURNEY_TYPE || '1' }}
+      FLIGHTLY_FLYAI_ATTEMPTS: "1"
       FLIGHTLY_FLYAI_TIMEOUT: "90"
       AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
       AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}

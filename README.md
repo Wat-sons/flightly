@@ -187,7 +187,7 @@
 5. 在 `Settings → Actions → General` 中确认 Workflow permissions 允许读写。
 6. 开启仓库 **Issues**，价格提醒以 Issue 形式投递。
 7. 编辑 `config/routes.json`，或在页面 Routes 中导入 / 添加 / 修改后导出并提交。
-8. 在 Actions 中手动运行 **Collect fares**。之后它会在 UTC `00:17 / 06:17 / 12:17 / 18:17` 运行，即北京时间 08:17 / 14:17 / 20:17 / 02:17。
+8. 在 Actions 中手动运行 **Collect fares**。之后它按 UTC 每 15 分钟（`:00 / :15 / :30 / :45`）触发 96 次，并在 `00:07 / 06:07 / 12:07 / 18:07 UTC` 额外补 4 次，计划 100 次/天。GitHub Actions 的定时触发是 best-effort，实际可能延迟或漏跑，不能严格保证 100 次。
 9. 等待 **Deploy to GitHub Pages** 完成，或手动运行该工作流。
 
 站点通常位于：
@@ -283,16 +283,17 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 
 原始历史会保留不同来源，但 `latest.json`、`analytics.json` 和前端视图按当前来源过滤，避免测试环境和生产环境的价格混在一起。
 
-提醒只在「未低于目标 → 低于目标」的转换时产生一条事件；持续低于同一目标不会每 4 小时重复触发。价格回升后再次跌破才会产生新事件。`.github/workflows/collect.yml` 的 `collector.notify` 把未发送事件写成 GitHub Issue，并在 `analytics.json` 内记录 `notifiedAt`。
+提醒只在「未低于目标 → 低于目标」的转换时产生一条事件；持续低于同一目标不会每次采集重复触发。价格回升后再次跌破才会产生新事件。`.github/workflows/collect.yml` 的 `collector.notify` 把未发送事件写成 GitHub Issue，并在 `analytics.json` 内记录 `notifiedAt`。
 
 ---
 
 ## 采集行为
 
 - 每轮只处理 `enabled: true` 的航线
+- 定时计划为 **96 + 4 = 100 次/天**（UTC 每 15 分钟一次，另加 4 次补点）；单航线每轮最多 1 次 FlyAI 调用。GitHub Actions 定时是 best-effort，实际触发数可能少于 100
 - 默认使用 FlyAI：每航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
 - FlyAI 只接受首段出发和末段到达与 `config/routes.json` 完全匹配的行程；接口返回附近机场（例如查询 FOC 却返回 JJN）时会被丢弃，不会把其他机场的票价记到当前航线上
-- FlyAI 的 429、`暂无票源` 等临时错误最多重试 3 次（间隔 5s / 10s）；仍失败时保留上一次真实观测
+- FlyAI 的 429、`暂无票源` 等临时错误本地默认最多重试 3 次（间隔 5s / 10s）；定时 workflow 设置 `FLIGHTLY_FLYAI_ATTEMPTS=1`，每轮最多消耗 1 次调用，避免突破每天 100 次的预算；仍失败时保留上一次真实观测
 - FlyAI 当前要求 1 名乘客、CNY、经济舱/商务舱/头等舱；不支持成人以外的乘客类型、多乘客或其他币种，配置不满足时会明确失败
 - 可选使用 Amadeus：每航线一次 Flight Offers Search 请求，最多返回 5 个最低价报价；Access token 在单次运行内复用；HTTP 429 / 5xx 使用 `Retry-After` 或指数退避重试
 - 单条失败保留该航线最后一次成功数据
@@ -311,7 +312,7 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、FlyAI 命令与响应规范化、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 42 项）。
+当前测试覆盖配置校验、FlyAI 命令与响应规范化、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 43 项）。
 
 需要凭证时（FlyAI 默认）：
 
@@ -434,6 +435,8 @@ Output directory: dist
 - 当前 TYN → FOC 的当前观测价来自飞猪 `ticketPrice`，最终支付价、税费和优惠以飞猪结算页为准
 - FlyAI 在个别日期可能暂时无票源，或只返回附近机场；此时该轮采集失败并保留上一次真实观测，不会用附近机场的票价替代
 - FlyAI 的免费额度、配额和接口条款可能调整；Key 只放在 GitHub Secrets，不要提交到仓库或前端
+- 100 次/天是单航线、单次调用的计划值；多航线会按航线数增加调用。100 次/天也会产生约 100 条观测/天和约每天 100 次 Pages 部署（约 4 次/小时），日志与图表会明显变密
+- GitHub Actions 的定时触发是 best-effort，可能延迟或漏跑；`100 次/天` 是计划值，不是硬保证
 - 采集器不会自动从 FlyAI 回退到 Amadeus；provider 由 `FLIGHTLY_PROVIDER` 显式选择
 - 地图默认自动 fit 所有已映射航线；可拖动、用按钮或 `Ctrl + 滚轮` 探索，并随时重置；不支持双指捏合缩放
 - 没有机场坐标的 IATA 代码不会出现在地图上，但会保留在列表并给出提示

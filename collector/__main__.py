@@ -62,6 +62,8 @@ def _build_provider(environment: dict[str, str]) -> AmadeusClient | FlyAIClient:
             cli_path=environment.get("FLYAI_CLI", "flyai"),
             timeout=float(environment.get("FLIGHTLY_FLYAI_TIMEOUT", "90")),
             journey_type=environment.get("FLIGHTLY_FLYAI_JOURNEY_TYPE", "1"),
+            retry_attempts=int(environment.get("FLIGHTLY_FLYAI_ATTEMPTS", "3")),
+            retry_delay=float(environment.get("FLIGHTLY_FLYAI_RETRY_DELAY", "5")),
         )
     raise ValueError(f"Unknown FLIGHTLY_PROVIDER: {provider}")
 

@@ -71,8 +71,10 @@ def _flyai_offer(price: float) -> dict:
 
 class FakeFlyAI:
     fail = False
+    init_kwargs: dict | None = None
 
     def __init__(self, *args, **kwargs) -> None:
+        FakeFlyAI.init_kwargs = dict(kwargs)
         self.source = "fliggy_flyai"
 
     def search(self, route):
@@ -166,6 +168,7 @@ class CollectTests(unittest.TestCase):
 class FlyAIProviderTests(unittest.TestCase):
     def setUp(self) -> None:
         FakeFlyAI.fail = False
+        FakeFlyAI.init_kwargs = None
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         (self.root / "config").mkdir()
@@ -222,6 +225,18 @@ class FlyAIProviderTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("FLYAI_API_KEY", output)
         self.assertFalse((self.root / "data" / "latest.json").exists())
+
+    def test_flyai_retry_settings_come_from_environment(self) -> None:
+        self.env["FLIGHTLY_FLYAI_ATTEMPTS"] = "1"
+        self.env["FLIGHTLY_FLYAI_RETRY_DELAY"] = "0.25"
+
+        code, output = self._run_collect(self.env)
+
+        self.assertEqual(code, 0, output)
+        self.assertIsNotNone(FakeFlyAI.init_kwargs)
+        assert FakeFlyAI.init_kwargs is not None
+        self.assertEqual(FakeFlyAI.init_kwargs["retry_attempts"], 1)
+        self.assertEqual(FakeFlyAI.init_kwargs["retry_delay"], 0.25)
 
     def test_default_provider_is_flyai_and_requires_key(self) -> None:
         code, output = self._run_collect({})
