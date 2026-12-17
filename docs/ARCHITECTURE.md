@@ -21,7 +21,8 @@ FLIGHTLY 是一个单用户、配置驱动的机票价格观测图集。GitHub �
 config/routes.json
         │
         ▼
-GitHub Actions ──► collector ──► Amadeus Flight Offers Search
+GitHub Actions ──► collector ──► FlyAI CLI (Fliggy MCP, default)
+        │                 └─────► Amadeus Flight Offers Search (optional)
         │                            │
         │◄──────────── offers ───────┘
         │
@@ -52,7 +53,9 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | 单元 | 职责 | 不负责 |
 | --- | --- | --- |
 | `collector/config.py` | 校验输入配置 | 后台管理 |
-| `collector/amadeus.py` | API 调用、令牌、限流重试、报价规范化 | 存储、统计、UI |
+| `collector/__main__.py` | provider 选择、采集循环、运行摘要、数据落盘 | 具体 API 协议 |
+| `collector/flyai.py` | 调用 FlyAI CLI、构造参数、规范化飞猪报价 | 存储、统计、UI |
+| `collector/amadeus.py` | 可选 Amadeus API 调用、令牌、限流重试、报价规范化 | 存储、统计、UI |
 | `collector/analytics.py` | 从历史记录计算统计、过滤当前来源 | 抓取、渲染 |
 | `collector/alerts.py` | 目标价状态机 | 通知发送 |
 | `collector/notify.py` | 把未通知事件写成 GitHub Issue | 采集 |
@@ -70,7 +73,7 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 | `src/pages/` | 四个页面的阅读、编辑入口与状态展示 | 数据抓取 |
 | `scripts/build-map-data.py` | 从 OurAirports / Natural Earth 重建本地地图数据 | 运行时依赖 |
 
-采集器的 HTTP transport 可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
+Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
 
 ## 数据契约
 
@@ -112,15 +115,15 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 
 **`data/history/<routeId>.jsonl`**：每次成功采集一行。字段包括 `observationId`、`capturedAt`、`routeId`、`source`、`currency`、`price`、`flightId`、`offers`。相同观测 ID 不重复写入。
 
-仓库当前的数据状态：`routes.json` 有一条 TYN → FOC；`latest.json` 为 `pending`；`analytics.json` 没有统计或运行记录。没有真实观测时，页面不会绘制任何合成价格。
+仓库当前的数据状态：`routes.json` 有一条 TYN → FOC；`latest.json` 已有一条来自 `fliggy_flyai` 的观测（CNY 548.00）；`analytics.json` 有对应的 1 个样本和运行记录。没有真实观测时，页面不会绘制任何合成价格。
 
 ## 采集策略
 
 - 每天 4 次，支持手动触发
 - 每轮仅处理 `enabled: true` 航线
-- 每航线 `max=5`
-- token 单次运行复用；401 时刷新一次
-- 429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
+- provider 由 `FLIGHTLY_PROVIDER` 选择：`flyai`（默认）或 `amadeus`
+- 默认 FlyAI：每航线调用一次 `flyai search-flight`，默认 `journey-type=1`（直达/经停），按价格升序取最低价；当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱
+- 可选 Amadeus：每航线 `max=5`；token 单次运行复用；401 时刷新一次；429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
 - 失败线路保留旧数据；记录失败运行摘要
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
 - 没有 Git 差异就不提交
@@ -131,6 +134,7 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 
 来源通过 `source` 字段区分：
 
+- `fliggy_flyai`（飞猪 FlyAI，默认）
 - `amadeus_production`
 - `amadeus_test`
 - 任何 `mock` / `fixture` / `demo` 字符串会被归类为 `MOCK DATA`
@@ -272,21 +276,21 @@ GitHub Actions ──► collector ──► Amadeus Flight Offers Search
 ## 测试与验证
 
 - Python：`python -m unittest discover -s tests -v`
-  - 配置校验、API 规范化、限流重试
-  - 统计、提醒状态机、来源隔离
+  - 配置校验、FlyAI 参数 / 响应规范化、Amadeus 规范化与限流重试
+  - provider 选择、统计、提醒状态机、来源隔离
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
 - 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
-  - 状态 B：当前单条 TYN → FOC（pending）
+  - 状态 B：当前单条 TYN → FOC（1 条 FlyAI 观测）
   - 状态 C：本地 5 航线夹具，含历史、目标、暂停和最近采集失败
   - 跨区域夹具：跨太平洋、欧洲—美国、全球多洲；验证最小经度弧、投影旋转、世界视图回退
   - 地图标签 / 票价气泡碰撞、紧凑模式、控件不压标签、横向溢出
   - 拖动平移、按钮缩放、`Ctrl + 滚轮`、重置、视口限制、离屏标签 / 气泡过滤
   - Hover 卡、航线档案抽屉、目标编辑、暂停、删除、重置
   - 导入 JSON 校验、导出下载、Settings 刷新、语言切换、404、错误屏
-- 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 只保留当前单条 pending 航线。
+- 夹具和验证截图只放在本地 / `docs/screenshots` 中，供设计验收；夹具价格不会进入仓库 `data/`。仓库 `data/` 保留当前 TYN → FOC 的真实 FlyAI 观测。
 
 ## 升级触发条件
 

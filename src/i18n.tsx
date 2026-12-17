@@ -60,6 +60,7 @@ const zh: Record<string, string> = {
   "No source": "无来源",
   "Amadeus test environment": "Amadeus 测试环境",
   "Amadeus production": "Amadeus 生产环境",
+  "Fliggy FlyAI": "飞猪 FlyAI",
   "Mock / fixture source": "Mock / 测试夹具来源",
   "Source attached to the latest observation for this route.":
     "该航线最近一次观测的数据来源。",

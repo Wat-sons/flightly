@@ -6,7 +6,7 @@
 
 它不是商业机票搜索平台，也不是后台管理系统。界面以一张可交互的航线图为核心：你的航线网络、机场节点、观测票价和价格轨迹都在同一张图上。数据来自定时采集器，图表只使用已存储的真实观测；没有观测时，页面保持安静的空状态，不生成假航线或假价格。
 
-- 数据采集：Python 3.12 标准库 + Amadeus 官方 Flight Offers Search API
+- 数据采集：Python 3.12 标准库 + 飞猪 FlyAI 官方 MCP/CLI（默认）；Amadeus 官方 Flight Offers Search 为可选备用 provider
 - 定时任务：GitHub Actions
 - 数据：Git 仓库内的 JSON / JSONL
 - 前端：React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide React
@@ -16,7 +16,7 @@
 
 没有数据库、Redis、Celery、FastAPI、用户注册、登录、RBAC、微服务或独立服务器。浏览器中没有 GitHub Token。
 
-> **当前仓库状态。** `config/routes.json` 只保留一条监控航线：**太原 TYN → 福州 FOC，2027-01-23**，单程，1 人，经济舱，CNY，`enabled: true`，`targetPrice: null`。`data/latest.json` 里是 `pending`，`data/analytics.json` 还没有统计和观测。在配置 Amadeus 凭据并完成首轮采集前，页面会显示「等待首次采集」，不会出现任何真实或虚构票价。
+> **当前仓库状态。** `config/routes.json` 只保留一条监控航线：**太原 TYN → 福州 FOC，2027-01-23**，单程，1 人，经济舱，CNY，`enabled: true`，`targetPrice: null`。`data/latest.json` 已有一条来自 **飞猪 FlyAI** 的真实观测：**CNY 548.00**（2026-12-17T12:34:58Z，北京时间 20:34；MU6249 太原 17:40 → 福州 20:10 直飞）。`data/analytics.json` 有 1 个样本，尚未设置目标价提醒。
 
 ---
 
@@ -177,10 +177,12 @@
 1. 创建 GitHub 仓库，推送本项目，使用 `main` 分支。
 2. 进入 `Settings → Pages`，将 Source 设为 **GitHub Actions**。
 3. 在 `Settings → Secrets and variables → Actions` 中添加 Secrets：
-   - `AMADEUS_CLIENT_ID`
-   - `AMADEUS_CLIENT_SECRET`
+   - `FLYAI_API_KEY`（默认 FlyAI 采集器必需；在 [飞猪 AI 开放平台](https://flyai.open.fliggy.com/) 创建）
+   - `AMADEUS_CLIENT_ID` / `AMADEUS_CLIENT_SECRET`（仅当改用 Amadeus provider 时需要）
 4. 添加 Repository Variables：
-   - `AMADEUS_ENV`：`test`（默认）或 `production`
+   - `FLIGHTLY_PROVIDER`（可选）：`flyai`（默认）或 `amadeus`
+   - `FLIGHTLY_FLYAI_JOURNEY_TYPE`（可选）：`1` 直达/经停（默认）、`2` 中转、`all` 不筛
+   - `AMADEUS_ENV`（仅 Amadeus）：`test`（默认）或 `production`
    - `FLIGHTLY_APP_URL`（可选）：用于 Issue 里的页面链接
 5. 在 `Settings → Actions → General` 中确认 Workflow permissions 允许读写。
 6. 开启仓库 **Issues**，价格提醒以 Issue 形式投递。
@@ -217,10 +219,11 @@ https://<owner>.github.io/<repo>/
 
 ### 测试数据与真实数据
 
+- 默认 FlyAI 结果标记为 `fliggy_flyai`，页面显示 `PRODUCTION FEED`，详情页和图表显示 **飞猪 FlyAI**；数据来自飞猪官方 MCP 返回的 `ticketPrice`。
 - Amadeus 测试环境结果标记为 `amadeus_test`，页面显示 `SANDBOX FEED` 提示，明确不是实时零售票价。
 - 生产环境标记为 `amadeus_production`，显示生产环境数据源。
 - 任何 `mock` / `fixture` / `demo` 来源都会标记为 `MOCK DATA` 并显示提示条。
-- 要让页面出现真实票价，需要配置 Amadeus 凭据、将 `AMADEUS_ENV` 设为 `production` 并成功运行一次采集。
+- 要让页面出现真实票价，默认配置 `FLYAI_API_KEY` 并成功运行一次采集；如果改用 Amadeus，则配置 Amadeus 凭据、将 `AMADEUS_ENV` 设为 `production` 并运行采集。
 - 切换来源后，旧的 `history/<routeId>.jsonl` 仍保留用于审计，但前端图表、统计和日志只使用当前来源。
 
 ---
@@ -287,14 +290,14 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 ## 采集行为
 
 - 每轮只处理 `enabled: true` 的航线
-- 每航线一次 Flight Offers Search 请求，最多返回 5 个最低价报价
-- Access token 在单次运行内复用
-- HTTP 429 / 5xx 使用 `Retry-After` 或指数退避重试
+- 默认使用 FlyAI：每航线调用一次 `flyai search-flight`，默认只查直达/经停，按价格升序取最低价；`ticketPrice` 写入当前观测和报价列表
+- FlyAI 当前要求 1 名乘客、CNY、经济舱/商务舱/头等舱；不支持成人以外的乘客类型、多乘客或其他币种，配置不满足时会明确失败
+- 可选使用 Amadeus：每航线一次 Flight Offers Search 请求，最多返回 5 个最低价报价；Access token 在单次运行内复用；HTTP 429 / 5xx 使用 `Retry-After` 或指数退避重试
 - 单条失败保留该航线最后一次成功数据
 - 全部失败时记录失败运行摘要，工作流失败，但不清空旧报价
 - 成功时追加观测、重新计算统计、更新最新价和提醒状态
 - `data/` 有差异才提交 Git；无差异不制造空提交
-- 不使用虚构票价；唯一写入的价格来自 Amadeus 实际响应
+- 不使用虚构票价；唯一写入的价格来自 FlyAI 或 Amadeus 的实际响应
 
 ---
 
@@ -306,11 +309,24 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、API 规范化、限流重试、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案。
+当前测试覆盖配置校验、FlyAI 命令与响应规范化、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、失败保留、运行摘要、存储去重和通知文案（共 38 项）。
 
-需要凭证时：
+需要凭证时（FlyAI 默认）：
 
 ```powershell
+$env:FLIGHTLY_PROVIDER = "flyai"
+$env:FLYAI_API_KEY = "..."
+# 本地若没有全局安装 CLI，可指向本地安装位置：
+$env:FLYAI_CLI = "C:\path\to\flyai.cmd"
+python -m collector
+```
+
+FlyAI CLI 由采集 workflow 通过 `npm install -g @fly-ai/flyai-cli@1.0.16` 安装（需要 Node.js 18+；Actions 使用 Node 22）。测试本身不需要 API Key 或网络。
+
+可选使用 Amadeus：
+
+```powershell
+$env:FLIGHTLY_PROVIDER = "amadeus"
 $env:AMADEUS_CLIENT_ID = "..."
 $env:AMADEUS_CLIENT_SECRET = "..."
 $env:AMADEUS_ENV = "test"
@@ -353,6 +369,8 @@ GitHub Actions 的 Ubuntu 环境不受此问题影响。
 - **Natural Earth** — 公共领域（public domain）；世界边界数据
 - **world-atlas** — ISC；用于提取 110m 国家 TopoJSON
 - **OurAirports** — 公共领域（public domain）；机场坐标和城市名
+- **飞猪 FlyAI** — 飞猪官方 AI 开放平台（MCP/CLI）；实时航班与票价，仅用于个人观测，遵循平台条款
+- **Amadeus** — Flight Offers Search API；可选采集 provider
 - 字体由 **Fontsource** 分发，Manrope / Inter / IBM Plex Mono 均使用 SIL Open Font License
 
 ---
@@ -372,7 +390,7 @@ Build command: npm run build
 Output directory: dist
 ```
 
-采集仍然在 GitHub Actions 中执行，Vercel 不保存任何 Amadeus 密钥。
+采集仍然在 GitHub Actions 中执行，Vercel 不保存任何 FlyAI / Amadeus 密钥。
 
 ---
 
@@ -386,7 +404,7 @@ Output directory: dist
 - 提醒事件和 GitHub Issue
 - 构建后的静态页面
 
-不要把姓名、护照号、订单号写进 `label`。`config/routes.json` 不应包含 API 凭证；API Key 只放在 GitHub Secrets。
+不要把姓名、护照号、订单号写进 `label`。`config/routes.json` 不应包含 API 凭证；FlyAI / Amadeus API Key 只放在 GitHub Secrets。
 
 浏览器没有 GitHub Token，也不能直接写仓库。不要尝试让静态前端用 GitHub Token 读取私有仓库。如果确实需要私密数据，可使用 Vercel Deployment Protection 等平台级访问控制，或另设受保护的访问层。
 
@@ -397,7 +415,7 @@ Output directory: dist
 使用真实构建产物在 Chrome 中验收了三种数据状态和多个宽度（1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320）：
 
 - **状态 A**：0 条航线 —— 世界地图 + 空状态 CTA + 三步说明
-- **状态 B**：当前仓库的 1 条航线（TYN → FOC，等待首轮采集）
+- **状态 B**：当前仓库的 1 条航线（TYN → FOC，有 1 条 FlyAI 真实观测）
 - **状态 C**：本地夹具 5 条航线 / 5 条历史序列（含暂停航线和最近采集失败），仅用于设计和交互验证，**夹具数据未提交到仓库**
 - **跨区域夹具**：跨太平洋（TYN → SFO、NRT → LAX）、欧洲—美国、全球多洲，用于验证最小经度弧、投影旋转和世界视图回退；同样未提交夹具数据
 
@@ -407,9 +425,13 @@ Output directory: dist
 
 ## 已知边界
 
-- 查询按成人乘客处理；儿童、婴儿、多城市、灵活日期不在范围内
+- 查询按成人乘客处理；默认 FlyAI 只支持 1 名乘客，儿童、婴儿、多乘客、多城市、灵活日期不在范围内
 - 价格是观测时点的报价，不代表实时可订或当前库存
-- 当前部署没有可用的 Amadeus 凭据，因此 TYN → FOC 尚未产生真实观测；页面保持等待状态
+- 默认 FlyAI provider 当前只支持 1 名乘客、CNY、经济舱/商务舱/头等舱；其他配置需要改用 Amadeus
+- FlyAI 默认只查直达/经停；如需把中转票纳入最低价，设置 `FLIGHTLY_FLYAI_JOURNEY_TYPE=all`
+- 当前 TYN → FOC 的当前观测价来自飞猪 `ticketPrice`，最终支付价、税费和优惠以飞猪结算页为准
+- FlyAI 的免费额度、配额和接口条款可能调整；Key 只放在 GitHub Secrets，不要提交到仓库或前端
+- 采集器不会自动从 FlyAI 回退到 Amadeus；provider 由 `FLIGHTLY_PROVIDER` 显式选择
 - 地图默认自动 fit 所有已映射航线；可拖动、用按钮或 `Ctrl + 滚轮` 探索，并随时重置；不支持双指捏合缩放
 - 没有机场坐标的 IATA 代码不会出现在地图上，但会保留在列表并给出提示
 - 地图窄屏模式隐藏价格气泡，只显示三字码标签；价格在列表和图表中完整保留

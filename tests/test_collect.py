@@ -3,15 +3,19 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
 from collector import __main__ as collect_main
 from collector.amadeus import AmadeusError
+from collector.flyai import FlyAIError
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CREDENTIALS = {
+    "FLIGHTLY_PROVIDER": "amadeus",
     "AMADEUS_CLIENT_ID": "test-id",
     "AMADEUS_CLIENT_SECRET": "test-secret",
     "AMADEUS_ENV": "test",
@@ -55,6 +59,26 @@ class FakeAmadeus:
         if self.fail:
             raise AmadeusError("simulated API outage")
         return [_offer(3900.0)]
+
+
+def _flyai_offer(price: float) -> dict:
+    return {
+        "flightId": "MU6249:TYN-FOC:2027-01-23 17:40:00",
+        "price": price,
+        "currency": "CNY",
+    }
+
+
+class FakeFlyAI:
+    fail = False
+
+    def __init__(self, *args, **kwargs) -> None:
+        self.source = "fliggy_flyai"
+
+    def search(self, route):
+        if self.fail:
+            raise FlyAIError("simulated FlyAI outage")
+        return [_flyai_offer(548.0)]
 
 
 class CollectTests(unittest.TestCase):
@@ -137,6 +161,99 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(len(after_analytics["runs"]), 2)
         self.assertFalse(after_analytics["runs"][-1]["complete"])
         self.assertEqual(after_analytics["runs"][-1]["failureCount"], 1)
+
+
+class FlyAIProviderTests(unittest.TestCase):
+    def setUp(self) -> None:
+        FakeFlyAI.fail = False
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        (self.root / "config").mkdir()
+        routes = json.loads((ROOT / "config" / "routes.json").read_text(encoding="utf-8"))
+        routes[0]["enabled"] = True
+        self.route_id = routes[0]["id"]
+        (self.root / "config" / "routes.json").write_text(
+            json.dumps(routes), encoding="utf-8"
+        )
+        self.env = {
+            "FLIGHTLY_PROVIDER": "flyai",
+            "FLYAI_API_KEY": "test-key",
+        }
+        self.patch = patch.object(collect_main, "ROOT", self.root)
+        self.flyai_patch = patch.object(collect_main, "FlyAIClient", FakeFlyAI)
+        self.patch.start()
+        self.flyai_patch.start()
+
+    def tearDown(self) -> None:
+        self.flyai_patch.stop()
+        self.patch.stop()
+        self.temporary.cleanup()
+
+    def _run_collect(self, env: dict[str, str]):
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = collect_main.collect(env=env, now="2026-12-01T00:00:00Z")
+        return code, output.getvalue()
+
+    def test_flyai_provider_is_selected_and_records_fliggy_source(self) -> None:
+        code, output = self._run_collect(self.env)
+
+        self.assertEqual(code, 0, output)
+        data = self.root / "data"
+        latest = json.loads((data / "latest.json").read_text(encoding="utf-8"))
+        self.assertEqual(latest["routes"][0]["status"], "observed")
+        self.assertEqual(latest["routes"][0]["source"], "fliggy_flyai")
+        self.assertEqual(latest["routes"][0]["currentPrice"], 548.0)
+        self.assertEqual(latest["routes"][0]["offers"][0]["source"], "fliggy_flyai")
+        history = (
+            data / "history" / f"{self.route_id}.jsonl"
+        ).read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(history), 1)
+        record = json.loads(history[0])
+        self.assertEqual(record["source"], "fliggy_flyai")
+        self.assertEqual(record["price"], 548.0)
+        analytics = json.loads((data / "analytics.json").read_text(encoding="utf-8"))
+        self.assertEqual(analytics["runs"][0]["source"], "fliggy_flyai")
+        self.assertEqual(analytics["routes"][0]["sampleCount"], 1)
+
+    def test_flyai_provider_requires_api_key(self) -> None:
+        code, output = self._run_collect({"FLIGHTLY_PROVIDER": "flyai"})
+
+        self.assertEqual(code, 2)
+        self.assertIn("FLYAI_API_KEY", output)
+        self.assertFalse((self.root / "data" / "latest.json").exists())
+
+    def test_default_provider_is_flyai_and_requires_key(self) -> None:
+        code, output = self._run_collect({})
+
+        self.assertEqual(code, 2)
+        self.assertIn("FLYAI_API_KEY", output)
+        self.assertFalse((self.root / "data" / "latest.json").exists())
+
+    def test_unknown_provider_is_rejected(self) -> None:
+        code, output = self._run_collect({"FLIGHTLY_PROVIDER": "unknown"})
+
+        self.assertEqual(code, 2)
+        self.assertIn("FLIGHTLY_PROVIDER", output)
+        self.assertFalse((self.root / "data" / "latest.json").exists())
+
+    def test_flyai_search_failure_keeps_last_data(self) -> None:
+        code, output = self._run_collect(self.env)
+        self.assertEqual(code, 0, output)
+        data = self.root / "data"
+        before_latest = (data / "latest.json").read_text(encoding="utf-8")
+        FakeFlyAI.fail = True
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = collect_main.collect(
+                env=self.env, now="2026-12-02T00:00:00Z"
+            )
+
+        self.assertEqual(code, 1)
+        self.assertEqual((data / "latest.json").read_text(encoding="utf-8"), before_latest)
+        analytics = json.loads((data / "analytics.json").read_text(encoding="utf-8"))
+        self.assertFalse(analytics["runs"][-1]["complete"])
+        self.assertEqual(analytics["runs"][-1]["failureCount"], 1)
 
 
 if __name__ == "__main__":

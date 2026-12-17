@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      FLIGHTLY_PROVIDER: ${{ vars.FLIGHTLY_PROVIDER || 'flyai' }}
+      FLYAI_API_KEY: ${{ secrets.FLYAI_API_KEY }}
+      FLIGHTLY_FLYAI_JOURNEY_TYPE: ${{ vars.FLIGHTLY_FLYAI_JOURNEY_TYPE || '1' }}
+      FLIGHTLY_FLYAI_TIMEOUT: "90"
       AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
       AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
       AMADEUS_ENV: ${{ vars.AMADEUS_ENV || 'test' }}
@@ -35,6 +39,14 @@ jobs:
 
       - name: Run collector tests
         run: python -m unittest discover -s tests -v
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FlyAI CLI
+        run: npm install -g @fly-ai/flyai-cli@1.0.16
 
       - name: Collect enabled routes
         id: collect

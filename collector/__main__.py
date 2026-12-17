@@ -16,6 +16,7 @@ from .analytics import (
     select_history_for_current_sources,
 )
 from .config import ConfigError, Route, load_routes
+from .flyai import FlyAIClient, FlyAIError
 from .store import (
     append_history,
     load_json,
@@ -27,6 +28,42 @@ from .store import (
 ROOT = Path(__file__).resolve().parent.parent
 LOGGER = logging.getLogger("flightly")
 OBSERVATION_LIMIT = 5
+
+
+def _build_provider(environment: dict[str, str]) -> AmadeusClient | FlyAIClient:
+    provider = (
+        environment.get("FLIGHTLY_PROVIDER", "flyai").strip().lower()
+        or "flyai"
+    )
+    if provider == "amadeus":
+        client_id = environment.get("AMADEUS_CLIENT_ID", "").strip()
+        client_secret = environment.get("AMADEUS_CLIENT_SECRET", "").strip()
+        amadeus_env = environment.get("AMADEUS_ENV", "test").strip().lower()
+        if not client_id or not client_secret:
+            raise ValueError(
+                "Missing Amadeus API credentials "
+                "(AMADEUS_CLIENT_ID / AMADEUS_CLIENT_SECRET)"
+            )
+        return AmadeusClient(
+            client_id,
+            client_secret,
+            environment=amadeus_env,
+            timeout=float(environment.get("FLIGHTLY_HTTP_TIMEOUT", "20")),
+        )
+    if provider in {"flyai", "fliggy", "fliggy_flyai"}:
+        api_key = environment.get("FLYAI_API_KEY", "").strip()
+        if not api_key:
+            raise ValueError(
+                "FLYAI_API_KEY is missing; add it to GitHub Secrets or your "
+                "local environment"
+            )
+        return FlyAIClient(
+            api_key,
+            cli_path=environment.get("FLYAI_CLI", "flyai"),
+            timeout=float(environment.get("FLIGHTLY_FLYAI_TIMEOUT", "90")),
+            journey_type=environment.get("FLIGHTLY_FLYAI_JOURNEY_TYPE", "1"),
+        )
+    raise ValueError(f"Unknown FLIGHTLY_PROVIDER: {provider}")
 
 
 def utc_now() -> str:
@@ -176,26 +213,13 @@ def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
     history_records_by_route: dict[str, list[dict[str, Any]]] = {}
     latest_by_id: dict[str, dict[str, Any]] = {}
 
-    client: AmadeusClient | None = None
+    client: AmadeusClient | FlyAIClient | None = None
     if enabled_routes:
-        client_id = environment.get("AMADEUS_CLIENT_ID", "")
-        client_secret = environment.get("AMADEUS_CLIENT_SECRET", "")
-        amadeus_env = environment.get("AMADEUS_ENV", "test").strip().lower()
-        if not client_id or not client_secret:
-            LOGGER.error(
-                "Enabled routes exist, but AMADEUS_CLIENT_ID / AMADEUS_CLIENT_SECRET are missing."
-            )
-            print("::error title=FLIGHTLY credentials::Missing Amadeus API credentials")
-            return 2
         try:
-            client = AmadeusClient(
-                client_id,
-                client_secret,
-                environment=amadeus_env,
-                timeout=float(environment.get("FLIGHTLY_HTTP_TIMEOUT", "20")),
-            )
-        except (AmadeusError, ValueError) as exc:
+            client = _build_provider(environment)
+        except (AmadeusError, FlyAIError, ValueError) as exc:
             LOGGER.error("Could not initialise collector: %s", exc)
+            print(f"::error title=FLIGHTLY provider::{exc}")
             return 2
 
     for route in enabled_routes:
@@ -203,7 +227,7 @@ def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
         try:
             offers = client.search(route)
             if not offers:
-                raise AmadeusError("the API returned no bookable offers")
+                raise ValueError("the API returned no bookable offers")
             offers = _replace_offer_source(offers, client.source)
             lowest = offers[0]
             snapshot = {
@@ -241,7 +265,7 @@ def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
                 lowest["price"],
                 client.source,
             )
-        except (AmadeusError, ValueError) as exc:
+        except (AmadeusError, FlyAIError, ValueError) as exc:
             failures.append((route, str(exc)))
             LOGGER.warning("%s: collection failed: %s", route.id, exc)
             print(

@@ -209,7 +209,7 @@ export function classifySource(source: string | null | undefined): SourceKind {
   if (/(sandbox|test)/.test(normalized)) {
     return "sandbox";
   }
-  if (/(production|prod\b|amadeus)/.test(normalized)) {
+  if (/(production|prod\b|amadeus|fliggy|flyai)/.test(normalized)) {
     return "production";
   }
   return "unknown";
@@ -224,6 +224,9 @@ export function sourceName(source: string | null | undefined): string {
   }
   if (source === "amadeus_production") {
     return "Amadeus production";
+  }
+  if (source === "fliggy_flyai") {
+    return "Fliggy FlyAI";
   }
   if (classifySource(source) === "mock") {
     return "Mock / fixture source";
