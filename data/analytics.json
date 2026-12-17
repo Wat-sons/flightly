@@ -620,6 +620,19 @@
       ],
       "failedRouteIds": [],
       "complete": true
+    },
+    {
+      "id": "run-f82cddc0d8ee",
+      "at": "2026-12-17T22:31:08Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
     }
   ]
 }
