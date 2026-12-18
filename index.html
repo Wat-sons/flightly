@@ -13,9 +13,745 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23183344'/%3E%3Cpath d='M13 44 C 22 16, 44 14, 51 40' fill='none' stroke='%23EC674F' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='44' r='5' fill='%23F7FAF9'/%3E%3Ccircle cx='51' cy='40' r='5' fill='%233D8985'/%3E%3Ccircle cx='34' cy='20' r='2.5' fill='%23D8B35E'/%3E%3C/svg%3E"
     />
     <title>FLIGHTLY — AERIAL</title>
+    <style>
+      /* ------------------------------------------------------------------
+         Boot stage. It lives in the HTML document (not in React) so it can
+         paint from the very first byte, while the JS/CSS bundle downloads and
+         the real ledger files load. React dismisses it only after the data
+         render is ready. No fake progress, no percentages.
+         ------------------------------------------------------------------ */
+      :root {
+        --boot-ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+        --boot-route-ease: cubic-bezier(0.32, 0.06, 0.16, 1);
+      }
+
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        overflow: hidden auto;
+        background-color: #e9f0ef;
+        color: #183344;
+        font-family: "Manrope", ui-sans-serif, system-ui, "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        transition: opacity 280ms ease, visibility 0s linear 0s;
+      }
+
+      #boot-splash.boot-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 280ms ease, visibility 0s linear 280ms;
+      }
+
+      #boot-splash.boot-hidden-instant {
+        transition: none !important;
+      }
+
+      #boot-splash.boot-hidden .boot-dot,
+      #boot-splash.boot-hidden .boot-file,
+      #boot-splash.boot-hidden .boot-file-trace::after,
+      #boot-splash.boot-hidden .boot-route-path,
+      #boot-splash.boot-hidden .boot-ring,
+      #boot-splash.boot-hidden .boot-plane,
+      #boot-splash.boot-hidden .boot-scan-line {
+        animation-play-state: paused !important;
+      }
+
+      #boot-splash.boot-paused .boot-dot,
+      #boot-splash.boot-paused .boot-file,
+      #boot-splash.boot-paused .boot-file-trace::after,
+      #boot-splash.boot-paused .boot-route-path,
+      #boot-splash.boot-paused .boot-ring,
+      #boot-splash.boot-paused .boot-plane,
+      #boot-splash.boot-paused .boot-scan-line {
+        animation-play-state: paused !important;
+      }
+
+      .boot-atmosphere {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(rgba(24, 51, 68, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(24, 51, 68, 0.045) 1px, transparent 1px),
+          radial-gradient(circle at 80% 28%, rgba(255, 255, 255, 0.72), transparent 38%),
+          radial-gradient(circle at 8% 92%, rgba(61, 137, 133, 0.09), transparent 36%);
+        background-size: 64px 64px, 64px 64px, 100% 100%, 100% 100%;
+        -webkit-mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+      }
+
+      .boot-shell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1240px;
+        min-height: 100%;
+        margin: 0 auto;
+        padding: clamp(20px, 2.6vw, 32px);
+        box-sizing: border-box;
+      }
+
+      .boot-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .boot-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .boot-mark {
+        flex: none;
+        width: 40px;
+        height: 40px;
+      }
+
+      .boot-wordmark {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        line-height: 1.1;
+      }
+
+      .boot-sub {
+        margin: 4px 0 0;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 7px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #71848a;
+      }
+
+      .boot-status {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 8px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #71848a;
+        text-align: right;
+      }
+
+      .boot-dot {
+        display: inline-block;
+        flex: none;
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: #d8b35e;
+        box-shadow: 0 0 0 3px rgba(216, 179, 94, 0.14);
+        animation: boot-pulse 1.8s ease-in-out infinite;
+      }
+
+      .boot-reduced-note {
+        display: none;
+        align-items: center;
+        padding: 3px 8px;
+        border: 1px solid rgba(236, 103, 79, 0.32);
+        border-radius: 999px;
+        background: rgba(236, 103, 79, 0.08);
+        color: #ec674f;
+        font-size: 7px;
+        letter-spacing: 0.1em;
+      }
+
+      html.boot-reduced .boot-reduced-note {
+        display: inline-flex;
+      }
+
+      /* Language is resolved in <head> so the first painted frame already
+         uses the stored language instead of flashing English first. */
+      .boot-lang-zh {
+        display: none;
+      }
+
+      html[data-boot-lang="zh"] .boot-lang-en {
+        display: none;
+      }
+
+      html[data-boot-lang="zh"] .boot-lang-zh {
+        display: inline;
+      }
+
+      .boot-main {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        align-items: center;
+        gap: clamp(28px, 4vw, 56px);
+        padding: 40px 0 32px;
+      }
+
+      .boot-copy {
+        min-width: 0;
+      }
+
+      .boot-eyebrow {
+        margin: 0;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #ec674f;
+      }
+
+      .boot-title {
+        margin: 16px 0 0;
+        max-width: 500px;
+        font-size: clamp(36px, 4.4vw, 56px);
+        font-weight: 600;
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+      }
+
+      .boot-lead {
+        margin: 18px 0 0;
+        max-width: 420px;
+        font-family: "Inter", "PingFang SC", "Microsoft YaHei", ui-sans-serif,
+          system-ui, sans-serif;
+        font-size: 13px;
+        line-height: 1.7;
+        color: rgba(24, 51, 68, 0.72);
+      }
+
+      .boot-reading {
+        margin-top: 32px;
+      }
+
+      .boot-reading-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 8px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #71848a;
+      }
+
+      .boot-files {
+        max-width: 380px;
+        margin-top: 12px;
+      }
+
+      .boot-file {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(24, 51, 68, 0.1);
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(24, 51, 68, 0.78);
+        animation: boot-file-in 440ms var(--boot-ease) both;
+        animation-delay: calc(120ms + var(--i, 0) * 70ms);
+      }
+
+      .boot-file-num {
+        color: #ec674f;
+        font-size: 8px;
+      }
+
+      .boot-file-trace {
+        position: relative;
+        flex: none;
+        width: 40px;
+        height: 1px;
+        margin-left: auto;
+        overflow: hidden;
+        background: rgba(24, 51, 68, 0.1);
+      }
+
+      .boot-file-trace::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(236, 103, 79, 0.7), transparent);
+        animation: boot-trace 2.4s ease-in-out infinite;
+        animation-delay: calc(var(--i, 0) * 160ms);
+      }
+
+      .boot-visual {
+        min-width: 0;
+      }
+
+      .boot-plate {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(16px, 2vw, 28px);
+        border: 1px solid rgba(24, 51, 68, 0.1);
+        border-radius: 28px;
+        background-color: #d8e7e8;
+        background-image: radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.58), transparent 34%),
+          radial-gradient(circle at 86% 82%, rgba(61, 137, 133, 0.1), transparent 40%);
+        box-shadow: 0 28px 70px -52px rgba(24, 51, 68, 0.55);
+      }
+
+      .boot-plate-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 8px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #71848a;
+      }
+
+      .boot-plate svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: 8px;
+      }
+
+      .boot-route-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: boot-route-cycle 2s var(--boot-route-ease) 0.2s infinite both;
+      }
+
+      .boot-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: boot-ring 2s ease-out infinite both;
+      }
+
+      .boot-plane {
+        animation: boot-plane-cycle 2s linear 0.2s infinite both;
+      }
+
+      .boot-scan {
+        position: relative;
+        height: 1px;
+        margin-top: 8px;
+        overflow: hidden;
+        background: rgba(24, 51, 68, 0.08);
+      }
+
+      .boot-scan-line {
+        display: block;
+        width: 30%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #ec674f, transparent);
+        animation: boot-scan 2.5s ease-in-out infinite;
+      }
+
+      .boot-plate-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-top: 16px;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 8px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(24, 51, 68, 0.72);
+      }
+
+      .boot-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(24, 51, 68, 0.1);
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 8px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #71848a;
+      }
+
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          opacity: 0.4;
+          transform: scale(0.85);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes boot-file-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes boot-trace {
+        0% {
+          transform: translateX(-140%);
+        }
+        100% {
+          transform: translateX(430%);
+        }
+      }
+
+      @keyframes boot-route-cycle {
+        0% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+        8% {
+          opacity: 1;
+        }
+        60% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+        86% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+        100% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+      }
+
+      @keyframes boot-ring {
+        0%,
+        64% {
+          opacity: 0;
+          transform: scale(0.65);
+        }
+        68% {
+          opacity: 0.35;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(2.1);
+        }
+      }
+
+      @keyframes boot-plane-cycle {
+        0% {
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        86% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes boot-scan {
+        0% {
+          transform: translateX(-140%);
+        }
+        100% {
+          transform: translateX(430%);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .boot-main {
+          grid-template-columns: minmax(0, 1fr);
+          align-items: start;
+          gap: 24px;
+          padding: 28px 0 24px;
+        }
+
+        .boot-title {
+          max-width: 560px;
+          font-size: clamp(32px, 7.6vw, 42px);
+        }
+
+        .boot-lead {
+          max-width: 520px;
+        }
+
+        .boot-files {
+          max-width: none;
+        }
+
+        .boot-plate {
+          border-radius: 22px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .boot-sub {
+          display: none;
+        }
+
+        .boot-main {
+          padding: 22px 0 18px;
+        }
+
+        .boot-title {
+          margin-top: 12px;
+          font-size: 34px;
+        }
+
+        .boot-lead {
+          margin-top: 12px;
+          font-size: 12px;
+        }
+
+        .boot-reading {
+          margin-top: 22px;
+        }
+
+        .boot-file {
+          padding: 8px 0;
+          font-size: 8px;
+        }
+
+        .boot-plate-top {
+          font-size: 7px;
+        }
+
+        .boot-footer {
+          font-size: 7px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html:not(.boot-force-motion) .boot-dot,
+        html:not(.boot-force-motion) .boot-file,
+        html:not(.boot-force-motion) .boot-route-path,
+        html:not(.boot-force-motion) .boot-ring,
+        html:not(.boot-force-motion) .boot-plane,
+        html:not(.boot-force-motion) .boot-scan-line {
+          animation: none !important;
+        }
+
+        html:not(.boot-force-motion) .boot-file-trace::after {
+          display: none !important;
+        }
+
+        html:not(.boot-force-motion) .boot-plane,
+        html:not(.boot-force-motion) .boot-ring,
+        html:not(.boot-force-motion) .boot-scan-line {
+          display: none !important;
+        }
+
+        html:not(.boot-force-motion) .boot-route-path {
+          opacity: 1 !important;
+          stroke-dashoffset: 0 !important;
+        }
+
+        html:not(.boot-force-motion) .boot-file,
+        html:not(.boot-force-motion) .boot-dot {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+
+        html:not(.boot-force-motion) #boot-splash,
+        html:not(.boot-force-motion) #boot-splash.boot-hidden {
+          transition: none !important;
+        }
+      }
+    </style>
+    <script>
+      /* Resolve language and motion preference before the body is parsed so
+         the very first paint already reflects them. The boot stage itself
+         still runs without React or the JS bundle. */
+      (function () {
+        var root = document.documentElement;
+        var lang = "en";
+        try {
+          var stored = window.localStorage.getItem("flightly.language");
+          lang = stored === "zh" || stored === "en"
+            ? stored
+            : (navigator.language || "").toLowerCase().indexOf("zh") === 0
+              ? "zh"
+              : "en";
+        } catch (error) {
+          lang = (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+        }
+        root.lang = lang === "zh" ? "zh-CN" : "en";
+        root.setAttribute("data-boot-lang", lang);
+
+        var systemReduced = false;
+        try {
+          systemReduced = !!(
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          );
+        } catch (error) {
+          systemReduced = false;
+        }
+        var overridePlay = false;
+        try {
+          overridePlay = window.localStorage.getItem("flightly.motionOverride") === "play";
+        } catch (error) {
+          overridePlay = false;
+        }
+        var effectiveReduced = systemReduced && !overridePlay;
+        if (overridePlay) root.classList.add("boot-force-motion");
+        if (effectiveReduced) root.classList.add("boot-reduced");
+        window.__flightlyBootEffectiveReduced = effectiveReduced;
+      })();
+    </script>
   </head>
   <body>
+    <!-- Static boot stage: paints before the JS bundle runs. -->
+    <div id="boot-splash" role="status" aria-live="polite">
+      <div class="boot-atmosphere" aria-hidden="true"></div>
+      <div class="boot-shell">
+        <header class="boot-header">
+          <div class="boot-brand">
+            <svg class="boot-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <circle cx="20" cy="20" r="18.25" stroke="#183344" stroke-opacity="0.18" stroke-width="1" />
+              <path d="M8.3 26.2C12.6 11.2 27.4 8.4 32 23.2" stroke="#EC674F" stroke-width="2.3" stroke-linecap="round" />
+              <circle cx="8.3" cy="26.2" r="3" fill="#183344" />
+              <circle cx="32" cy="23.2" r="3" fill="#3D8985" />
+              <circle cx="21.6" cy="14.7" r="1.35" fill="#D8B35E" />
+            </svg>
+            <div>
+              <p class="boot-wordmark">FLIGHTLY</p>
+              <p class="boot-sub">AERIAL / PERSONAL FLIGHT TRACKER</p>
+            </div>
+          </div>
+          <div class="boot-status">
+            <span class="boot-dot" aria-hidden="true"></span>
+            <span><span class="boot-lang-en">ATLAS BOOT</span><span class="boot-lang-zh">图集启动</span></span>
+            <span class="boot-reduced-note"><span class="boot-lang-en">REDUCED MOTION</span><span class="boot-lang-zh">减少动态效果</span></span>
+          </div>
+        </header>
+
+        <main class="boot-main">
+          <div class="boot-copy">
+            <p class="boot-eyebrow"><span class="boot-lang-en">DRAWING YOUR ATLAS</span><span class="boot-lang-zh">正在绘制图集</span></p>
+            <h1 class="boot-title"><span class="boot-lang-en">Connecting to fare data.</span><span class="boot-lang-zh">正在连接票价数据。</span></h1>
+            <p class="boot-lead"><span class="boot-lang-en">The map will appear as soon as the latest route and observation files are loaded.</span><span class="boot-lang-zh">最新航线和观测文件加载完成后，地图就会显示。</span></p>
+
+            <div class="boot-reading">
+              <div class="boot-reading-label">
+                <span class="boot-dot" aria-hidden="true"></span>
+                <span><span class="boot-lang-en">READING STATIC FEED</span><span class="boot-lang-zh">读取静态数据</span></span>
+              </div>
+              <div class="boot-files">
+                <div class="boot-file" style="--i: 0"><span class="boot-file-num">01</span><span>routes.json</span><span class="boot-file-trace" aria-hidden="true"></span></div>
+                <div class="boot-file" style="--i: 1"><span class="boot-file-num">02</span><span>latest.json</span><span class="boot-file-trace" aria-hidden="true"></span></div>
+                <div class="boot-file" style="--i: 2"><span class="boot-file-num">03</span><span>analytics.json</span><span class="boot-file-trace" aria-hidden="true"></span></div>
+                <div class="boot-file" style="--i: 3"><span class="boot-file-num">04</span><span>history/*.jsonl</span><span class="boot-file-trace" aria-hidden="true"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="boot-visual">
+            <div class="boot-plate">
+              <div class="boot-plate-top">
+                <span><span class="boot-lang-en">BOOT ROUTE</span><span class="boot-lang-zh">启动航线</span></span>
+                <span>01 / STATIC</span>
+              </div>
+              <svg viewBox="0 0 680 300" fill="none" aria-hidden="true">
+                <g stroke="#183344" stroke-opacity="0.09" stroke-width="1">
+                  <path d="M 0 60 H 680" />
+                  <path d="M 0 120 H 680" />
+                  <path d="M 0 180 H 680" />
+                  <path d="M 0 240 H 680" />
+                  <path d="M 120 0 V 300" />
+                  <path d="M 240 0 V 300" />
+                  <path d="M 360 0 V 300" />
+                  <path d="M 480 0 V 300" />
+                  <path d="M 600 0 V 300" />
+                </g>
+                <path d="M 86 222 C 205 68, 468 52, 594 210" stroke="#F7FAF9" stroke-opacity="0.7" stroke-width="7" stroke-linecap="round" />
+                <path class="boot-route-path" d="M 86 222 C 205 68, 468 52, 594 210" stroke="#EC674F" stroke-width="1.8" stroke-linecap="round" pathLength="1" />
+                <circle cx="86" cy="222" r="7" fill="#183344" />
+                <circle cx="86" cy="222" r="2.4" fill="#EC674F" />
+                <circle cx="594" cy="210" r="8" fill="#183344" />
+                <circle cx="594" cy="210" r="2.8" fill="#3D8985" />
+                <circle class="boot-ring" cx="594" cy="210" r="14" stroke="#EC674F" stroke-width="1.2" />
+                <text class="boot-lang-en" x="86" y="252" text-anchor="middle" fill="#183344" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1.6">ORIGIN</text>
+                <text class="boot-lang-zh" x="86" y="252" text-anchor="middle" fill="#183344" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1.6">出发</text>
+                <text class="boot-lang-en" x="594" y="242" text-anchor="middle" fill="#183344" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1.6">DESTINATION</text>
+                <text class="boot-lang-zh" x="594" y="242" text-anchor="middle" fill="#183344" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1.6">到达</text>
+                <circle cx="650" cy="54" r="16" stroke="#183344" stroke-opacity="0.14" />
+                <path d="M 650 42 V 66 M 638 54 H 662" stroke="#183344" stroke-opacity="0.18" />
+                <g class="boot-plane">
+                  <animateMotion
+                    path="M 86 222 C 205 68, 468 52, 594 210"
+                    begin="0.25s"
+                    dur="1.2s"
+                    repeatCount="indefinite"
+                    keyPoints="0;1"
+                    keyTimes="0;1"
+                    calcMode="spline"
+                    keySplines="0.25 0.6 0.2 1"
+                    rotate="auto"
+                  />
+                  <path d="M 8 0 L -6 -4.5 L -3.2 0 L -6 4.5 Z" fill="#183344" stroke="#F7FAF9" stroke-width="1.1" stroke-linejoin="round" />
+                </g>
+              </svg>
+              <div class="boot-scan" aria-hidden="true"><span class="boot-scan-line"></span></div>
+              <div class="boot-plate-foot">
+                <span><span class="boot-lang-en">READING STATIC FEED</span><span class="boot-lang-zh">读取静态数据</span></span>
+                <span><span class="boot-lang-en">NO ESTIMATES</span><span class="boot-lang-zh">不估算票价</span></span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer class="boot-footer">
+          <span>FLIGHTLY / AERIAL</span>
+          <span>routes.json · latest.json · analytics.json · history/*.jsonl</span>
+        </footer>
+      </div>
+    </div>
+
     <div id="root"></div>
+
+    <script>
+      /* Pause the boot stage while the tab is hidden. Language and motion
+         preference were already resolved in <head>. */
+      (function () {
+        var splash = document.getElementById("boot-splash");
+        var svg = splash ? splash.querySelector("svg") : null;
+        var effectiveReduced = Boolean(window.__flightlyBootEffectiveReduced);
+        function applyVisibility() {
+          if (!splash) return;
+          var hidden = document.visibilityState === "hidden";
+          splash.classList.toggle("boot-paused", hidden);
+          if (svg && typeof svg.pauseAnimations === "function") {
+            try {
+              if (hidden || effectiveReduced) svg.pauseAnimations();
+              else svg.unpauseAnimations();
+            } catch (error) {
+              /* SMIL is optional. */
+            }
+          }
+        }
+        applyVisibility();
+        document.addEventListener("visibilitychange", applyVisibility);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -38,7 +38,7 @@
 - 点击地图、Hover 卡片、列表中带价格的航线或 `→` 按钮，打开航线档案抽屉
 - 点击列表行任意非操作区域或航线代码，切换地图高亮、下方详情图表和全部航线对比中的高亮
 - 价格分析同时提供**选中航线详情**与**全部航线对比**（多线图，同一时间轴；图例可点击切换选中航线）
-- 地图左上角 `+ / − / 重置` 旁新增 **重播入场动画**：不需要刷新页面即可重看完整 Route Activation；开启 `prefers-reduced-motion` 时该按钮禁用
+- 地图左上角 `+ / − / 重置` 旁有 **重播入场动画**：不需要刷新页面即可重看完整 Route Activation；开启 `prefers-reduced-motion` 时系统默认关闭动画，该按钮会显示 `REDUCED MOTION` 并作为显式 opt-in（点击后仍播放一次）
 - Hover 与选中状态会同步到地图、列表和图表
 - 地图上空闲时直接 `Add Your First Route` 会进入航线工作室并自动打开新增表单
 
@@ -157,8 +157,11 @@
 
 ### 动效与可访问性
 
-- `prefers-reduced-motion` 下禁用绘制、淡入和过渡动画
-- 画线动画、路线绘制、抽屉入场、数字跳动均基于 CSS 过渡
+- 进入页面的 Boot 舞台写在 `index.html` 中，JS 包下载前即可绘制；只覆盖真实数据/机场目录读取时间，不做固定最短延迟，数据就绪后 280ms 交叉淡出
+- 地图动效使用 CSS keyframes + SVG `pathLength` / `stroke-dashoffset` + SMIL `animateMotion`（沿真实路线曲线，`rotate=auto`）；图表使用容器 `clip-path` 揭示；价格数字使用 `requestAnimationFrame`
+- 动画生命周期：`pending`（地图隐藏）→ `activation` / `return` / `focus` → 自动 `idle`；只有首次进入播放完整 activation，返回播放精简版，切航线只更新选中航线
+- `prefers-reduced-motion` 下 Boot、地图、转场、价格滚动全部落终态；设置面板显示系统状态并可显式选择 `Play animations anyway`
+- 旧标签页在部署后可通过 `UpdateNotice` 检测新入口 bundle 并刷新（刷新带 cache-buster）
 - 地图航线命中区域 18px 宽；价格标签和按钮有 `aria-label`
 - 抽屉支持 ESC 关闭、焦点循环和滚动锁
 - 键盘焦点有可见的 coral ring
@@ -451,7 +454,7 @@ Output directory: dist
 
 ### 动效系统
 
-2026-12-18 对加载、航线切换、页面转场、抽屉和价格更新做了专项 Motion Design 升级：进入页面时先显示 **Boot Atlas 加载演出**（真实数据读取期间循环绘制启动航线、飞机、文件读取与扫描线，不伪造进度百分比）；数据就绪后执行约 2 秒的 **Route Activation**（海洋/经纬网/大陆/节点 → 起点 → 航线描边 → 飞机沿 SVG 曲线飞行 → 终点波纹 → 票价揭示），首次完整启动只发生一次；航线切换和页面返回使用短版过渡；价格变化只做局部数字滚动与涨跌反馈；支持手机降级、`prefers-reduced-motion`、页面隐藏暂停，以及可见时 90 秒静默轮询。实现、时间线、验收证据和已知边界见 [`docs/MOTION_SYSTEM.md`](docs/MOTION_SYSTEM.md)。
+2026-12-18 对加载、航线切换、页面转场、抽屉和价格更新做了专项 Motion Design 升级：加载舞台直接写在 `index.html`，从首字节起显示 **Boot Atlas**（启动航线/飞机/文件读取/扫描线，不伪造进度百分比），只覆盖真实数据与机场目录读取，数据渲染提交后 280ms 交叉淡出；随后执行约 2 秒的 **Route Activation**（海洋/经纬网/大陆/节点 → 起点 → 航线描边 → 飞机沿 SVG 曲线飞行 → 终点波纹 → 票价揭示），结束后自动 `idle`，首次完整启动只发生一次；返回 Overview 播放精简 `return`（含节点/标签），切换航线只播 `focus`；价格变化只做局部数字滚动与涨跌反馈；支持手机降级、`prefers-reduced-motion`（含诊断与显式覆盖）、页面隐藏暂停、旧标签页更新提示，以及可见时 90 秒静默轮询。实现、时间线、验收证据和已知边界见 [`docs/MOTION_SYSTEM.md`](docs/MOTION_SYSTEM.md)，问题根因与修复对比见 [`docs/ANIMATION_AUDIT.md`](docs/ANIMATION_AUDIT.md)。
 
 ---
 
@@ -475,7 +478,8 @@ Output directory: dist
 - 航线 `label`、航班号、币种和原始来源属于数据，不随界面语言切换；机场城市名没有中文覆盖时回退英文
 - 浏览器内的 **刷新数据源** 只重新读取静态数据，不会触发采集；后台每 90 秒在页面可见时也会静默检查一次数据，只有真实变化才更新局部价格，不会重播整页启动
 - 顶层页面切换仍是 SPA 路由重挂载；地图在航线切换、抽屉和后台更新期间保持同一个 DOM，跨顶层页面返回使用短版 return 与视野记忆，不保留完整地图 DOM
-- 页面内容动效均为有限时长；仅 BootScreen 在真实数据加载期间运行一个可停止的路线/飞机/扫描循环，数据就绪或页面隐藏时暂停/卸载；reduced-motion 下直接落到终态
+- 页面内容动效均为有限时长；仅静态 Boot 舞台在真实数据加载期间运行可暂停的路线/飞机/扫描循环，数据就绪后淡出、页面隐藏时暂停；reduced-motion 下直接落到终态
+- GitHub Pages 对 `index.html` 设置 `Cache-Control: max-age=600`，部署后最长约 10 分钟内旧标签页仍可能持有旧 HTML；带 hash 的 JS/CSS 不会串版本，`UpdateNotice` 会提示新版本并带 cache-buster 刷新
 - 本地验证夹具和截图中的 demo 价格不会被采集器或仓库数据引用
 
 ---

@@ -8,6 +8,8 @@
 > 2026-12-18 新增动效专项验收：Route Activation、航线切换、页面转场、抽屉、价格变化、后台轮询、加载失败、手机端与 reduced-motion 见 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)。
 >
 > 2026-12-18 价格分析补充多航线对比：Overview 与 Analytics 都会在选中航线详情下方展示同一时间轴上的全部航线多线图，图例可切换选中航线。截图：[comparison-overview.png](screenshots/comparison-overview.png)、[comparison-analytics.png](screenshots/comparison-analytics.png)、[comparison-mobile.png](screenshots/comparison-mobile.png)。
+>
+> 2026-12-18 动画审计修复：Boot 舞台移入 `index.html`（首字节可见）、地图 `pending`/`idle` 生命周期、返回节点动画、reduced-motion 覆盖与更新提醒。根因、前后数据与线上验收见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)；Boot 新截图：[motion-boot.png](screenshots/motion-boot.png)、[motion-boot-mobile.png](screenshots/motion-boot-mobile.png)。
 
 > **所有状态 C 和跨区域夹具都只是设计验收数据，不是仓库数据。** 状态 C 的 5 条航线、121 条历史观测、目标价和采集失败，以及跨太平洋 / 欧洲—美国 / 全球夹具均为本地生成，用于验证地图、图表、日志和失败状态；夹具和价格没有进入 `data/`，也不会被采集器引用。仓库当前有 5 条 enabled 航线（TYN→FOC、SJW→FOC、WUH→FOC、TYN→XMN、SJW→XMN）；状态 B 截图使用这 5 条航线的真实 FlyAI 观测。
 

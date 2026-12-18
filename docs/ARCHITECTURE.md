@@ -58,6 +58,8 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 
 每次触发只查一条航线：`collector/plan.py` 用 `github.run_number` 在 `config/collection-plan.json` 的 10 槽序列中轮转，默认这是 60% TYN→FOC + 四条各 10%。选择前会按 `config/routes.json` 过滤掉 `enabled: false` 的航线，因此暂停航线不会浪费调用，剩余航线的比例自动归一；未知 ID 会直接报错。这样 100 次触发 = 100 次 FlyAI 调用/天，不随航线数量增加。每个触发仍会产生一次 workflow run、一个运行摘要和一次 Pages 部署。
 
+静态资源与版本：Vite 产物 JS/CSS 带内容 hash，可长期缓存；`index.html` 与 `data/*.json` 由 GitHub Pages 以 `Cache-Control: max-age=600` 提供，因此新部署后最长约 10 分钟内旧标签页或浏览器缓存仍可能持有旧 HTML（不会出现新 HTML 配旧/新 JS 的错配）。`UpdateNotice` 会在标签页可见时对比线上 `index.html` 引用的入口 bundle 与当前已加载的入口 bundle，不同则提示刷新；刷新按钮附带 `?v=<timestamp>` 以绕过 HTML 缓存。Boot 舞台内联在 `index.html` 中，所以它一定与当前 HTML 同版本，并在 JS/CSS 下载期间即可绘制。
+
 ## 模块边界
 
 | 单元 | 职责 | 不负责 |
@@ -77,9 +79,12 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
-| `src/lib/motion.ts` | 动效时长/缓动、模式、CSS 变量、reduced-motion 与手机端降级 | 业务数据、存储 |
+| `index.html` | 静态 Boot Atlas 舞台（启动航线/飞机/扫描线）与首帧语言/动效偏好解析 | 业务数据 |
+| `src/lib/bootSplash.ts` | React 在数据提交后隐藏/恢复 Boot 舞台 | 业务数据 |
+| `src/lib/motion.ts` | 动效时长/缓动、`pending`→`activation`/`return`/`focus`→`idle` 生命周期、CSS 变量、reduced-motion + 用户覆盖、可见性、手机端降级、`atlasRunDuration` | 业务数据、存储 |
+| `src/components/UpdateNotice.tsx` | 对比线上入口 bundle 与当前标签页，提示新版本刷新 | 部署、数据 |
 | `src/components/AnimatedPrice.tsx` | 仅在真实价格变化时滚动数字/闪动 | 采集、统计 |
-| `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、拖动/缩放、Hover 卡 | 价格计算 |
+| `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、拖动/缩放、Hover 卡、动画生命周期/重播/可见性 | 价格计算 |
 | `src/components/AtlasDrawer.tsx` | 右侧抽屉的焦点管理、关闭、滚动锁 | 页面业务 |
 | `src/components/RouteDossier.tsx` | 地图点击后的深度航线摘要 | 数据读取 |
 | `src/components/PriceChart.tsx` | 深色价格图表与统计读数 | 历史抓取 |
@@ -229,8 +234,8 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 ### 状态与空态
 
-- 初始加载：AERIAL 启动屏
-- 核心文件读取失败：可重试的 **ATLAS OFFLINE** 错误屏，保留语言切换和进入 Route Studio 的入口
+- 初始加载：`index.html` 中的静态 Boot Atlas 舞台（JS 包下载前即可绘制）；数据（含机场目录）就绪且 Overview 提交后 280ms 交叉淡出
+- 核心文件读取失败：隐藏 Boot，显示可重试的 **ATLAS OFFLINE** 错误屏，保留语言切换和进入 Route Studio 的入口；Retry 时重新显示 Boot，成功后再隐藏
 - 历史文件读取失败：航线级错误提示
 - 无配置航线：Overview 地图空状态 + 三步说明；Routes 空白台账
 - 有航线但无观测：地图保留航线，显示等待采集；图表与日志明确空态
@@ -259,7 +264,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - 删除旧 TERMINAL 02 / 航班信息显示牌视觉：无 `02` 品牌编号、无终端控制台、无全屏深色底
 - 不使用紫色渐变、玻璃拟态、霓虹发光、大量悬浮阴影、巨型 SaaS 导航栏
 - 正文与关键数据优先使用 Ink；辅助文案可用 `ink/70` 提高浅色背景上的对比度；轻量标签保留 Secondary 灰蓝
-- 动效只在画线、抽屉入场和数字变化出现；`prefers-reduced-motion` 下禁用
+- 动效：Boot 舞台（真实加载期间）→ 地图 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖
 - 抽屉支持 ESC、焦点循环与滚动锁；键盘焦点有可见 coral ring
 
 ## 被否决的方案
@@ -283,7 +288,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
-- 浏览器动效验收：Route Activation、航线切换、页面转场、抽屉开合、价格变化、后台轮询、加载失败、手机端和 reduced-motion；证据与时间线见 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)
+- 浏览器动效验收：Boot 首帧与真实加载、Route Activation、返回 Overview、航线切换、页面转场、抽屉开合、价格变化、后台轮询、加载失败/Retry、旧标签页更新、手机端和 reduced-motion；证据与时间线见 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)，根因审计见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)
 - 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
   - 状态 B：当前 5 条航线（5 条 FlyAI 真实观测；TYN→FOC 为主航线）

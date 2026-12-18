@@ -44,10 +44,12 @@ import {
 import { quoteFreshness } from "../lib/routeStatus";
 import { useAirportCatalog } from "../lib/useAirportCatalog";
 import {
+  atlasRunDuration,
   atlasMotionVars,
   getAtlasTiming,
   useCompactViewport,
-  usePrefersReducedMotion,
+  useDocumentVisibility,
+  useMotionPreference,
   type AtlasMotionMode,
 } from "../lib/motion";
 import type { RouteView, SystemSummary } from "../types";
@@ -346,13 +348,20 @@ export function AtlasMap({
   const [view, setView] = useState<MapView>(DEFAULT_VIEW);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
-  const [motionMode, setMotionMode] = useState<AtlasMotionMode>("idle");
+  const { reduced: reducedMotion, setOverride: setMotionOverride } =
+    useMotionPreference();
+  const visible = useDocumentVisibility();
+  // Start in `pending` so the map is never painted in its finished state
+  // before the entry choreography has had a chance to run.
+  const [motionMode, setMotionMode] = useState<AtlasMotionMode>(() =>
+    reducedMotion ? "idle" : "pending",
+  );
   const [motionToken, setMotionToken] = useState(0);
   const motionStartedRef = useRef(false);
+  const wasReducedRef = useRef(reducedMotion);
   const selectedRef = useRef(selectedRouteId);
   const viewRestoredRef = useRef(savedAtlasView === null);
   const replayTimerRef = useRef<number | null>(null);
-  const reducedMotion = usePrefersReducedMotion();
   const compactMotion = useCompactViewport();
   const timing = useMemo(
     () =>
@@ -362,7 +371,8 @@ export function AtlasMap({
       }),
     [compactMotion, motionMode, reducedMotion],
   );
-  const motionActive = motionMode !== "idle" && !reducedMotion;
+  const motionActive =
+    motionMode !== "idle" && motionMode !== "pending" && !reducedMotion;
 
   const isEmpty = views.length === 0;
   const loadingRoutes = views.length > 0 && !catalog && !failed;
@@ -385,7 +395,7 @@ export function AtlasMap({
     size.width > 0 && !loadingRoutes && (mapped.length > 0 || isEmpty);
 
   useEffect(() => {
-    if (!readyForMotion) {
+    if (!readyForMotion || !visible) {
       return;
     }
     if (!motionStartedRef.current) {
@@ -406,13 +416,22 @@ export function AtlasMap({
         setMotionToken((token) => token + 1);
       }
     }
-  }, [initialEntry, readyForMotion, reducedMotion, selectedRouteId]);
+  }, [initialEntry, readyForMotion, reducedMotion, selectedRouteId, visible]);
 
   useEffect(() => {
+    const wasReduced = wasReducedRef.current;
+    wasReducedRef.current = reducedMotion;
     if (reducedMotion) {
       setMotionMode("idle");
+      return;
     }
-  }, [reducedMotion]);
+    // The user explicitly opted back into motion from Settings or the map
+    // controls. Play the full entrance once, even if the OS asks for less.
+    if (wasReduced && readyForMotion && visible) {
+      setMotionMode("activation");
+      setMotionToken((token) => token + 1);
+    }
+  }, [readyForMotion, reducedMotion, visible]);
 
   const interruptMotion = useCallback(() => {
     setMotionMode((current) => (current === "idle" ? current : "idle"));
@@ -430,6 +449,9 @@ export function AtlasMap({
 
   const replayActivation = useCallback(() => {
     if (reducedMotion) {
+      // The replay control doubles as an explicit motion opt-in when the
+      // system asks for reduced motion. The effect above starts the run.
+      setMotionOverride(true);
       return;
     }
     interruptMotion();
@@ -443,7 +465,7 @@ export function AtlasMap({
       setMotionMode("activation");
       setMotionToken((token) => token + 1);
     }, 60);
-  }, [interruptMotion, reducedMotion]);
+  }, [interruptMotion, reducedMotion, setMotionOverride]);
 
   const baseProjection = useMemo(
     () => fitProjection(size.width, size.height, mapped),
@@ -882,6 +904,29 @@ export function AtlasMap({
     ? quoteFreshness(hoveredRoute.view, summary.lastRun)
     : null;
   const showFareChips = size.width >= 640;
+  const animateNodesAndLabels =
+    motionActive && (motionMode === "activation" || motionMode === "return");
+
+  // After the last chip/ripple/plane beat, clear the animation classes and
+  // unmount the transient plane/ripple layers. This gives the map a genuinely
+  // stable `idle` state instead of leaving activation markup mounted forever.
+  useEffect(() => {
+    if (
+      motionMode !== "activation" &&
+      motionMode !== "return" &&
+      motionMode !== "focus"
+    ) {
+      return;
+    }
+    const total = atlasRunDuration(timing, {
+      nodes: nodes.length,
+      secondaryRoutes: Math.max(0, drawRoutes.length - 1),
+    });
+    const timer = window.setTimeout(() => {
+      setMotionMode("idle");
+    }, total + 160);
+    return () => window.clearTimeout(timer);
+  }, [drawRoutes.length, motionMode, motionToken, nodes.length, timing]);
 
   const hoverCardStyle = useMemo<CSSProperties | null>(() => {
     if (!hoveredRoute || size.width === 0) {
@@ -1159,12 +1204,12 @@ export function AtlasMap({
                       fillOpacity="0.14"
                       pointerEvents="none"
                       className={
-                        motionMode === "activation" && motionActive
+                        animateNodesAndLabels
                           ? "atlas-halo-motion atlas-halo-origin"
                           : undefined
                       }
                       style={
-                        motionMode === "activation" && motionActive
+                        animateNodesAndLabels
                           ? {
                               animationDelay: `${timing.originDelay}ms`,
                             }
@@ -1179,12 +1224,12 @@ export function AtlasMap({
                       fillOpacity="0.14"
                       pointerEvents="none"
                       className={
-                        motionMode === "activation" && motionActive
+                        animateNodesAndLabels
                           ? "atlas-halo-motion atlas-halo-dest"
                           : undefined
                       }
                       style={
-                        motionMode === "activation" && motionActive
+                        animateNodesAndLabels
                           ? {
                               animationDelay: `${timing.destDelay}ms`,
                             }
@@ -1197,8 +1242,7 @@ export function AtlasMap({
             );
           })}
           {nodes.map((node) => {
-            const animateNode =
-              motionActive && motionMode === "activation";
+            const animateNode = animateNodesAndLabels;
             const nodeDelay =
               node.role === "origin"
                 ? timing.originDelay
@@ -1355,7 +1399,7 @@ export function AtlasMap({
               className={`map-label-shadow pointer-events-none absolute whitespace-nowrap font-mono text-[9px] leading-none ${
                 label.selected || label.hovered ? "text-ink" : "text-ink/75"
               } ${
-                motionActive && motionMode === "activation"
+                animateNodesAndLabels
                   ? `atlas-label-motion atlas-label-${label.role}`
                   : ""
               }`}
@@ -1363,7 +1407,7 @@ export function AtlasMap({
                 left: label.left,
                 top: label.top,
                 transform: label.transform,
-                ...(motionActive && motionMode === "activation"
+                ...(animateNodesAndLabels
                   ? {
                       animationDelay: `${
                         label.role === "origin"
@@ -1518,17 +1562,25 @@ export function AtlasMap({
             <button
               type="button"
               onClick={replayActivation}
-              disabled={reducedMotion}
-              aria-label={t("Replay entrance animation")}
-              title={
+              aria-label={
                 reducedMotion
-                  ? t("Reduced motion is enabled")
+                  ? t("Play entrance animation")
                   : t("Replay entrance animation")
               }
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+              title={
+                reducedMotion
+                  ? t("Motion is reduced by your system. Play the entrance anyway.")
+                  : t("Replay entrance animation")
+              }
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral"
             >
               <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
+            {reducedMotion ? (
+              <span className="ml-1 whitespace-nowrap rounded-full border border-coral/30 bg-coral/10 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.1em] text-coral">
+                {t("REDUCED MOTION")}
+              </span>
+            ) : null}
             <span className="ml-1 whitespace-nowrap font-mono text-[7px] uppercase tracking-[0.12em] text-secondary sm:text-[8px]">
               {t("Drag to explore")}
             </span>

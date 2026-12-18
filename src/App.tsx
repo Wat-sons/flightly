@@ -12,6 +12,8 @@ import {
   routesSignature,
   saveRouteDraft,
 } from "./lib/configDraft";
+import { loadAirportCatalog } from "./lib/airports";
+import { hideBootSplash, showBootSplash } from "./lib/bootSplash";
 import { navHref, parseHash } from "./lib/router";
 import type {
   AppLocation,
@@ -22,8 +24,9 @@ import type {
 import { FeedNotice } from "./components/FeedNotice";
 import { Footer } from "./components/Footer";
 import { SettingsPanel } from "./components/SettingsPanel";
-import { BootScreen, ErrorScreen } from "./components/SystemScreens";
+import { ErrorScreen } from "./components/SystemScreens";
 import { TopNav } from "./components/TopNav";
+import { UpdateNotice } from "./components/UpdateNotice";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { RouteDetailPage } from "./pages/RouteDetailPage";
@@ -93,7 +96,16 @@ export default function App() {
       return { ...previous, refreshing: true, refreshError: null };
     });
     try {
-      const data = await loadMonitorData();
+      // The boot stage stays up until both the ledger files and the airport
+      // catalog needed by the map are ready. The catalog is warmed in main.tsx
+      // and cached, so this mostly removes a post-boot map wait rather than
+      // adding one.
+      const data = initial
+        ? (await Promise.all([
+            loadMonitorData(),
+            loadAirportCatalog().catch(() => null),
+          ]))[0]
+        : await loadMonitorData();
       setLoadState({
         data,
         loading: false,
@@ -236,6 +248,47 @@ export default function App() {
     () => (data ? summarizeSystem(views, data) : null),
     [data, views],
   );
+
+  // The static boot stage in index.html owns the loading state; React only
+  // dismisses it after the real data render has been committed. Waiting two
+  // frames guarantees the boot frame is painted instead of being skipped
+  // between data resolution and the first map frame.
+  useEffect(() => {
+    const dataReady = Boolean(loadState.data && summary);
+    if (dataReady) {
+      let first = 0;
+      let second = 0;
+      const dismiss = () => {
+        first = window.requestAnimationFrame(() => {
+          second = window.requestAnimationFrame(() => hideBootSplash());
+        });
+      };
+      if (document.visibilityState === "visible") {
+        dismiss();
+      } else {
+        const onVisible = () => {
+          if (document.visibilityState === "visible") {
+            document.removeEventListener("visibilitychange", onVisible);
+            dismiss();
+          }
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        return () => {
+          document.removeEventListener("visibilitychange", onVisible);
+          window.cancelAnimationFrame(first);
+          window.cancelAnimationFrame(second);
+        };
+      }
+      return () => {
+        window.cancelAnimationFrame(first);
+        window.cancelAnimationFrame(second);
+      };
+    }
+    if (!loadState.loading) {
+      hideBootSplash(true);
+    }
+  }, [loadState.data, loadState.loading, summary]);
+
   const activity = useMemo(
     () => (data ? buildActivity(views, data.analytics) : []),
     [data, views],
@@ -313,20 +366,24 @@ export default function App() {
   }, []);
 
   if (!data && loadState.loading) {
-    return <BootScreen />;
+    // The static boot stage in index.html is still on screen.
+    return null;
   }
 
   if (!data) {
     return (
       <ErrorScreen
         message={loadState.error ?? "No data could be loaded."}
-        onRetry={() => void refresh(true)}
+        onRetry={() => {
+          showBootSplash();
+          void refresh(true);
+        }}
       />
     );
   }
 
   if (!summary) {
-    return <BootScreen />;
+    return null;
   }
 
   const pageKey = `${location.page}:${location.routeId ?? ""}`;
@@ -386,6 +443,8 @@ export default function App() {
       </main>
 
       <Footer summary={summary} />
+
+      <UpdateNotice />
 
       <SettingsPanel
         open={settingsOpen}

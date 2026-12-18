@@ -304,6 +304,26 @@ const zh: Record<string, string> = {
   "OBSERVED FARES ARE NOT LIVE BOOKABLE QUOTES. THIS TERMINAL STORES OBSERVATIONS, NOT RESERVATIONS.":
     "观测票价不是实时可预订报价。本终端存储观测，不处理预订。",
   "DISPLAY LANGUAGE": "显示语言",
+  MOTION: "动效",
+  "SYSTEM REDUCED MOTION IS ON": "系统已开启减少动态效果",
+  "SYSTEM REDUCED MOTION IS OFF": "系统允许动画",
+  "Animations are paused because your system asks for reduced motion.":
+    "系统开启了减少动态效果，动画已暂停。",
+  "Animations follow your system setting.": "动画遵循系统设置，当前已开启。",
+  "Playing animations anyway because you chose to override the system setting.":
+    "你已选择覆盖系统设置，动画已开启。",
+  "Follow system": "遵循系统设置",
+  "Play animations anyway": "仍要播放动画",
+  "REDUCED MOTION": "减少动态效果",
+  "Play entrance animation": "播放入场动画",
+  "Motion is reduced by your system. Play the entrance anyway.":
+    "系统已开启减少动态效果。点击仍要播放入场动画。",
+  "FRONTEND BUILD": "前端资源",
+  "NEW VERSION AVAILABLE": "发现新版本",
+  "A newer build is ready. Reload to load the latest animations and fixes.":
+    "新版本已部署。刷新以加载最新动画和修复。",
+  "RELOAD": "刷新",
+  "Dismiss": "关闭",
 
   // Analytics
   "FARE ANALYTICS": "票价分析",

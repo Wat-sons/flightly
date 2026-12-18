@@ -8,6 +8,7 @@ import {
   formatTerminalDate,
   formatTerminalTime,
 } from "../lib/format";
+import { useMotionPreference } from "../lib/motion";
 import { navHref } from "../lib/router";
 import type { SystemSummary } from "../types";
 import { AtlasDrawer } from "./AtlasDrawer";
@@ -47,6 +48,15 @@ export function SettingsPanel({
 }: SettingsPanelProps) {
   const { language, setLanguage, t } = useI18n();
   const lastRun = summary.lastRun;
+  const { systemReduced, override, setOverride } = useMotionPreference();
+  const bundleAsset =
+    typeof document !== "undefined"
+      ? document
+          .querySelector<HTMLScriptElement>('script[type="module"]')
+          ?.getAttribute("src")
+          ?.split("/")
+          .pop() ?? null
+      : null;
 
   return (
     <AtlasDrawer
@@ -92,6 +102,66 @@ export function SettingsPanel({
               </button>
             ))}
           </div>
+        </section>
+
+        <section>
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
+            <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
+              {t("MOTION")}
+            </h3>
+            <span
+              className={`font-mono text-[8px] uppercase tracking-[0.1em] ${
+                systemReduced ? "text-coral" : "text-secondary"
+              }`}
+            >
+              {systemReduced
+                ? t("SYSTEM REDUCED MOTION IS ON")
+                : t("SYSTEM REDUCED MOTION IS OFF")}
+            </span>
+          </div>
+          <p className="mt-3 text-[12px] leading-relaxed text-ink/70">
+            {systemReduced
+              ? override
+                ? t(
+                    "Playing animations anyway because you chose to override the system setting.",
+                  )
+                : t(
+                    "Animations are paused because your system asks for reduced motion.",
+                  )
+              : t("Animations follow your system setting.")}
+          </p>
+          {systemReduced ? (
+            <div
+              className="mt-3 inline-flex rounded-full border border-ink/15 bg-white p-1"
+              role="group"
+              aria-label={t("MOTION")}
+            >
+              <button
+                type="button"
+                aria-pressed={!override}
+                onClick={() => setOverride(false)}
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                  !override
+                    ? "bg-ink text-white"
+                    : "text-secondary hover:text-ink"
+                }`}
+              >
+                {t("Follow system")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={override}
+                onClick={() => setOverride(true)}
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                  override
+                    ? "bg-ink text-white"
+                    : "text-secondary hover:text-ink"
+                }`}
+              >
+                {t("Play animations anyway")}
+              </button>
+            </div>
+          ) : null}
         </section>
 
         <section>
@@ -149,6 +219,12 @@ export function SettingsPanel({
                       })
                     : t("COMPLETE")
                   : t("NO RUN RECORDED")}
+              </dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="label">{t("FRONTEND BUILD")}</dt>
+              <dd className="mt-1.5 break-all font-mono text-[10px] leading-relaxed text-ink/70">
+                {bundleAsset ?? "—"}
               </dd>
             </div>
           </dl>

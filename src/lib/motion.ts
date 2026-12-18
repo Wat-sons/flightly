@@ -1,6 +1,11 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
-export type AtlasMotionMode = "idle" | "activation" | "return" | "focus";
+export type AtlasMotionMode =
+  | "pending"
+  | "idle"
+  | "activation"
+  | "return"
+  | "focus";
 
 export interface AtlasTiming {
   oceanDur: number;
@@ -83,10 +88,10 @@ const RETURN: AtlasTiming = {
   gridDur: 280,
   landDelay: 70,
   landDur: 360,
-  originDelay: 0,
-  originDur: 0,
-  nodeDelay: 0,
-  nodeStagger: 0,
+  originDelay: 40,
+  originDur: 240,
+  nodeDelay: 90,
+  nodeStagger: 22,
   routeDelay: 200,
   routeDur: 500,
   secondaryDelay: 0,
@@ -148,6 +153,10 @@ const COMPACT_RETURN: AtlasTiming = {
   gridDur: 220,
   landDelay: 40,
   landDur: 280,
+  originDelay: 20,
+  originDur: 200,
+  nodeDelay: 60,
+  nodeStagger: 18,
   routeDelay: 150,
   routeDur: 420,
   planeBegin: 0,
@@ -189,7 +198,7 @@ export function getAtlasTiming(
   mode: AtlasMotionMode,
   options: { compact: boolean; reduced: boolean },
 ): AtlasTiming {
-  if (mode === "idle" || options.reduced) {
+  if (mode === "pending" || mode === "idle" || options.reduced) {
     return REDUCED;
   }
   if (options.compact) {
@@ -208,6 +217,46 @@ export function getAtlasTiming(
     return FOCUS;
   }
   return RETURN;
+}
+
+/**
+ * The last moment any atlas element can still be animating, measured from the
+ * start of the current motion run. Used to return the map to a truly stable
+ * `idle` state once the choreography is over (no lingering plane/ripple DOM
+ * or animation classes that could replay unexpectedly on the next render).
+ */
+export function atlasRunDuration(
+  timing: AtlasTiming,
+  counts: { nodes: number; secondaryRoutes: number },
+): number {
+  const otherNodeDur = Math.min(
+    320,
+    Math.max(240, timing.originDur || 300),
+  );
+  const lastNodeOrder = Math.max(0, counts.nodes - 1);
+  const lastSecondaryOrder = Math.max(0, counts.secondaryRoutes - 1);
+  return Math.max(
+    timing.oceanDur,
+    timing.gridDelay + timing.gridDur,
+    timing.landDelay + timing.landDur,
+    timing.originDelay + timing.originDur,
+    timing.destDelay + timing.destDur,
+    timing.nodeDelay + lastNodeOrder * timing.nodeStagger + otherNodeDur,
+    timing.routeDelay + timing.routeDur,
+    timing.secondaryDelay +
+      lastSecondaryOrder * timing.secondaryStagger +
+      timing.secondaryDur,
+    timing.planeBegin + timing.planeDur,
+    timing.destDelay + timing.rippleDur,
+    timing.chipDelay + timing.chipDur,
+    timing.arrowDelay + 260,
+    timing.originDelay + 80 + 320,
+    timing.destDelay + 40 + 320,
+    timing.nodeDelay +
+      lastNodeOrder * timing.nodeStagger +
+      70 +
+      320,
+  );
 }
 
 export function atlasMotionVars(timing: AtlasTiming): CSSProperties {
@@ -263,7 +312,35 @@ export function pageRevealVars(mode: PageRevealMode): CSSProperties {
   } as CSSProperties;
 }
 
-export function prefersReducedMotionNow(): boolean {
+export const MOTION_OVERRIDE_KEY = "flightly.motionOverride";
+const MOTION_OVERRIDE_EVENT = "flightly:motion-override";
+
+/** A user can explicitly opt back into motion even when the OS asks for less. */
+export function readMotionOverride(): boolean {
+  try {
+    return window.localStorage.getItem(MOTION_OVERRIDE_KEY) === "play";
+  } catch {
+    return false;
+  }
+}
+
+export function writeMotionOverride(enabled: boolean): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    if (enabled) {
+      window.localStorage.setItem(MOTION_OVERRIDE_KEY, "play");
+    } else {
+      window.localStorage.removeItem(MOTION_OVERRIDE_KEY);
+    }
+  } catch {
+    // Local storage can be unavailable; the in-memory event still applies.
+  }
+  window.dispatchEvent(new Event(MOTION_OVERRIDE_EVENT));
+}
+
+function systemPrefersReducedMotionNow(): boolean {
   return (
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -271,21 +348,85 @@ export function prefersReducedMotionNow(): boolean {
   );
 }
 
-export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(prefersReducedMotionNow);
+/** Effective preference: system reduced-motion, minus an explicit user override. */
+export function prefersReducedMotionNow(): boolean {
+  return systemPrefersReducedMotionNow() && !readMotionOverride();
+}
+
+export interface MotionPreference {
+  /** What the operating system / browser asks for. */
+  systemReduced: boolean;
+  /** Whether a user explicitly chose to play animations anyway. */
+  override: boolean;
+  /** Effective value used by every animation trigger. */
+  reduced: boolean;
+  setOverride: (enabled: boolean) => void;
+}
+
+export function useMotionPreference(): MotionPreference {
+  const [systemReduced, setSystemReduced] = useState<boolean>(
+    systemPrefersReducedMotionNow,
+  );
+  const [override, setOverrideState] = useState<boolean>(readMotionOverride);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (typeof window === "undefined") {
       return;
     }
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    const query =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    const updateSystem = () => setSystemReduced(query ? query.matches : false);
+    const updateOverride = () => setOverrideState(readMotionOverride());
+    updateSystem();
+    updateOverride();
+    query?.addEventListener("change", updateSystem);
+    window.addEventListener(MOTION_OVERRIDE_EVENT, updateOverride);
+    window.addEventListener("storage", updateOverride);
+    return () => {
+      query?.removeEventListener("change", updateSystem);
+      window.removeEventListener(MOTION_OVERRIDE_EVENT, updateOverride);
+      window.removeEventListener("storage", updateOverride);
+    };
   }, []);
 
-  return reduced;
+  const setOverride = useCallback((enabled: boolean) => {
+    setOverrideState(enabled);
+    writeMotionOverride(enabled);
+  }, []);
+
+  return {
+    systemReduced,
+    override,
+    reduced: systemReduced && !override,
+    setOverride,
+  };
+}
+
+export function usePrefersReducedMotion(): boolean {
+  return useMotionPreference().reduced;
+}
+
+/** Tracks tab visibility so entry animations never play unseen in a background tab. */
+export function useDocumentVisibility(): boolean {
+  const [visible, setVisible] = useState<boolean>(
+    () =>
+      typeof document === "undefined" ||
+      document.visibilityState !== "hidden",
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const update = () => setVisible(document.visibilityState !== "hidden");
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
+  return visible;
 }
 
 export function useCompactViewport(): boolean {
