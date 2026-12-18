@@ -82,6 +82,7 @@ export interface RouteImportError {
 
 const TRIP_TYPES = new Set(["one_way", "round_trip"]);
 const DRAFT_STORAGE_KEY = "flightly.routesDraft";
+const DRAFT_BASE_STORAGE_KEY = "flightly.routesDraftBase";
 
 export function parseRouteImport(
   text: string,
@@ -179,12 +180,29 @@ export function loadRouteDraft(): RouteConfig[] | null {
   }
 }
 
-export function saveRouteDraft(routes: RouteConfig[] | null): void {
+export function loadRouteDraftBase(): string | null {
+  try {
+    return window.localStorage.getItem(DRAFT_BASE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveRouteDraft(
+  routes: RouteConfig[] | null,
+  baseSignature: string | null = null,
+): void {
   try {
     if (routes === null) {
       window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      window.localStorage.removeItem(DRAFT_BASE_STORAGE_KEY);
     } else {
       window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(routes));
+      if (baseSignature) {
+        window.localStorage.setItem(DRAFT_BASE_STORAGE_KEY, baseSignature);
+      } else {
+        window.localStorage.removeItem(DRAFT_BASE_STORAGE_KEY);
+      }
     }
   } catch {
     // Local storage is optional; the in-memory working copy still works.

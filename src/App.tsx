@@ -6,8 +6,10 @@ import {
   summarizeSystem,
 } from "./dataService";
 import {
+  loadRouteDraftBase,
   loadRouteDraft,
   routesEqual,
+  routesSignature,
   saveRouteDraft,
 } from "./lib/configDraft";
 import { navHref, parseHash } from "./lib/router";
@@ -67,6 +69,9 @@ export default function App() {
   );
   const [draftRoutes, setDraftRoutes] = useState<RouteConfig[] | null>(() =>
     loadRouteDraft(),
+  );
+  const [draftBaseSignature, setDraftBaseSignature] = useState<string | null>(
+    () => loadRouteDraftBase(),
   );
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -214,7 +219,15 @@ export default function App() {
 
   const data = loadState.data;
   const baseRoutes = data?.routes ?? [];
-  const routes = draftRoutes ?? baseRoutes;
+  const baseSignature = useMemo(
+    () => (data ? routesSignature(baseRoutes) : null),
+    [baseRoutes, data],
+  );
+  const draftIsCurrent =
+    draftRoutes !== null &&
+    baseSignature !== null &&
+    draftBaseSignature === baseSignature;
+  const routes = draftIsCurrent ? draftRoutes : baseRoutes;
   const views = useMemo<RouteView[]>(
     () => (data ? buildRouteViews(routes, data) : []),
     [data, routes],
@@ -228,7 +241,7 @@ export default function App() {
     [data, views],
   );
   const hasDraftChanges =
-    draftRoutes !== null && !routesEqual(draftRoutes, baseRoutes);
+    draftIsCurrent && draftRoutes !== null && !routesEqual(draftRoutes, baseRoutes);
   const selectedRoute = useMemo(() => {
     if (!views.length) {
       return null;
@@ -243,11 +256,31 @@ export default function App() {
   }, [selectedRouteId, views]);
 
   useEffect(() => {
-    if (data && draftRoutes && routesEqual(draftRoutes, baseRoutes)) {
+    if (!data || !baseSignature) {
+      return;
+    }
+    if (draftRoutes !== null && draftBaseSignature !== baseSignature) {
+      // A working copy belongs to the repository revision it was edited against.
+      // If the repository routes changed (new routes, dates, etc.), the old
+      // draft must not silently hide those changes.
       setDraftRoutes(null);
+      setDraftBaseSignature(null);
       saveRouteDraft(null);
     }
-  }, [baseRoutes, data, draftRoutes]);
+  }, [baseSignature, data, draftBaseSignature, draftRoutes]);
+
+  useEffect(() => {
+    if (
+      data &&
+      draftIsCurrent &&
+      draftRoutes &&
+      routesEqual(draftRoutes, baseRoutes)
+    ) {
+      setDraftRoutes(null);
+      setDraftBaseSignature(null);
+      saveRouteDraft(null);
+    }
+  }, [baseRoutes, data, draftBaseSignature, draftIsCurrent, draftRoutes]);
 
   const handleRoutesChange = useCallback(
     (nextRoutes: RouteConfig[]) => {
@@ -255,13 +288,16 @@ export default function App() {
         ? null
         : nextRoutes;
       setDraftRoutes(normalized);
-      saveRouteDraft(normalized);
+      const nextBaseSignature = normalized ? baseSignature : null;
+      setDraftBaseSignature(nextBaseSignature);
+      saveRouteDraft(normalized, nextBaseSignature);
     },
-    [baseRoutes],
+    [baseRoutes, baseSignature],
   );
 
   const handleResetDraft = useCallback(() => {
     setDraftRoutes(null);
+    setDraftBaseSignature(null);
     saveRouteDraft(null);
   }, []);
 

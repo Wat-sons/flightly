@@ -72,7 +72,7 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `collector/notify.py` | 把未通知事件写成 GitHub Issue | 采集 |
 | `collector/store.py` | JSON/JSONL 原子写入、观测去重 | 业务判断 |
 | `src/dataService.ts` | 读取和校验静态数据、构建视图 / 活动 / 系统摘要 | 修改仓库 |
-| `src/lib/configDraft.ts` | 本地配置工作副本、校验、导入 / 导出、`localStorage` 草稿 | 提交仓库 |
+| `src/lib/configDraft.ts` | 本地配置工作副本、校验、导入 / 导出、`localStorage` 草稿与仓库基线失效 | 提交仓库 |
 | `src/lib/routeStatus.ts` | 当前观测 / 等待 / 暂停 / 最近采集失败的状态归类 | 采集 |
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
