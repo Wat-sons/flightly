@@ -750,6 +750,19 @@
         "tyn-xmn-20270130"
       ],
       "complete": false
+    },
+    {
+      "id": "run-49d9c46c2609",
+      "at": "2026-12-18T00:45:55Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
     }
   ]
 }
