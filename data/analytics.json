@@ -1387,6 +1387,19 @@
       ],
       "failedRouteIds": [],
       "complete": true
+    },
+    {
+      "id": "run-a22d26e492ca",
+      "at": "2026-12-18T12:31:19Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-xmn-20270130"
+      ],
+      "complete": false
     }
   ]
 }
