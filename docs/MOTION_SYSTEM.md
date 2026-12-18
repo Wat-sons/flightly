@@ -39,7 +39,7 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 - `src/components/PriceChart.tsx`：图表 clip reveal、当前价动画、真实变化。
 - `src/components/RouteRow.tsx` / `RouteDossier.tsx` / `RouteDetailPage.tsx`：价格数字与变化信息接入。
 - `src/components/AtlasDrawer.tsx`：从地图右侧展开/收起的抽屉，内容分层到达。
-- `src/components/SystemScreens.tsx`：有限 Boot 动画；错误屏淡入。
+- `src/components/SystemScreens.tsx`：Boot Atlas 加载演出（真实数据读取期间循环启动航线/飞机/扫描线）；错误屏淡入。
 - `src/index.css`：全部 motion keyframes、降级规则、`prefers-reduced-motion`。
 - `src/App.tsx`：页面转场 variant、可见时 90 秒静默轮询、数据签名比较。
 
@@ -71,6 +71,18 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 | 900ms 起 | 数据面板 | 航线列表逐行出现；图表在 1080ms 后揭示曲线，约 1.98s 完成 |
 
 完整初始演出约 **1.9–2.0s**。地图数据/机场目录未就绪时保持 Boot 或等待；动画只由真实进入状态触发，不伪造进度，也没有为了动画强制延迟数据。
+
+## Boot Atlas 加载演出
+
+进入页面到真实数据返回之间显示 BootScreen；它不估算百分比、不显示“剩余时间”，只表达“正在读取静态数据”：
+
+- 左侧：`DRAWING YOUR ATLAS`、标题、静态文件列表（rows 依次淡入，带移动读取线）
+- 右侧：海洋色 Boot Plate；启动航线循环描边，飞机沿同一 SVG 曲线飞行；终点有轻量扩散环；底部是一条无百分比的扫描线
+- 循环只存在于真实数据加载期间；数据返回后卸载 Boot，地图 Route Activation 接管
+- 页面隐藏时暂停 CSS 动画与 SVG SMIL；`prefers-reduced-motion` 下隐藏飞机/扫描线，航线直接显示为终态
+- 桌面 1440 与手机 390 均保持单行标题、无横向溢出
+
+截图：[Boot 桌面](screenshots/motion-boot.png)、[Boot 手机](screenshots/motion-boot-mobile.png)。
 
 ### 手机端
 
@@ -138,7 +150,7 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 
 ### 5. 加载与失败状态
 
-- 延迟网络时 BootScreen 正常出现，动画为有限时长；数据就绪后进入 Overview。
+- 延迟网络时 BootScreen 正常出现：启动航线循环、飞机、文件列表、扫描线均运行；没有百分比或假完成；数据就绪后卸载 Boot 并进入 Overview。桌面 1440 与手机 390 标题均为单行、无溢出；页面隐藏时暂停 SMIL/CSS。
 - 拦截 `latest.json`：进入 ErrorScreen（ATLAS OFFLINE），无无限动画；解除拦截点击 Retry 后回到 5 条航线的 Overview；截图 [motion-load-failure.png](screenshots/motion-load-failure.png)。
 
 ### 6. 手机端 / Reduced motion

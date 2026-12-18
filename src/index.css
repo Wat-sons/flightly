@@ -427,28 +427,107 @@
     animation: page-reveal-atlas 420ms var(--ease-atlas) both;
   }
 
-  .boot-draw {
+  .boot-atmosphere {
+    background-image:
+      linear-gradient(rgba(24, 51, 68, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(24, 51, 68, 0.045) 1px, transparent 1px),
+      radial-gradient(circle at 80% 28%, rgba(255, 255, 255, 0.72), transparent 38%),
+      radial-gradient(circle at 8% 92%, rgba(61, 137, 133, 0.09), transparent 36%);
+    background-size: 64px 64px, 64px 64px, 100% 100%, 100% 100%;
+    mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+  }
+
+  .boot-status-dot {
+    display: inline-block;
+    height: 5px;
+    width: 5px;
+    border-radius: 9999px;
+    background: #d8b35e;
+    box-shadow: 0 0 0 3px rgba(216, 179, 94, 0.14);
+    animation: boot-status-pulse 1.8s ease-in-out infinite;
+  }
+
+  .boot-file {
+    animation: boot-file-in 440ms var(--ease-atlas) both;
+    animation-delay: calc(120ms + var(--boot-index, 0) * 70ms);
+  }
+
+  .boot-file-trace {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .boot-file-trace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(236, 103, 79, 0.7), transparent);
+    animation: boot-trace 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--boot-index, 0) * 160ms);
+  }
+
+  .boot-plate {
+    box-shadow: 0 28px 70px -52px rgba(24, 51, 68, 0.55);
+  }
+
+  .boot-route-path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: route-draw 1.1s var(--ease-route) 160ms both;
+    animation: boot-route-cycle 3.25s var(--ease-route) 0.35s infinite both;
   }
 
-  .boot-node {
+  .boot-node-ring {
     transform-box: fill-box;
     transform-origin: center;
-    animation: boot-node-in 420ms var(--ease-atlas) both;
+    animation: boot-ring 3.25s ease-out 0.35s infinite both;
   }
 
-  .boot-node-origin {
-    animation-delay: 120ms;
+  .boot-plane {
+    animation: boot-plane-cycle 3.25s linear 0.35s infinite both;
   }
 
-  .boot-node-mid {
-    animation-delay: 260ms;
+  .boot-scan {
+    position: relative;
+    height: 1px;
+    width: 100%;
+    overflow: hidden;
+    background: rgba(24, 51, 68, 0.08);
   }
 
-  .boot-node-dest {
-    animation-delay: 520ms;
+  .boot-scan-line {
+    display: block;
+    height: 1px;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, #ec674f, transparent);
+    animation: boot-scan 2.5s ease-in-out infinite;
+  }
+
+  .boot-paused .boot-status-dot,
+  .boot-paused .boot-file,
+  .boot-paused .boot-file-trace::after,
+  .boot-paused .boot-route-path,
+  .boot-paused .boot-node-ring,
+  .boot-paused .boot-plane,
+  .boot-paused .boot-scan-line {
+    animation-play-state: paused;
+  }
+
+  .boot-reduced .boot-plane,
+  .boot-reduced .boot-node-ring,
+  .boot-reduced .boot-scan-line {
+    display: none;
+  }
+
+  .boot-reduced .boot-route-path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .boot-reduced .boot-file,
+  .boot-reduced .boot-status-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 
   .error-screen {
@@ -741,14 +820,96 @@
   }
 }
 
-@keyframes boot-node-in {
+@keyframes boot-status-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes boot-file-in {
   from {
     opacity: 0;
-    transform: scale(0.4);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes boot-trace {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(430%);
+  }
+}
+
+@keyframes boot-route-cycle {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  86% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes boot-ring {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.65);
+  }
+  62% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes boot-plane-cycle {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes boot-scan {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(430%);
   }
 }
 
@@ -771,5 +932,24 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+
+  .boot-plane,
+  .boot-node-ring,
+  .boot-scan-line {
+    display: none !important;
+  }
+
+  .boot-route-path {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .boot-file,
+  .boot-status-dot {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
   }
 }
