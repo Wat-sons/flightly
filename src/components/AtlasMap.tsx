@@ -14,6 +14,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Minus,
+  Play,
   Plus,
   RotateCcw,
 } from "lucide-react";
@@ -350,6 +351,7 @@ export function AtlasMap({
   const motionStartedRef = useRef(false);
   const selectedRef = useRef(selectedRouteId);
   const viewRestoredRef = useRef(savedAtlasView === null);
+  const replayTimerRef = useRef<number | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const compactMotion = useCompactViewport();
   const timing = useMemo(
@@ -415,6 +417,33 @@ export function AtlasMap({
   const interruptMotion = useCallback(() => {
     setMotionMode((current) => (current === "idle" ? current : "idle"));
   }, []);
+
+  useEffect(
+    () => () => {
+      if (replayTimerRef.current !== null) {
+        window.clearTimeout(replayTimerRef.current);
+        replayTimerRef.current = null;
+      }
+    },
+    [],
+  );
+
+  const replayActivation = useCallback(() => {
+    if (reducedMotion) {
+      return;
+    }
+    interruptMotion();
+    if (replayTimerRef.current !== null) {
+      window.clearTimeout(replayTimerRef.current);
+    }
+    replayTimerRef.current = window.setTimeout(() => {
+      replayTimerRef.current = null;
+      setView(DEFAULT_VIEW);
+      setHoveredId(null);
+      setMotionMode("activation");
+      setMotionToken((token) => token + 1);
+    }, 60);
+  }, [interruptMotion, reducedMotion]);
 
   const baseProjection = useMemo(
     () => fitProjection(size.width, size.height, mapped),
@@ -1485,6 +1514,20 @@ export function AtlasMap({
               className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+            </button>
+            <button
+              type="button"
+              onClick={replayActivation}
+              disabled={reducedMotion}
+              aria-label={t("Replay entrance animation")}
+              title={
+                reducedMotion
+                  ? t("Reduced motion is enabled")
+                  : t("Replay entrance animation")
+              }
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+            >
+              <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
             <span className="ml-1 whitespace-nowrap font-mono text-[7px] uppercase tracking-[0.12em] text-secondary sm:text-[8px]">
               {t("Drag to explore")}

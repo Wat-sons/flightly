@@ -368,6 +368,8 @@ const zh: Record<string, string> = {
     "不同出发日期 · 仅展示观测票价。",
   "No route histories in this window.": "该时间范围内没有航线历史。",
   "Route comparison for {count} routes": "对比 {count} 条航线的观测票价",
+  "Replay entrance animation": "重播入场动画",
+  "Reduced motion is enabled": "已开启减少动态效果",
   ALL: "全部",
   "History range": "历史范围",
   "OBSERVED FARE": "观测票价",
