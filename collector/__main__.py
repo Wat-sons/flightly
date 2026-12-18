@@ -29,6 +29,24 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGGER = logging.getLogger("flightly")
 OBSERVATION_LIMIT = 5
 
+SOURCE_EMPTY_MARKERS = (
+    "暂无票源",
+    "no bookable offers",
+    "no ticket",
+    "no tickets",
+)
+
+
+def _is_source_empty_failure(message: str) -> bool:
+    """An expected no-inventory result should not fail the Actions workflow.
+
+    It is still recorded as a failed observation run so the page can keep its
+    "latest scan failed" state. Only hard errors (auth, missing CLI, quota,
+    network) should produce a red workflow run and a GitHub failure email.
+    """
+    normalized = message.casefold()
+    return any(marker in normalized for marker in SOURCE_EMPTY_MARKERS)
+
 
 def _build_provider(environment: dict[str, str]) -> AmadeusClient | FlyAIClient:
     provider = (
@@ -395,6 +413,13 @@ def collect(env: dict[str, str] | None = None, now: str | None = None) -> int:
     )
 
     if enabled_routes and len(failures) == len(enabled_routes):
+        if all(_is_source_empty_failure(message) for _, message in failures):
+            print(
+                "::warning title=FLIGHTLY collection::"
+                "No bookable fares for the selected route; "
+                "failure recorded, workflow complete"
+            )
+            return 0
         print("::error title=FLIGHTLY collection::Every enabled route failed")
         return 1
     return 0

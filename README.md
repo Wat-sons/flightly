@@ -320,7 +320,8 @@ src/data/world-countries-110m.json 本地世界地图（Natural Earth）
 - FlyAI 当前要求 1 名乘客、CNY、经济舱/商务舱/头等舱；不支持成人以外的乘客类型、多乘客或其他币种，配置不满足时会明确失败
 - 可选使用 Amadeus：每航线一次 Flight Offers Search 请求，最多返回 5 个最低价报价；Access token 在单次运行内复用；HTTP 429 / 5xx 使用 `Retry-After` 或指数退避重试
 - 单条失败保留该航线最后一次成功数据
-- 全部失败时记录失败运行摘要，工作流失败，但不清空旧报价
+- 单轮全部失败时仍记录失败运行摘要，但不清空旧报价；如果失败原因只是源端**暂无票源 / 无匹配报价**，workflow 会正常结束，页面仍显示“最近采集失败”，但不会触发 GitHub “Run failed” 邮件；认证、配置、CLI、网络、限流等硬错误仍会让 workflow 失败并通知
+- GitHub Actions 的 “Run failed: Collect fares” 邮件是 workflow 失败通知，不是页面或部署故障；`(fa39d5a)` 这类短哈希只是触发该轮时的最新 commit。若要完全不收 Actions 邮件，可在 GitHub 通知设置/仓库 Watch 中关闭 Actions 通知；通常保留硬错误邮件更有用
 - 成功时追加观测、重新计算统计、更新最新价和提醒状态
 - `data/` 有差异才提交 Git；无差异不制造空提交
 - 不使用虚构票价；唯一写入的价格来自 FlyAI 或 Amadeus 的实际响应
@@ -335,7 +336,7 @@ Python 采集器不需要第三方 Python 包：
 python -m unittest discover -s tests -v
 ```
 
-当前测试覆盖配置校验、采集计划轮转与暂停跳过、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、路由过滤、失败保留、运行摘要、存储去重和通知文案（共 49 项）。
+当前测试覆盖配置校验、采集计划轮转与暂停跳过、FlyAI 命令与响应规范化、完整机场名回退、机场匹配与重试、Amadeus 规范化与限流重试、provider 选择、统计、提醒状态机、来源隔离、采集流程、路由过滤、源端无票软失败、失败保留、运行摘要、存储去重和通知文案（共 51 项）。
 
 需要凭证时（FlyAI 默认）：
 

@@ -71,6 +71,8 @@ def _flyai_offer(price: float) -> dict:
 
 class FakeFlyAI:
     fail = False
+    fail_message = "simulated FlyAI outage"
+    return_empty = False
     init_kwargs: dict | None = None
     search_calls = 0
 
@@ -81,7 +83,9 @@ class FakeFlyAI:
     def search(self, route):
         FakeFlyAI.search_calls += 1
         if self.fail:
-            raise FlyAIError("simulated FlyAI outage")
+            raise FlyAIError(FakeFlyAI.fail_message)
+        if FakeFlyAI.return_empty:
+            return []
         return [
             {
                 "flightId": (
@@ -179,6 +183,8 @@ class CollectTests(unittest.TestCase):
 class FlyAIProviderTests(unittest.TestCase):
     def setUp(self) -> None:
         FakeFlyAI.fail = False
+        FakeFlyAI.fail_message = "simulated FlyAI outage"
+        FakeFlyAI.return_empty = False
         FakeFlyAI.init_kwargs = None
         FakeFlyAI.search_calls = 0
         self.temporary = tempfile.TemporaryDirectory()
@@ -293,6 +299,47 @@ class FlyAIProviderTests(unittest.TestCase):
         self.assertEqual((data / "latest.json").read_text(encoding="utf-8"), before_latest)
         analytics = json.loads((data / "analytics.json").read_text(encoding="utf-8"))
         self.assertFalse(analytics["runs"][-1]["complete"])
+        self.assertEqual(analytics["runs"][-1]["failureCount"], 1)
+
+    def test_flyai_source_empty_is_recorded_without_failing_the_workflow(self) -> None:
+        code, output = self._run_collect(self.env)
+        self.assertEqual(code, 0, output)
+        data = self.root / "data"
+        before_latest = (data / "latest.json").read_text(encoding="utf-8")
+
+        FakeFlyAI.fail = True
+        FakeFlyAI.fail_message = (
+            "FlyAI CLI failed (exit 1): 机票：本次查询范围内暂无票源。"
+        )
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = collect_main.collect(
+                env=self.env, now="2026-12-02T00:00:00Z"
+            )
+
+        self.assertEqual(code, 0, output.getvalue())
+        self.assertIn("No bookable fares", output.getvalue())
+        self.assertEqual((data / "latest.json").read_text(encoding="utf-8"), before_latest)
+        analytics = json.loads((data / "analytics.json").read_text(encoding="utf-8"))
+        self.assertFalse(analytics["runs"][-1]["complete"])
+        self.assertEqual(analytics["runs"][-1]["failureCount"], 1)
+
+    def test_flyai_empty_offer_list_does_not_fail_the_workflow(self) -> None:
+        code, output = self._run_collect(self.env)
+        self.assertEqual(code, 0, output)
+
+        FakeFlyAI.return_empty = True
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = collect_main.collect(
+                env=self.env, now="2026-12-02T00:00:00Z"
+            )
+
+        self.assertEqual(code, 0, output.getvalue())
+        self.assertIn("No bookable fares", output.getvalue())
+        analytics = json.loads(
+            (self.root / "data" / "analytics.json").read_text(encoding="utf-8")
+        )
         self.assertEqual(analytics["runs"][-1]["failureCount"], 1)
 
 

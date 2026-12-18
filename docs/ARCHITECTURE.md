@@ -124,7 +124,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - FlyAI 查询把 IATA 代码映射为本地机场目录中的完整机场名（如 `Fuzhou Changle International Airport`），避免接口把 FOC 解析为附近 JJN；结果仍按首段出发 / 末段到达校验机场，附近机场会被丢弃
 - 429 / `暂无票源` 本地默认最多重试 3 次，定时 workflow 只调用 1 次以守住每天 100 次预算
 - 可选 Amadeus：每航线 `max=5`；token 单次运行复用；401 时刷新一次；429 / 5xx / 网络错误按 `Retry-After` 或指数退避重试
-- 失败线路保留旧数据；记录失败运行摘要
+- 失败线路保留旧数据；记录失败运行摘要。源端暂无票源/无匹配报价属于预期数据状态：保留“最近采集失败”状态和旧价，但 workflow 以成功结束，避免把无票误报成基础设施故障；认证、配置、CLI、网络、限流等硬错误才使 workflow 失败
 - 成功运行写入一个 `runs` 摘要并追加对应 JSONL
 - 单航线轮转下，每次运行摘要的 `activeRouteCount` 为该轮实际查询的 1 条；未查询航线沿用既有数据
 - 没有 Git 差异就不提交
