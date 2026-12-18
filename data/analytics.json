@@ -1764,6 +1764,19 @@
         "wuh-foc-20270206"
       ],
       "complete": false
+    },
+    {
+      "id": "run-66cc7ef4c865",
+      "at": "2026-12-18T19:31:39Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
     }
   ]
 }
