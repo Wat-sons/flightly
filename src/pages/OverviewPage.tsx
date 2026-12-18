@@ -226,11 +226,6 @@ export function OverviewPage({
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <SectionTitle>{t("Price Intelligence")}</SectionTitle>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-secondary">
-                      {selectedRoute.origin} → {selectedRoute.destination}
-                      <span className="mx-2 text-ink/20">/</span>
-                      {selectedRoute.label || selectedRoute.id}
-                    </p>
                   </div>
                   <a
                     href={navHref("analytics")}
