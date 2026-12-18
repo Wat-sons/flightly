@@ -22,6 +22,7 @@ import { quoteFreshness } from "../lib/routeStatus";
 import { routeHref } from "../lib/router";
 import { useAirportCatalog } from "../lib/useAirportCatalog";
 import type { CollectionRun, RouteView } from "../types";
+import { AnimatedPrice } from "./AnimatedPrice";
 import { SourceBadge } from "./SourceBadge";
 
 interface RouteDossierProps {
@@ -104,11 +105,12 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
             <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
               {priceLabel}
             </p>
-            <p className="mt-2 font-mono text-[40px] font-medium leading-none tracking-[-0.04em] text-white">
-              {route.currentPrice !== null
-                ? formatMoney(route.currentPrice, route.currency)
-                : "—"}
-            </p>
+            <AnimatedPrice
+              value={route.currentPrice}
+              currency={route.currency}
+              tone="dark"
+              className="mt-2 font-mono text-[40px] font-medium leading-none tracking-[-0.04em] text-white"
+            />
           </div>
           <span className="mt-1 font-mono text-[9px] text-white/40">
             {route.currency}
@@ -116,7 +118,8 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
         </div>
         {route.currentPrice !== null && change !== null ? (
           <p
-            className={`mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
+            key={`${route.id}:${route.currentPrice}:${change}`}
+            className={`price-delta-in mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
               movingDown
                 ? "text-down-soft"
                 : movingUp

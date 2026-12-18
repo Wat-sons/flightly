@@ -8,6 +8,8 @@
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     --atlas-grid: rgba(24, 51, 68, 0.085);
+    --ease-atlas: cubic-bezier(0.22, 0.72, 0.2, 1);
+    --ease-route: cubic-bezier(0.32, 0.06, 0.16, 1);
   }
 
   html {
@@ -130,20 +132,6 @@
 }
 
 @layer components {
-  .page-enter {
-    animation: page-enter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
-  .price-tick {
-    animation: price-tick 240ms ease-out both;
-  }
-
-  .route-draw {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: route-draw 1.25s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-  }
-
   .route-path {
     transition:
       stroke 180ms ease,
@@ -151,40 +139,382 @@
       opacity 180ms ease;
   }
 
-  .panel-enter {
-    animation: panel-enter 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
   .fade-enter {
     animation: fade-enter 220ms ease-out both;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Page transitions: each surface has its own spatial direction.     */
+  /* ---------------------------------------------------------------- */
+
+  .page-motion {
+    animation: page-reveal-atlas 420ms var(--ease-atlas) both;
+  }
+
+  .page-motion[data-page="routes"] {
+    animation-name: page-reveal-routes;
+    animation-duration: 440ms;
+  }
+
+  .page-motion[data-page="analytics"] {
+    animation-name: page-reveal-analytics;
+    animation-duration: 480ms;
+  }
+
+  .page-motion[data-page="detail"] {
+    animation-name: page-reveal-detail;
+    animation-duration: 520ms;
+    transform-origin: 50% 0%;
+  }
+
+  .overview-page .overview-routes-reveal,
+  .overview-page .overview-empty-reveal,
+  .overview-page .overview-chart-reveal {
+    animation: section-reveal 560ms var(--ease-atlas) both;
+  }
+
+  .overview-page .overview-routes-reveal,
+  .overview-page .overview-empty-reveal {
+    animation-delay: var(--overview-routes-delay, 90ms);
+  }
+
+  .overview-page .overview-chart-reveal {
+    animation-delay: var(--overview-chart-delay, 170ms);
+  }
+
+  .overview-page .route-row-reveal {
+    animation: row-reveal 480ms var(--ease-atlas) both;
+    animation-delay: calc(
+      var(--overview-routes-delay, 90ms) + 70ms +
+        var(--row-index, 0) * var(--overview-row-step, 32ms)
+    );
+  }
+
+  .routes-page .route-row-reveal {
+    animation: row-reveal 420ms var(--ease-atlas) both;
+    animation-delay: calc(150ms + var(--row-index, 0) * 38ms);
+  }
+
+  .detail-grid-lines {
+    animation: detail-grid-in 620ms ease-out 100ms both;
+  }
+
+  .detail-route-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 920ms var(--ease-route) 160ms both;
+  }
+
+  .detail-route-dash {
+    animation: detail-dash-in 760ms ease-out 280ms both;
+  }
+
+  .detail-price-card {
+    animation: detail-card-in 560ms var(--ease-atlas) 190ms both;
+  }
+
+  .detail-chart-reveal {
+    animation: section-reveal 560ms var(--ease-atlas) 250ms both;
+  }
+
+  .price-chart-plot {
+    animation: chart-reveal 800ms var(--ease-atlas) 160ms both;
+  }
+
+  .detail-chart-reveal .price-chart-plot {
+    animation-delay: 430ms;
+  }
+
+  .detail-logs-reveal {
+    animation: section-reveal 560ms var(--ease-atlas) 340ms both;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Atlas: environment → nodes → route → aircraft → destination.      */
+  /* ---------------------------------------------------------------- */
+
+  .atlas-ocean-layer {
+    transform-origin: 50% 48%;
+    will-change: opacity, transform;
+  }
+
+  .atlas-graticule-layer,
+  .atlas-land-layer {
+    will-change: opacity, transform;
+  }
+
+  .atlas-land-layer {
+    transform-box: fill-box;
+    transform-origin: center;
+    --atlas-land-blur: 1.6px;
+  }
+
+  .atlas-map[data-compact="true"] .atlas-land-layer {
+    --atlas-land-blur: 0px;
+  }
+
+  .atlas-map[data-motion="activation"] .atlas-ocean-layer,
+  .atlas-map[data-motion="return"] .atlas-ocean-layer {
+    animation: atlas-ocean-in var(--atlas-ocean-dur) var(--ease-atlas) both;
+  }
+
+  .atlas-map[data-motion="activation"] .atlas-graticule-layer,
+  .atlas-map[data-motion="return"] .atlas-graticule-layer {
+    animation: atlas-grid-in var(--atlas-grid-dur) ease-out var(--atlas-grid-delay) both;
+  }
+
+  .atlas-map[data-motion="activation"] .atlas-land-layer,
+  .atlas-map[data-motion="return"] .atlas-land-layer {
+    animation: atlas-land-in var(--atlas-land-dur) var(--ease-atlas)
+      var(--atlas-land-delay) both;
+  }
+
+  .atlas-map .route-motion-hero {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw var(--atlas-route-dur) var(--ease-route)
+      var(--atlas-route-delay) both;
+  }
+
+  .atlas-map .route-motion-secondary {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw var(--atlas-secondary-dur) var(--ease-route)
+      var(--atlas-secondary-delay) both;
+  }
+
+  .route-arrow-motion {
+    animation: atlas-arrow-in 260ms var(--ease-atlas) both;
+  }
+
+  .atlas-node-motion {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: atlas-node-in var(--node-duration, 300ms) var(--ease-atlas)
+      both;
+    animation-delay: var(--node-delay, 0ms);
+  }
+
+  .atlas-node-origin {
+    --node-start-scale: 0.35;
+  }
+
+  .atlas-node-destination {
+    --node-start-scale: 0.42;
+  }
+
+  .atlas-node-other {
+    --node-start-scale: 0.62;
+  }
+
+  .atlas-label-motion {
+    animation: atlas-label-in 320ms var(--ease-atlas) both;
+  }
+
+  .atlas-halo-motion {
+    animation: atlas-halo-in 380ms var(--ease-atlas) both;
+  }
+
+  .atlas-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: atlas-ripple var(--atlas-ripple-dur) var(--ease-atlas) both;
+  }
+
+  .atlas-plane {
+    animation: atlas-plane-presence var(--plane-total, 1s) linear
+      var(--plane-begin, 0ms) both;
+  }
+
+  .atlas-fare-chip-motion {
+    animation: atlas-chip-in var(--atlas-chip-dur) var(--ease-atlas) both;
+    animation-delay: var(--atlas-chip-delay, 0ms);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Price updates: only real value changes trigger these.            */
+  /* ---------------------------------------------------------------- */
+
+  .price-value {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-value[data-direction="down"] {
+    --price-flash: #2f7d5f;
+    animation: price-flash 760ms var(--ease-atlas) both;
+  }
+
+  .price-value[data-direction="up"] {
+    --price-flash: #d65a45;
+    animation: price-flash 760ms var(--ease-atlas) both;
+  }
+
+  .price-value[data-tone="dark"][data-direction="down"] {
+    --price-flash: #8cc8aa;
+  }
+
+  .price-value[data-tone="dark"][data-direction="up"] {
+    --price-flash: #f49a84;
+  }
+
+  .price-delta-in {
+    animation: price-delta-in 320ms var(--ease-atlas) both;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Drawer: unfolds from the map edge, content arrives in layers.    */
+  /* ---------------------------------------------------------------- */
+
+  .drawer-backdrop-enter {
+    animation: fade-enter 280ms ease-out both;
+  }
+
+  .drawer-panel-enter {
+    transform-origin: 100% 50%;
+    animation: drawer-panel-in 460ms var(--ease-atlas) both;
+  }
+
+  .drawer-stagger > div > * {
+    animation: drawer-item-in 440ms var(--ease-atlas) both;
+  }
+
+  .drawer-stagger > div > *:nth-child(1) {
+    animation-delay: 110ms;
+  }
+
+  .drawer-stagger > div > *:nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  .drawer-stagger > div > *:nth-child(3) {
+    animation-delay: 210ms;
+  }
+
+  .drawer-stagger > div > *:nth-child(4) {
+    animation-delay: 260ms;
+  }
+
+  .drawer-stagger > div > *:nth-child(5) {
+    animation-delay: 310ms;
+  }
+
+  .drawer-stagger > div > *:nth-child(6) {
+    animation-delay: 360ms;
+  }
+
+  .drawer-closing .drawer-backdrop-enter {
+    animation: fade-out 220ms ease-in both;
+  }
+
+  .drawer-closing .drawer-panel-enter {
+    animation: drawer-panel-out 230ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .drawer-closing .drawer-stagger > div > * {
+    animation: none;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Boot / error screens: finite, honest, no fake progress.          */
+  /* ---------------------------------------------------------------- */
+
+  .boot-screen {
+    animation: page-reveal-atlas 420ms var(--ease-atlas) both;
   }
 
   .boot-draw {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: boot-draw 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite alternate;
+    animation: route-draw 1.1s var(--ease-route) 160ms both;
+  }
+
+  .boot-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: boot-node-in 420ms var(--ease-atlas) both;
+  }
+
+  .boot-node-origin {
+    animation-delay: 120ms;
+  }
+
+  .boot-node-mid {
+    animation-delay: 260ms;
+  }
+
+  .boot-node-dest {
+    animation-delay: 520ms;
+  }
+
+  .error-screen {
+    animation: page-reveal-atlas 420ms var(--ease-atlas) both;
   }
 }
 
-@keyframes page-enter {
+@keyframes page-reveal-atlas {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
-@keyframes price-tick {
+@keyframes page-reveal-routes {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+@keyframes page-reveal-analytics {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-reveal-detail {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes row-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -194,14 +524,227 @@
   }
 }
 
-@keyframes panel-enter {
+@keyframes atlas-ocean-in {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: scale(1.012);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
+  }
+}
+
+@keyframes atlas-grid-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes atlas-land-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.997);
+    filter: blur(var(--atlas-land-blur));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes atlas-node-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--node-start-scale, 0.6));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-label-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes atlas-halo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-arrow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes atlas-ripple {
+  from {
+    opacity: 0.5;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes atlas-plane-presence {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes atlas-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes price-flash {
+  0% {
+    color: var(--price-flash, inherit);
+    transform: translateY(-1px);
+  }
+  45% {
+    color: var(--price-flash, inherit);
+  }
+  100% {
+    color: inherit;
+    transform: none;
+  }
+}
+
+@keyframes price-delta-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawer-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(34px) scale(0.985);
+    clip-path: inset(0 0 0 12%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes drawer-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-panel-out {
+  to {
+    opacity: 0;
+    transform: translateX(26px) scale(0.985);
+    clip-path: inset(0 0 0 10%);
+  }
+}
+
+@keyframes detail-grid-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes detail-dash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes detail-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes boot-node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -214,22 +757,15 @@
   }
 }
 
-@keyframes boot-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

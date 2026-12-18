@@ -77,6 +77,8 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
+| `src/lib/motion.ts` | 动效时长/缓动、模式、CSS 变量、reduced-motion 与手机端降级 | 业务数据、存储 |
+| `src/components/AnimatedPrice.tsx` | 仅在真实价格变化时滚动数字/闪动 | 采集、统计 |
 | `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、拖动/缩放、Hover 卡 | 价格计算 |
 | `src/components/AtlasDrawer.tsx` | 右侧抽屉的焦点管理、关闭、滚动锁 | 页面业务 |
 | `src/components/RouteDossier.tsx` | 地图点击后的深度航线摘要 | 数据读取 |
@@ -281,6 +283,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
   - 采集流程、失败保留、运行摘要
   - JSON/JSONL 去重、通知文案
 - 前端：`npm run build` 先跑 `tsc --noEmit`，再构建 Vite
+- 浏览器动效验收：Route Activation、航线切换、页面转场、抽屉开合、价格变化、后台轮询、加载失败、手机端和 reduced-motion；证据与时间线见 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)
 - 浏览器：实际运行构建产物，在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 宽度检查
   - 状态 A：0 航线空状态和 CTA → Add Route 流程
   - 状态 B：当前 5 条航线（5 条 FlyAI 真实观测；TYN→FOC 为主航线）

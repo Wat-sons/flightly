@@ -178,7 +178,7 @@ export function RoutesPage({
 
   return (
     <>
-      <div className="mx-auto max-w-[1480px] px-4 pb-14 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <div className="routes-page mx-auto max-w-[1480px] px-4 pb-14 pt-8 sm:px-6 sm:pt-10 lg:px-8">
         <PageHeader
           eyebrow={t("ROUTE STUDIO")}
           title={t("Tracked Routes")}
@@ -354,6 +354,7 @@ export function RoutesPage({
                     key={route.id}
                     route={route}
                     index={index + 1}
+                    motionIndex={index}
                     lastRun={summary.lastRun}
                     onUpdateTarget={handleTarget}
                     onToggle={handleToggle}

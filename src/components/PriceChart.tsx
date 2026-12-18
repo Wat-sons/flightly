@@ -24,6 +24,7 @@ import {
 } from "../lib/format";
 import { quoteFreshness } from "../lib/routeStatus";
 import type { CollectionRun, RouteView } from "../types";
+import { AnimatedPrice } from "./AnimatedPrice";
 
 type RangeKey = "7D" | "30D" | "90D" | "ALL";
 
@@ -82,7 +83,7 @@ function Metric({
   children,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   note?: string;
   accent?: boolean;
   className?: string;
@@ -113,9 +114,14 @@ function Metric({
 interface PriceChartProps {
   route: RouteView;
   lastRun?: CollectionRun | null;
+  plotDelayMs?: number;
 }
 
-export function PriceChart({ route, lastRun = null }: PriceChartProps) {
+export function PriceChart({
+  route,
+  lastRun = null,
+  plotDelayMs,
+}: PriceChartProps) {
   const { t, plural } = useI18n();
   const gradientId = useId();
   const [range, setRange] = useState<RangeKey>("30D");
@@ -243,14 +249,21 @@ export function PriceChart({ route, lastRun = null }: PriceChartProps) {
         <Metric
           label={priceLabel}
           value={
-            route.currentPrice !== null
-              ? formatMoney(route.currentPrice, route.currency)
-              : "—"
+            route.currentPrice !== null ? (
+              <AnimatedPrice
+                value={route.currentPrice}
+                currency={route.currency}
+                tone="dark"
+              />
+            ) : (
+              "—"
+            )
           }
         >
           {route.currentPrice !== null && change !== null ? (
             <p
-              className={`mt-2 font-mono text-[9px] ${
+              key={`${route.id}:${route.currentPrice}:${change}`}
+              className={`price-delta-in mt-2 font-mono text-[9px] ${
                 change < 0
                   ? "text-down-soft"
                   : change > 0
@@ -373,7 +386,13 @@ export function PriceChart({ route, lastRun = null }: PriceChartProps) {
           </div>
         ) : (
           <div
-            className="h-[280px] w-full sm:h-[340px]"
+            key={`${route.id}:${range}`}
+            className="price-chart-plot h-[280px] w-full sm:h-[340px]"
+            style={
+              plotDelayMs !== undefined
+                ? { animationDelay: `${plotDelayMs}ms` }
+                : undefined
+            }
             role="img"
             aria-label={plural(
               points.length,

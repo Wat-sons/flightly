@@ -14,7 +14,6 @@ import {
 } from "../lib/airports";
 import {
   cabinLabel,
-  formatMoney,
   formatPercent,
   formatSignedMoney,
   formatTerminalDate,
@@ -32,6 +31,7 @@ import type {
 import { ActivityLog } from "../components/ActivityLog";
 import { ObservationLog } from "../components/ObservationLog";
 import { PriceChart } from "../components/PriceChart";
+import { AnimatedPrice } from "../components/AnimatedPrice";
 import { SourceBadge } from "../components/SourceBadge";
 import { translateDataError } from "../i18n";
 
@@ -132,7 +132,7 @@ export function RouteDetailPage({
       : t("LAST OBSERVED");
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className="detail-hero relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-70"
           aria-hidden="true"
@@ -143,7 +143,12 @@ export function RouteDetailPage({
             fill="none"
             preserveAspectRatio="xMidYMid slice"
           >
-            <g stroke="#183344" strokeOpacity="0.06" strokeWidth="1">
+            <g
+              className="detail-grid-lines"
+              stroke="#183344"
+              strokeOpacity="0.06"
+              strokeWidth="1"
+            >
               <path d="M 0 110 H 1400" />
               <path d="M 0 230 H 1400" />
               <path d="M 0 350 H 1400" />
@@ -160,6 +165,8 @@ export function RouteDetailPage({
               strokeOpacity="0.22"
               strokeWidth="2"
               strokeLinecap="round"
+              pathLength={1}
+              className="detail-route-line"
             />
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
@@ -168,6 +175,7 @@ export function RouteDetailPage({
               strokeWidth="1"
               strokeDasharray="4 10"
               strokeLinecap="round"
+              className="detail-route-dash"
             />
           </svg>
         </div>
@@ -258,7 +266,7 @@ export function RouteDetailPage({
             </div>
 
             <div className="xl:col-span-5">
-              <div className="ink-surface rounded-[24px] border border-white/10 p-5 text-white sm:p-6">
+              <div className="detail-price-card ink-surface rounded-[24px] border border-white/10 p-5 text-white sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
                     {priceLabel}
@@ -267,14 +275,16 @@ export function RouteDetailPage({
                     {route.currency}
                   </span>
                 </div>
-                <p className="mt-3 font-mono text-[44px] font-medium leading-none tracking-[-0.04em] text-white sm:text-[52px]">
-                  {route.currentPrice !== null
-                    ? formatMoney(route.currentPrice, route.currency)
-                    : "—"}
-                </p>
+                <AnimatedPrice
+                  value={route.currentPrice}
+                  currency={route.currency}
+                  tone="dark"
+                  className="mt-3 font-mono text-[44px] font-medium leading-none tracking-[-0.04em] text-white sm:text-[52px]"
+                />
                 {route.currentPrice !== null && change !== null ? (
                   <p
-                    className={`mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
+                    key={`${route.id}:${route.currentPrice}:${change}`}
+                    className={`price-delta-in mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
                       movingDown
                         ? "text-down-soft"
                         : movingUp
@@ -332,9 +342,11 @@ export function RouteDetailPage({
           </div>
         ) : null}
 
-        <PriceChart route={route} lastRun={summary.lastRun} />
+        <div className="detail-chart-reveal">
+          <PriceChart route={route} lastRun={summary.lastRun} />
+        </div>
 
-        <div className="mt-10 grid gap-8 pb-16 xl:grid-cols-12">
+        <div className="detail-logs-reveal mt-10 grid gap-8 pb-16 xl:grid-cols-12">
           <div className="xl:col-span-7">
             <ObservationLog route={route} />
           </div>

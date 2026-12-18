@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useI18n } from "../i18n";
@@ -37,10 +37,39 @@ export function AtlasDrawer({
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   const dark = tone === "dark";
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (open) {
+      closingRef.current = false;
+      setClosing(false);
+    }
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [open]);
+
+  function requestClose() {
+    if (closingRef.current) {
+      return;
+    }
+    closingRef.current = true;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      closingRef.current = false;
+      onCloseRef.current();
+    }, 230);
+  }
 
   useEffect(() => {
     if (!open) {
@@ -56,7 +85,7 @@ export function AtlasDrawer({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onCloseRef.current();
+        requestClose();
         return;
       }
       if (event.key !== "Tab" || !panelRef.current) {
@@ -93,10 +122,14 @@ export function AtlasDrawer({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex justify-end">
+    <div
+      className={`fixed inset-0 z-[60] flex justify-end ${
+        closing ? "drawer-closing" : ""
+      }`}
+    >
       <div
-        className="fade-enter absolute inset-0 bg-ink/35"
-        onClick={onClose}
+        className="drawer-backdrop-enter absolute inset-0 bg-ink/35 backdrop-blur-[1px]"
+        onClick={requestClose}
         aria-hidden="true"
       />
       <aside
@@ -104,7 +137,7 @@ export function AtlasDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`panel-enter relative z-10 flex h-full w-full flex-col border-l ${
+        className={`drawer-panel-enter relative z-10 flex h-full w-full flex-col border-l ${
           dark ? "border-white/10 bg-ink text-white" : "border-ink/10 bg-paper text-ink"
         } ${WIDTH[size]}`}
       >
@@ -131,7 +164,7 @@ export function AtlasDrawer({
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={t("Close {title}", { title })}
             className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
               dark
@@ -142,7 +175,9 @@ export function AtlasDrawer({
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="drawer-stagger min-h-0 flex-1 overflow-y-auto">
+          {children}
+        </div>
       </aside>
     </div>,
     document.body,

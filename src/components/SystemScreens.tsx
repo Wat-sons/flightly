@@ -5,7 +5,7 @@ import { BrandMark } from "./BrandMark";
 export function BootScreen() {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink">
+    <div className="boot-screen flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -42,9 +42,9 @@ export function BootScreen() {
               pathLength="1"
               className="boot-draw"
             />
-            <circle cx="8" cy="54" r="4" fill="#183344" />
-            <circle cx="352" cy="54" r="4" fill="#3D8985" />
-            <circle cx="180" cy="22" r="2.5" fill="#D8B35E" />
+            <circle className="boot-node boot-node-origin" cx="8" cy="54" r="4" fill="#183344" />
+            <circle className="boot-node boot-node-dest" cx="352" cy="54" r="4" fill="#3D8985" />
+            <circle className="boot-node boot-node-mid" cx="180" cy="22" r="2.5" fill="#D8B35E" />
           </svg>
         </div>
         <div className="mt-7 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[8px] uppercase tracking-[0.12em] text-secondary">
@@ -66,7 +66,7 @@ interface ErrorScreenProps {
 export function ErrorScreen({ message, onRetry }: ErrorScreenProps) {
   const { language, t, toggleLanguage } = useI18n();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink">
+    <div className="error-screen flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink">
       <div className="w-full max-w-2xl">
         <div className="flex items-center justify-between gap-4">
           <a href="#/overview" className="focus-ring inline-flex items-center gap-3">

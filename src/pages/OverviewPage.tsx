@@ -7,6 +7,13 @@ import {
   updateTargetPrice,
 } from "../lib/configDraft";
 import { navHref } from "../lib/router";
+import {
+  claimInitialAtlasActivation,
+  getPageReveal,
+  pageRevealVars,
+  useCompactViewport,
+  usePrefersReducedMotion,
+} from "../lib/motion";
 import type {
   RouteConfig,
   RouteView,
@@ -49,6 +56,28 @@ export function OverviewPage({
   onStartAddRoute,
 }: OverviewPageProps) {
   const { t, plural } = useI18n();
+  const [initialEntry] = useState(() => claimInitialAtlasActivation());
+  const reducedMotion = usePrefersReducedMotion();
+  const compactViewport = useCompactViewport();
+  const revealMode = initialEntry && !reducedMotion
+    ? compactViewport
+      ? "compact"
+      : "full"
+    : "short";
+  const revealTiming = getPageReveal(revealMode);
+  const [chartRevealPending, setChartRevealPending] = useState(
+    initialEntry && !reducedMotion,
+  );
+  useEffect(() => {
+    if (!chartRevealPending) {
+      return;
+    }
+    const timer = window.setTimeout(() => setChartRevealPending(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [chartRevealPending]);
+  const chartPlotDelay = chartRevealPending
+    ? revealTiming.chartDelay + 100
+    : 180;
   const [dossierId, setDossierId] = useState<string | null>(null);
   const dossier = dossierId
     ? views.find((route) => route.id === dossierId) ?? null
@@ -78,7 +107,11 @@ export function OverviewPage({
   }
 
   return (
-    <>
+    <div
+      className="overview-page"
+      data-reveal-mode={revealMode}
+      style={pageRevealVars(revealMode)}
+    >
       <div className="mx-auto max-w-[1480px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         <AtlasMap
           views={views}
@@ -87,12 +120,13 @@ export function OverviewPage({
           onSelectRoute={onSelectRoute}
           onOpenRoute={openDossier}
           onStartAddRoute={onStartAddRoute}
+          initialEntry={initialEntry}
         />
       </div>
 
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         {views.length === 0 ? (
-          <section className="pb-6 pt-12 sm:pt-16">
+          <section className="overview-empty-reveal pb-6 pt-12 sm:pt-16">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
               <div>
                 <p className="eyebrow-coral">{t("HOW IT WORKS")}</p>
@@ -148,7 +182,7 @@ export function OverviewPage({
           </section>
         ) : (
           <>
-            <section className="pt-12 sm:pt-16">
+            <section className="overview-routes-reveal pt-12 sm:pt-16">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <SectionTitle>{t("Tracked Routes")}</SectionTitle>
@@ -174,6 +208,7 @@ export function OverviewPage({
                     route={route}
                     index={index + 1}
                     selected={route.id === selectedRoute?.id}
+                    motionIndex={index}
                     lastRun={summary.lastRun}
                     onSelect={() => onSelectRoute(route.id)}
                     onOpenDetails={() => openDossier(route.id)}
@@ -186,7 +221,7 @@ export function OverviewPage({
             </section>
 
             {selectedRoute ? (
-              <section className="pb-10 pt-12 sm:pt-16">
+              <section className="overview-chart-reveal pb-10 pt-12 sm:pt-16">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <SectionTitle>{t("Price Intelligence")}</SectionTitle>
@@ -205,7 +240,11 @@ export function OverviewPage({
                   </a>
                 </div>
                 <div className="mt-5">
-                  <PriceChart route={selectedRoute} lastRun={summary.lastRun} />
+                  <PriceChart
+                    route={selectedRoute}
+                    lastRun={summary.lastRun}
+                    plotDelayMs={chartPlotDelay}
+                  />
                 </div>
               </section>
             ) : null}
@@ -228,6 +267,6 @@ export function OverviewPage({
           <RouteDossier route={dossier} lastRun={summary.lastRun} />
         ) : null}
       </AtlasDrawer>
-    </>
+    </div>
   );
 }

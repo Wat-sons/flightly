@@ -52,7 +52,7 @@ export function AnalyticsPage({
   }, [activity, route]);
 
   return (
-    <div className="mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <div className="analytics-page mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
       <PageHeader
         eyebrow={t("AERIAL ANALYTICS")}
         title={t("Price Intelligence")}

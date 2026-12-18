@@ -35,7 +35,6 @@ import {
 } from "../lib/airports";
 import {
   formatMoney,
-  formatMoneyCompact,
   formatPercent,
   formatSignedMoney,
   formatTerminalDate,
@@ -43,7 +42,15 @@ import {
 } from "../lib/format";
 import { quoteFreshness } from "../lib/routeStatus";
 import { useAirportCatalog } from "../lib/useAirportCatalog";
+import {
+  atlasMotionVars,
+  getAtlasTiming,
+  useCompactViewport,
+  usePrefersReducedMotion,
+  type AtlasMotionMode,
+} from "../lib/motion";
 import type { RouteView, SystemSummary } from "../types";
+import { AnimatedPrice } from "./AnimatedPrice";
 
 const WORLD = world as unknown as Topology;
 const COUNTRIES = feature(
@@ -62,6 +69,9 @@ const COLORS = {
   paper: "#F7FAF9",
   line: "#D2DEDC",
 };
+
+const PLANE_PATH =
+  "M 8.4 0 C 8.4 -0.9 7.5 -1.5 6.7 -1.3 L 2.7 -1.1 L 0.5 -5.2 L -0.9 -5.2 L 0.2 -1.1 L -4.2 -0.9 L -6.4 -3.1 L -7.6 -3.1 L -6.7 0 L -7.6 3.1 L -6.4 3.1 L -4.2 0.9 L 0.2 1.1 L -0.9 5.2 L 0.5 5.2 L 2.7 1.1 L 6.7 1.3 C 7.5 1.5 8.4 0.9 8.4 0 Z";
 
 type Point = [number, number];
 
@@ -91,6 +101,8 @@ interface MapNode {
   y: number;
   selected: boolean;
   hovered: boolean;
+  role: "origin" | "destination" | "other";
+  order: number;
 }
 
 interface MapLabel {
@@ -104,6 +116,8 @@ interface MapLabel {
   showCity: boolean;
   selected: boolean;
   hovered: boolean;
+  role: "origin" | "destination" | "other";
+  order: number;
 }
 
 interface MapView {
@@ -123,6 +137,7 @@ interface DragState {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 6;
 const DEFAULT_VIEW: MapView = { k: 1, tx: 0, ty: 0 };
+let savedAtlasView: { fitKey: string; view: MapView } | null = null;
 
 interface AtlasMapProps {
   views: RouteView[];
@@ -131,6 +146,7 @@ interface AtlasMapProps {
   onSelectRoute: (routeId: string) => void;
   onOpenRoute: (routeId: string) => void;
   onStartAddRoute: () => void;
+  initialEntry?: boolean;
 }
 
 function useMapSize(ref: RefObject<HTMLElement | null>) {
@@ -318,6 +334,7 @@ export function AtlasMap({
   onSelectRoute,
   onOpenRoute,
   onStartAddRoute,
+  initialEntry = false,
 }: AtlasMapProps) {
   const { language, t } = useI18n();
   const clipId = useId();
@@ -328,6 +345,22 @@ export function AtlasMap({
   const [view, setView] = useState<MapView>(DEFAULT_VIEW);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
+  const [motionMode, setMotionMode] = useState<AtlasMotionMode>("idle");
+  const [motionToken, setMotionToken] = useState(0);
+  const motionStartedRef = useRef(false);
+  const selectedRef = useRef(selectedRouteId);
+  const viewRestoredRef = useRef(savedAtlasView === null);
+  const reducedMotion = usePrefersReducedMotion();
+  const compactMotion = useCompactViewport();
+  const timing = useMemo(
+    () =>
+      getAtlasTiming(motionMode, {
+        compact: compactMotion,
+        reduced: reducedMotion,
+      }),
+    [compactMotion, motionMode, reducedMotion],
+  );
+  const motionActive = motionMode !== "idle" && !reducedMotion;
 
   const isEmpty = views.length === 0;
   const loadingRoutes = views.length > 0 && !catalog && !failed;
@@ -346,6 +379,42 @@ export function AtlasMap({
     [catalog, views],
   );
   const canExplore = mapped.length > 0;
+  const readyForMotion =
+    size.width > 0 && !loadingRoutes && (mapped.length > 0 || isEmpty);
+
+  useEffect(() => {
+    if (!readyForMotion) {
+      return;
+    }
+    if (!motionStartedRef.current) {
+      motionStartedRef.current = true;
+      selectedRef.current = selectedRouteId;
+      if (reducedMotion) {
+        setMotionMode("idle");
+      } else {
+        setMotionMode(initialEntry ? "activation" : "return");
+        setMotionToken((token) => token + 1);
+      }
+      return;
+    }
+    if (selectedRouteId !== selectedRef.current) {
+      selectedRef.current = selectedRouteId;
+      if (!reducedMotion) {
+        setMotionMode("focus");
+        setMotionToken((token) => token + 1);
+      }
+    }
+  }, [initialEntry, readyForMotion, reducedMotion, selectedRouteId]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setMotionMode("idle");
+    }
+  }, [reducedMotion]);
+
+  const interruptMotion = useCallback(() => {
+    setMotionMode((current) => (current === "idle" ? current : "idle"));
+  }, []);
 
   const baseProjection = useMemo(
     () => fitProjection(size.width, size.height, mapped),
@@ -417,6 +486,7 @@ export function AtlasMap({
 
   const zoomAt = useCallback(
     (factor: number, pointX: number, pointY: number) => {
+      interruptMotion();
       setView((previous) => {
         const nextK = clamp(previous.k * factor, MIN_ZOOM, MAX_ZOOM);
         if (Math.abs(nextK - previous.k) < 0.001) {
@@ -431,8 +501,24 @@ export function AtlasMap({
         });
       });
     },
-    [clampView],
+    [clampView, interruptMotion],
   );
+
+  useEffect(() => {
+    if (viewRestoredRef.current || size.width === 0 || !fitKey) {
+      return;
+    }
+    if (savedAtlasView?.fitKey === fitKey) {
+      setView(clampView(savedAtlasView.view));
+    }
+    viewRestoredRef.current = true;
+  }, [clampView, fitKey, size.width]);
+
+  useEffect(() => {
+    if (fitKey && viewRestoredRef.current && size.width > 0) {
+      savedAtlasView = { fitKey, view };
+    }
+  }, [fitKey, size.width, view]);
 
   useEffect(() => {
     const element = sectionRef.current;
@@ -517,6 +603,15 @@ export function AtlasMap({
     route.color = routeColor(route);
   }
 
+  const heroRoute = drawRoutes.find((route) => route.selected) ?? null;
+  const secondaryOrder = new Map<string, number>();
+  let secondaryIndex = 0;
+  for (const route of drawRoutes) {
+    if (!route.selected) {
+      secondaryOrder.set(route.view.id, secondaryIndex++);
+    }
+  }
+
   const nodes = useMemo<MapNode[]>(() => {
     const byCode = new Map<string, MapNode>();
     for (const route of mapped) {
@@ -531,6 +626,8 @@ export function AtlasMap({
           y: point[1],
           selected: false,
           hovered: false,
+          role: "other",
+          order: 0,
         });
       }
     }
@@ -546,7 +643,18 @@ export function AtlasMap({
         }
       }
     }
-    return [...byCode.values()];
+    const hero = drawRoutes.find((route) => route.selected) ?? null;
+    let otherOrder = 0;
+    return [...byCode.values()].map((node) => {
+      const role: MapNode["role"] =
+        hero && node.airport.iata === hero.origin.iata
+          ? "origin"
+          : hero && node.airport.iata === hero.destination.iata
+            ? "destination"
+            : "other";
+      const order = role === "other" ? otherOrder++ : 0;
+      return { ...node, role, order };
+    });
   }, [drawRoutes, mapped, projection]);
 
   const labels = useMemo<MapLabel[]>(() => {
@@ -633,6 +741,8 @@ export function AtlasMap({
         showCity: !codeOnly,
         selected: node.selected,
         hovered: node.hovered,
+        role: node.role,
+        order: node.order,
       });
     }
     return list;
@@ -782,6 +892,7 @@ export function AtlasMap({
     if (target?.closest("button, a, [data-route-hit]")) {
       return;
     }
+    interruptMotion();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -820,6 +931,7 @@ export function AtlasMap({
   }
 
   function resetMapView() {
+    interruptMotion();
     setView(DEFAULT_VIEW);
     setHoveredId(null);
   }
@@ -829,19 +941,55 @@ export function AtlasMap({
     Math.abs(view.tx) < 0.5 &&
     Math.abs(view.ty) < 0.5;
   const zoomedOut = view.k <= MIN_ZOOM + 0.001;
+  const showPlane =
+    motionActive &&
+    Boolean(heroRoute) &&
+    !heroRoute?.paused &&
+    !compactMotion &&
+    timing.planeDur > 0;
+  const showRipples = motionActive && Boolean(heroRoute) && !heroRoute?.paused;
+  const showOriginRipple =
+    showRipples && motionMode === "activation" && !compactMotion;
+
+  useEffect(() => {
+    if (!showPlane || !heroRoute) {
+      return;
+    }
+    // SMIL begin times are measured against the document timeline, not the
+    // moment this element mounted. Start the motion explicitly at the
+    // activation offset instead of replaying a stale begin value.
+    const timer = window.setTimeout(() => {
+      const motion = sectionRef.current?.querySelector(
+        "animateMotion",
+      ) as SVGAnimationElement | null;
+      motion?.beginElement?.();
+    }, timing.planeBegin);
+    return () => window.clearTimeout(timer);
+  }, [
+    heroRoute?.view.id,
+    motionMode,
+    motionToken,
+    showPlane,
+    timing.planeBegin,
+  ]);
 
   return (
     <section
       ref={sectionRef}
       aria-label={t("Interactive route atlas")}
-      className={`map-ocean relative h-[540px] select-none overflow-hidden rounded-[26px] border border-ink/10 sm:h-[600px] lg:h-[660px] ${
+      data-motion={motionMode}
+      data-compact={compactMotion ? "true" : "false"}
+      className={`atlas-map relative h-[540px] select-none overflow-hidden rounded-[26px] border border-ink/10 sm:h-[600px] lg:h-[660px] ${
         canExplore
           ? dragging
             ? "cursor-grabbing"
             : "cursor-grab"
           : ""
       }`}
-      style={{ touchAction: canExplore ? "none" : "auto" }}
+      style={{
+        touchAction: canExplore ? "none" : "auto",
+        ...atlasMotionVars(timing),
+      }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={finishPointerDrag}
@@ -852,6 +1000,10 @@ export function AtlasMap({
       }}
       onMouseLeave={() => setHoveredId(null)}
     >
+      <div
+        aria-hidden="true"
+        className="atlas-ocean-layer map-ocean pointer-events-none absolute inset-0"
+      />
       {size.width > 0 ? (
         <svg
           aria-hidden="true"
@@ -864,8 +1016,11 @@ export function AtlasMap({
             </clipPath>
           </defs>
           <g clipPath={`url(#${clipId})`} opacity={isEmpty ? 0.58 : 1}>
-            <path d={graticulePath} className="map-graticule" />
-            <g>
+            <path
+              d={graticulePath}
+              className="map-graticule atlas-graticule-layer"
+            />
+            <g className="atlas-land-layer">
               {countryPaths.map((country, index) => (
                 <path key={index} d={country.d} className="map-land" />
               ))}
@@ -873,8 +1028,32 @@ export function AtlasMap({
           </g>
           {drawRoutes.map((route) => {
             const wide = route.selected || route.hovered;
+            const isHero = route.selected;
+            const animateHero = motionActive && isHero && !route.paused;
+            const animateSecondary =
+              motionActive &&
+              motionMode === "activation" &&
+              !isHero &&
+              !route.paused;
+            const routeMotionClass = animateHero
+              ? "route-motion-hero"
+              : animateSecondary
+                ? "route-motion-secondary"
+                : "";
+            const secondaryDelay =
+              timing.secondaryDelay +
+              (secondaryOrder.get(route.view.id) ?? 0) *
+                timing.secondaryStagger;
+            const arrowAnimate =
+              motionActive &&
+              !route.paused &&
+              (isHero || motionMode === "activation");
+            const arrowDelay = isHero
+              ? timing.arrowDelay
+              : secondaryDelay + timing.secondaryDur;
+            const groupKey = `${route.view.id}-${isHero ? motionToken : "static"}`;
             return (
-              <g key={route.view.id}>
+              <g key={groupKey}>
                 {wide ? (
                   <path
                     d={route.path}
@@ -885,6 +1064,13 @@ export function AtlasMap({
                     strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
                     pointerEvents="none"
+                    pathLength={route.paused ? undefined : 1}
+                    className={routeMotionClass || undefined}
+                    style={
+                      animateSecondary
+                        ? { animationDelay: `${secondaryDelay}ms` }
+                        : undefined
+                    }
                   />
                 ) : null}
                 <path
@@ -896,6 +1082,13 @@ export function AtlasMap({
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                   pointerEvents="none"
+                  pathLength={route.paused ? undefined : 1}
+                  className={routeMotionClass || undefined}
+                  style={
+                    animateSecondary
+                      ? { animationDelay: `${secondaryDelay}ms` }
+                      : undefined
+                  }
                 />
                 <path
                   d={route.path}
@@ -906,7 +1099,12 @@ export function AtlasMap({
                   strokeDasharray={route.paused ? "5 7" : undefined}
                   strokeOpacity={route.paused ? 0.65 : route.waiting ? 0.82 : 1}
                   pathLength={route.paused ? undefined : 1}
-                  className={route.paused ? "route-path" : "route-path route-draw"}
+                  className={`route-path ${routeMotionClass}`.trim()}
+                  style={
+                    animateSecondary
+                      ? { animationDelay: `${secondaryDelay}ms` }
+                      : undefined
+                  }
                   pointerEvents="none"
                 />
                 <polygon
@@ -914,6 +1112,12 @@ export function AtlasMap({
                   fill={route.color}
                   opacity={route.paused ? 0.7 : 1}
                   transform={`translate(${route.arrow.x.toFixed(2)} ${route.arrow.y.toFixed(2)}) rotate(${route.arrow.angle.toFixed(2)})`}
+                  className={arrowAnimate ? "route-arrow-motion" : undefined}
+                  style={
+                    arrowAnimate
+                      ? { animationDelay: `${arrowDelay}ms` }
+                      : undefined
+                  }
                   pointerEvents="none"
                 />
                 {route.selected || route.hovered ? (
@@ -925,6 +1129,18 @@ export function AtlasMap({
                       fill={route.selected ? COLORS.coral : COLORS.highlight}
                       fillOpacity="0.14"
                       pointerEvents="none"
+                      className={
+                        motionMode === "activation" && motionActive
+                          ? "atlas-halo-motion atlas-halo-origin"
+                          : undefined
+                      }
+                      style={
+                        motionMode === "activation" && motionActive
+                          ? {
+                              animationDelay: `${timing.originDelay}ms`,
+                            }
+                          : undefined
+                      }
                     />
                     <circle
                       cx={route.b[0]}
@@ -933,14 +1149,56 @@ export function AtlasMap({
                       fill={route.selected ? COLORS.coral : COLORS.highlight}
                       fillOpacity="0.14"
                       pointerEvents="none"
+                      className={
+                        motionMode === "activation" && motionActive
+                          ? "atlas-halo-motion atlas-halo-dest"
+                          : undefined
+                      }
+                      style={
+                        motionMode === "activation" && motionActive
+                          ? {
+                              animationDelay: `${timing.destDelay}ms`,
+                            }
+                          : undefined
+                      }
                     />
                   </>
                 ) : null}
               </g>
             );
           })}
-          {nodes.map((node) => (
-            <g key={node.airport.iata}>
+          {nodes.map((node) => {
+            const animateNode =
+              motionActive && motionMode === "activation";
+            const nodeDelay =
+              node.role === "origin"
+                ? timing.originDelay
+                : node.role === "destination"
+                  ? timing.destDelay
+                  : timing.nodeDelay + node.order * timing.nodeStagger;
+            const nodeDuration =
+              node.role === "origin"
+                ? timing.originDur
+                : node.role === "destination"
+                  ? timing.destDur
+                  : Math.min(320, Math.max(240, timing.originDur || 300));
+            return (
+            <g
+              key={node.airport.iata}
+              className={
+                animateNode
+                  ? `atlas-node-motion atlas-node-${node.role}`
+                  : undefined
+              }
+              style={
+                animateNode
+                  ? {
+                      animationDelay: `${nodeDelay}ms`,
+                      animationDuration: `${nodeDuration}ms`,
+                    }
+                  : undefined
+              }
+            >
               <circle
                 cx={node.x}
                 cy={node.y}
@@ -959,7 +1217,84 @@ export function AtlasMap({
                 pointerEvents="none"
               />
             </g>
-          ))}
+            );
+          })}
+          {showPlane && heroRoute ? (
+            <g
+              key={`atlas-plane-${heroRoute.view.id}-${motionToken}`}
+              className="atlas-plane"
+              pointerEvents="none"
+              style={
+                {
+                  "--plane-begin": `${timing.planeBegin}ms`,
+                  "--plane-total": `${timing.planeDur + 360}ms`,
+                } as CSSProperties
+              }
+            >
+              <animateMotion
+                path={heroRoute.path}
+                begin="indefinite"
+                dur={`${timing.planeDur / 1000}s`}
+                fill="freeze"
+                rotate="auto"
+                keyPoints="0;1"
+                keyTimes="0;1"
+                calcMode="spline"
+                keySplines="0.25 0.6 0.2 1"
+              />
+              <path
+                d={PLANE_PATH}
+                fill={COLORS.ink}
+                stroke={COLORS.paper}
+                strokeWidth="1.15"
+                strokeLinejoin="round"
+              />
+            </g>
+          ) : null}
+          {showRipples && heroRoute ? (
+            <g key={`atlas-ripples-${motionToken}`} pointerEvents="none">
+              {showOriginRipple ? (
+                <circle
+                  className="atlas-ripple"
+                  cx={heroRoute.a[0]}
+                  cy={heroRoute.a[1]}
+                  r={13}
+                  fill="none"
+                  stroke={heroRoute.color}
+                  strokeWidth="1.4"
+                  style={{
+                    animationDelay: `${timing.originDelay + 60}ms`,
+                  }}
+                />
+              ) : null}
+              <circle
+                className="atlas-ripple"
+                cx={heroRoute.b[0]}
+                cy={heroRoute.b[1]}
+                r={13}
+                fill="none"
+                stroke={heroRoute.color}
+                strokeWidth="1.4"
+                style={{
+                  animationDelay: `${timing.destDelay}ms`,
+                }}
+              />
+              {!compactMotion ? (
+                <circle
+                  className="atlas-ripple"
+                  cx={heroRoute.b[0]}
+                  cy={heroRoute.b[1]}
+                  r={13}
+                  fill="none"
+                  stroke={heroRoute.color}
+                  strokeWidth="1.1"
+                  style={{
+                    animationDelay: `${timing.destDelay + 110}ms`,
+                  }}
+                />
+              ) : null}
+            </g>
+          ) : null}
           {/* Transparent hit areas sit above the route artwork. */}
           {drawRoutes.map((route) => (
             <path
@@ -990,11 +1325,28 @@ export function AtlasMap({
               key={label.code}
               className={`map-label-shadow pointer-events-none absolute whitespace-nowrap font-mono text-[9px] leading-none ${
                 label.selected || label.hovered ? "text-ink" : "text-ink/75"
+              } ${
+                motionActive && motionMode === "activation"
+                  ? `atlas-label-motion atlas-label-${label.role}`
+                  : ""
               }`}
               style={{
                 left: label.left,
                 top: label.top,
                 transform: label.transform,
+                ...(motionActive && motionMode === "activation"
+                  ? {
+                      animationDelay: `${
+                        label.role === "origin"
+                          ? timing.originDelay + 80
+                          : label.role === "destination"
+                            ? timing.destDelay + 40
+                            : timing.nodeDelay +
+                              label.order * timing.nodeStagger +
+                              70
+                      }ms`,
+                    }
+                  : {}),
               }}
             >
               <span className="text-[10px] font-medium tracking-[0.08em]">
@@ -1026,9 +1378,18 @@ export function AtlasMap({
             if (!chip) {
               return null;
             }
+            const chipAnimate =
+              motionActive &&
+              (motionMode === "activation" || selected);
+            const chipDelay = selected
+              ? timing.chipDelay
+              : timing.secondaryDelay +
+                (secondaryOrder.get(route.view.id) ?? 0) *
+                  timing.secondaryStagger +
+                timing.secondaryDur * 0.6;
             return (
               <button
-                key={`${route.view.id}-chip`}
+                key={`${route.view.id}-chip-${selected ? motionToken : "stable"}`}
                 type="button"
                 onMouseEnter={() => handleRouteHover(route.view.id)}
                 onMouseLeave={() => handleRouteHover(null)}
@@ -1038,14 +1399,22 @@ export function AtlasMap({
                 aria-label={t("Open route dossier for {route}", {
                   route: `${route.origin.iata} to ${route.destination.iata}`,
                 })}
-                className={`pointer-events-auto absolute flex h-7 w-24 items-center justify-center gap-2 rounded-full border px-2 font-mono text-[9px] leading-none transition-colors ${
+                className={`atlas-fare-chip pointer-events-auto absolute flex h-7 w-24 items-center justify-center gap-2 rounded-full border px-2 font-mono text-[9px] leading-none transition-colors ${
+                  chipAnimate ? "atlas-fare-chip-motion" : ""
+                } ${
                   selected
                     ? "border-ink bg-ink text-white"
                     : paused
                       ? "border-ink/10 bg-paper/80 text-secondary"
                       : "border-ink/10 bg-paper/95 text-ink hover:border-coral"
                 }`}
-                style={{ left: chip.left, top: chip.top }}
+                style={{
+                  left: chip.left,
+                  top: chip.top,
+                  ...(chipAnimate
+                    ? { animationDelay: `${chipDelay}ms` }
+                  : {}),
+                }}
               >
                 {failed ? (
                   <AlertTriangle
@@ -1063,7 +1432,14 @@ export function AtlasMap({
                 )}
                 {waiting
                   ? t("Awaiting fare")
-                  : formatMoneyCompact(route.view.currentPrice, route.view.currency)}
+                  : (
+                      <AnimatedPrice
+                        value={route.view.currentPrice}
+                        currency={route.view.currency}
+                        compact
+                        tone={selected ? "dark" : "light"}
+                      />
+                    )}
               </button>
             );
           })

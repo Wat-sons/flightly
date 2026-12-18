@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildActivity,
   buildRouteViews,
@@ -43,6 +43,16 @@ const INITIAL_STATE: LoadState = {
   refreshError: null,
 };
 
+const BACKGROUND_POLL_MS = 90_000;
+
+function monitorSignature(data: MonitorData): string {
+  return JSON.stringify({
+    routes: data.routes,
+    latest: data.latest,
+    analytics: data.analytics,
+  });
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof Error) {
     return error.message;
@@ -61,6 +71,9 @@ export default function App() {
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingAddRoute, setPendingAddRoute] = useState(false);
+  const dataRef = useRef<MonitorData | null>(null);
+  const refreshingRef = useRef(false);
+  const pollingRef = useRef(false);
 
   const refresh = useCallback(async (initial = false) => {
     setLoadState((previous) => {
@@ -107,6 +120,79 @@ export default function App() {
   useEffect(() => {
     void refresh(true);
   }, [refresh]);
+
+  useEffect(() => {
+    dataRef.current = loadState.data;
+    refreshingRef.current = loadState.refreshing;
+  }, [loadState.data, loadState.refreshing]);
+
+  const hasData = Boolean(loadState.data);
+
+  useEffect(() => {
+    if (!hasData) {
+      return;
+    }
+    let cancelled = false;
+    let lastCheck = Date.now();
+
+    async function pollForUpdates() {
+      if (
+        cancelled ||
+        pollingRef.current ||
+        refreshingRef.current ||
+        document.visibilityState !== "visible"
+      ) {
+        return;
+      }
+      pollingRef.current = true;
+      try {
+        const next = await loadMonitorData();
+        if (cancelled) {
+          return;
+        }
+        const previous = dataRef.current;
+        if (!previous || monitorSignature(next) !== monitorSignature(previous)) {
+          dataRef.current = next;
+          setLoadState((state) =>
+            state.data
+              ? {
+                  ...state,
+                  data: next,
+                  error: null,
+                  refreshError: null,
+                }
+              : state,
+          );
+        }
+      } catch {
+        // A quiet poll must never replace a working atlas with an error screen.
+      } finally {
+        pollingRef.current = false;
+      }
+    }
+
+    const timer = window.setInterval(() => {
+      lastCheck = Date.now();
+      void pollForUpdates();
+    }, BACKGROUND_POLL_MS);
+
+    function handleVisibility() {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastCheck >= BACKGROUND_POLL_MS
+      ) {
+        lastCheck = Date.now();
+        void pollForUpdates();
+      }
+    }
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [hasData]);
 
   useEffect(() => {
     function handleHashChange() {
@@ -208,6 +294,8 @@ export default function App() {
   }
 
   const pageKey = `${location.page}:${location.routeId ?? ""}`;
+  const pageVariant =
+    location.page === "route" ? "detail" : location.page;
 
   return (
     <div className="min-h-screen">
@@ -218,7 +306,7 @@ export default function App() {
       />
       <FeedNotice summary={summary} />
 
-      <main key={pageKey} className="page-enter">
+      <main key={pageKey} data-page={pageVariant} className="page-motion">
         {location.page === "overview" ? (
           <OverviewPage
             routes={routes}

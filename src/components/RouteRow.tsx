@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -24,11 +25,13 @@ import {
 import { quoteFreshness } from "../lib/routeStatus";
 import { routeHref } from "../lib/router";
 import type { CollectionRun, RouteView } from "../types";
+import { AnimatedPrice } from "./AnimatedPrice";
 
 interface RouteRowProps {
   route: RouteView;
   index: number;
   selected?: boolean;
+  motionIndex?: number;
   lastRun: CollectionRun | null;
   onSelect?: () => void;
   onOpenDetails?: () => void;
@@ -44,6 +47,7 @@ export function RouteRow({
   route,
   index,
   selected = false,
+  motionIndex,
   lastRun,
   onSelect,
   onOpenDetails,
@@ -152,9 +156,14 @@ export function RouteRow({
 
   return (
     <article
-      className={`grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
+      className={`route-row-reveal grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
         selected ? "bg-white/55" : "hover:bg-white/30"
       }`}
+      style={
+        motionIndex !== undefined
+          ? ({ "--row-index": motionIndex } as CSSProperties)
+          : undefined
+      }
     >
       <div className="col-span-2 min-w-0 lg:col-span-4">
         <div className="flex items-center gap-2">
@@ -196,15 +205,15 @@ export function RouteRow({
         <p className="label">{priceLabel}</p>
         {route.currentPrice !== null ? (
           <>
-            <p
-              key={`${route.id}:${route.currentPrice}`}
-              className="price-tick mt-1.5 font-mono text-[20px] font-medium leading-none text-ink"
-            >
-              {formatMoney(route.currentPrice, route.currency)}
-            </p>
+            <AnimatedPrice
+              value={route.currentPrice}
+              currency={route.currency}
+              className="mt-1.5 font-mono text-[20px] font-medium leading-none text-ink"
+            />
             {change !== null ? (
               <p
-                className={`mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9px] ${
+                key={`${route.id}:${route.currentPrice}:${change}`}
+                className={`price-delta-in mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9px] ${
                   movingDown
                     ? "text-down"
                     : movingUp
