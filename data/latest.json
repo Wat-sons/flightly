@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-18T14:31:43Z",
+  "lastSuccessfulAt": "2026-12-18T15:01:46Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -124,7 +124,7 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-18T07:46:23Z",
+      "observedAt": "2026-12-18T15:01:46Z",
       "currentPrice": 650.0,
       "flightId": "G54055:TYN-XMN:2027-01-30 16:15:00",
       "offers": [
