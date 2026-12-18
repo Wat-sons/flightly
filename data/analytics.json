@@ -776,6 +776,19 @@
         "sjw-xmn-20270206"
       ],
       "complete": false
+    },
+    {
+      "id": "run-fee9ae480e61",
+      "at": "2026-12-18T01:16:02Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
     }
   ]
 }
