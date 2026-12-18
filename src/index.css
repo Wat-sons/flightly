@@ -221,6 +221,10 @@
     animation: chart-reveal 800ms var(--ease-atlas) 160ms both;
   }
 
+  .comparison-chart-plot {
+    animation: chart-reveal 820ms var(--ease-atlas) 180ms both;
+  }
+
   .detail-chart-reveal .price-chart-plot {
     animation-delay: 430ms;
   }

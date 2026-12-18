@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -103,6 +103,17 @@ export function RouteRow({
           : "bg-secondary/60";
   const label = route.label || t("Untitled route");
 
+  function handleRowClick(event: ReactMouseEvent<HTMLElement>) {
+    if (!onSelect) {
+      return;
+    }
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, input, textarea, select, label")) {
+      return;
+    }
+    onSelect();
+  }
+
   function startTargetEdit() {
     setTargetInput(
       route.targetPrice !== null ? String(route.targetPrice) : "",
@@ -158,12 +169,13 @@ export function RouteRow({
     <article
       className={`route-row-reveal grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
         selected ? "bg-white/55" : "hover:bg-white/30"
-      }`}
+      } ${onSelect ? "cursor-pointer" : ""}`}
       style={
         motionIndex !== undefined
           ? ({ "--row-index": motionIndex } as CSSProperties)
           : undefined
       }
+      onClick={onSelect ? handleRowClick : undefined}
     >
       <div className="col-span-2 min-w-0 lg:col-span-4">
         <div className="flex items-center gap-2">

@@ -15,6 +15,7 @@ import { ActivityLog } from "../components/ActivityLog";
 import { ObservationLog } from "../components/ObservationLog";
 import { PageHeader } from "../components/PageHeader";
 import { PriceChart } from "../components/PriceChart";
+import { RouteComparisonChart } from "../components/RouteComparisonChart";
 import { SourceBadge } from "../components/SourceBadge";
 import { translateDataError, useI18n } from "../i18n";
 
@@ -190,6 +191,16 @@ export function AnalyticsPage({
           <div className="mt-5">
             <PriceChart route={route} lastRun={summary.lastRun} />
           </div>
+
+          {views.some((candidate) => candidate.history.length > 0) ? (
+            <div className="mt-6">
+              <RouteComparisonChart
+                views={views}
+                selectedRouteId={route.id}
+                onSelectRoute={onSelectRoute}
+              />
+            </div>
+          ) : null}
 
           <div className="mt-10 grid gap-8 xl:grid-cols-12">
             <div className="xl:col-span-7">

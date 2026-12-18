@@ -22,6 +22,7 @@ import type {
 import { AtlasMap } from "../components/AtlasMap";
 import { AtlasDrawer } from "../components/AtlasDrawer";
 import { PriceChart } from "../components/PriceChart";
+import { RouteComparisonChart } from "../components/RouteComparisonChart";
 import { RouteDossier } from "../components/RouteDossier";
 import { RouteRow } from "../components/RouteRow";
 
@@ -247,6 +248,16 @@ export function OverviewPage({
                   />
                 </div>
               </section>
+            ) : null}
+
+            {views.some((route) => route.history.length > 0) ? (
+              <div className="pb-10">
+                <RouteComparisonChart
+                  views={views}
+                  selectedRouteId={selectedRoute?.id ?? null}
+                  onSelectRoute={onSelectRoute}
+                />
+              </div>
             ) : null}
           </>
         )}

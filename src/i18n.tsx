@@ -360,6 +360,14 @@ const zh: Record<string, string> = {
   "This route has no stored price observations. Nothing is estimated or back-filled here.":
     "该航线没有已存储的价格观测。这里不会估算或回填任何数据。",
   "PRICE TRACE": "价格轨迹",
+  "ROUTE COMPARISON": "航线对比",
+  "All routes": "全部航线",
+  "Compare every monitored route on one time axis.":
+    "在同一时间轴上对比所有监控航线的观测票价。",
+  "Different departure dates — observed fares only.":
+    "不同出发日期 · 仅展示观测票价。",
+  "No route histories in this window.": "该时间范围内没有航线历史。",
+  "Route comparison for {count} routes": "对比 {count} 条航线的观测票价",
   ALL: "全部",
   "History range": "历史范围",
   "OBSERVED FARE": "观测票价",
