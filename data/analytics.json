@@ -698,6 +698,19 @@
         "sjw-foc-20270130"
       ],
       "complete": false
+    },
+    {
+      "id": "run-7c86bf4dc87b",
+      "at": "2026-12-18T00:01:42Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
     }
   ]
 }
