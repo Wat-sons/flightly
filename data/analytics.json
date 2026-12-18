@@ -1777,6 +1777,19 @@
         "tyn-foc-20270123"
       ],
       "complete": false
+    },
+    {
+      "id": "run-54153b81eb2b",
+      "at": "2026-12-18T19:45:57Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-xmn-20270130"
+      ],
+      "complete": false
     }
   ]
 }
