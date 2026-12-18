@@ -253,6 +253,8 @@ t=686ms  m=activation ocean opacity=0  hero dash=1px  node/chip/plane=true
 - 动画已开始后用户切到其他标签页：不会暂停当前 activation，会在后台完成并进入 `idle`；回到页面看到稳定态（避免半截动画）。
 - 顶层页面切换仍是 SPA 重挂载；地图 DOM 不跨 Overview/Routes/Analytics/Detail 保留，沿用 `return` + 视野记忆方案。
 - `UpdateNotice` 的检测周期为 5 分钟 + 标签页重新可见时；受 GitHub Pages 10 分钟 HTML 缓存影响，最坏情况下提示会晚于部署。
+- 目标价不在飞机/地图气泡上：机场标签与当前票价按层出现；目标价属于列表行、航线档案和图表目标线。当前 5 条航线的 `targetPrice` 均为 `null`，页面上没有可见目标价读数，本次未为此新增假数据。
+- 图表首次 reveal 在首屏下方：Overview 图表约 1080ms 后揭示；如果用户尚未滚动到该区域，揭示会在视野外完成，但曲线和读数不依赖动画结束才显示。
 
 ## 10. 回归命令
 
