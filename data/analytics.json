@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-19T06:31:17Z",
+  "lastSuccessfulAt": "2026-12-19T06:45:54Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -9,7 +9,7 @@
       "currentPrice": 610.0,
       "currentFlightId": "9C7237:SJW-FOC:2027-01-30 16:55:00",
       "previousPrice": 610.0,
-      "previousAt": "2026-12-19T02:01:33Z",
+      "previousAt": "2026-12-19T04:31:16Z",
       "changeAmount": 0.0,
       "changePercent": 0.0,
       "lowestPrice": 610.0,
@@ -17,8 +17,8 @@
       "highestPrice": 610.0,
       "highestAt": "2026-12-17T14:49:25Z",
       "averagePrice": 610.0,
-      "sampleCount": 8,
-      "lastSampleAt": "2026-12-19T04:31:16Z",
+      "sampleCount": 9,
+      "lastSampleAt": "2026-12-19T06:45:54Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -2372,6 +2372,19 @@
       "failureCount": 0,
       "successRouteIds": [
         "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-da7aaedc40c8",
+      "at": "2026-12-19T06:45:54Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "sjw-foc-20270130"
       ],
       "failedRouteIds": [],
       "complete": true
