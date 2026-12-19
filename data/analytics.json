@@ -111,19 +111,6 @@
   },
   "runs": [
     {
-      "id": "run-5076e9918af5",
-      "at": "2026-12-17T21:01:25Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 0,
-      "failureCount": 1,
-      "successRouteIds": [],
-      "failedRouteIds": [
-        "tyn-foc-20270123"
-      ],
-      "complete": false
-    },
-    {
       "id": "run-0c0306dd9785",
       "at": "2026-12-17T21:15:53Z",
       "source": "fliggy_flyai",
@@ -2700,6 +2687,19 @@
     {
       "id": "run-27c31987eb59",
       "at": "2026-12-19T20:45:53Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 0,
+      "failureCount": 1,
+      "successRouteIds": [],
+      "failedRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "complete": false
+    },
+    {
+      "id": "run-4afc9056aef1",
+      "at": "2026-12-19T21:01:30Z",
       "source": "fliggy_flyai",
       "activeRouteCount": 1,
       "successCount": 0,
