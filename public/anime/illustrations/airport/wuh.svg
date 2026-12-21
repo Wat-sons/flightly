@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="武汉 / WUHAN">
+    <circle cx="32" cy="32" r="30" fill="#FFFDF7" stroke="#243B57" stroke-width="2.4"/>
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#F29B87" stroke-width="1.3" stroke-dasharray="2 4"/>
+    
+      <path d="M 12 43 C 22 34 40 34 48 43" fill="none" stroke="#263B55" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 30 12 L 42 22 H 18 Z" fill="#F29B87" stroke="#243B57" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 20 22 L 44 22 L 38 32 H 22 Z" fill="#F3D38A" stroke="#243B57" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 24 32 V 41 M 36 32 V 41 M 30 32 V 41" stroke="#243B57" stroke-width="2.3"/>
+      <path d="M 14 41 H 46" stroke="#243B57" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="47" cy="14" r="4" fill="#F3D38A" stroke="#D9B35F" stroke-width="1.3"/>
+  </svg>

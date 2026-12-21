@@ -42,7 +42,7 @@ export function ObservationLog({ route }: ObservationLogProps) {
   rows.reverse();
 
   return (
-    <section className="rounded-[20px] border border-ink/10 bg-white/45" aria-label={t("PRICE OBSERVATION LOG")}>
+    <section className="journal-paper rounded-[26px]" aria-label={t("PRICE OBSERVATION LOG")}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />

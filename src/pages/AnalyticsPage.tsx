@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
+import { assetUrl } from "../lib/assets";
 import {
   formatMoney,
+  formatPercent,
   formatTerminalDate,
   tripLabel,
 } from "../lib/format";
@@ -12,6 +14,8 @@ import type {
   SystemSummary,
 } from "../types";
 import { ActivityLog } from "../components/ActivityLog";
+import { AeroAssistant } from "../components/AeroAssistant";
+import { CityStamp } from "../components/CityStamp";
 import { ObservationLog } from "../components/ObservationLog";
 import { PageHeader } from "../components/PageHeader";
 import { PriceChart } from "../components/PriceChart";
@@ -52,6 +56,53 @@ export function AnalyticsPage({
     );
   }, [activity, route]);
 
+  let aeroRead = t("The fare pages are still blank.");
+  if (route) {
+    const routeName = `${route.origin} → ${route.destination}`;
+    if (route.currentPrice !== null) {
+      const latest = formatMoney(route.currentPrice, route.currency);
+      const low = route.analytics
+        ? formatMoney(route.analytics.lowestPrice, route.currency)
+        : null;
+      const high = route.analytics
+        ? formatMoney(route.analytics.highestPrice, route.currency)
+        : null;
+      const change = route.analytics?.changeAmount ?? null;
+      if (low && high && change !== null) {
+        aeroRead = t(
+          "AERO's read: {route} latest {price}, {change} vs previous; range {low} – {high}.",
+          {
+            route: routeName,
+            price: latest,
+            change: formatPercent(route.analytics?.changePercent ?? null),
+            low,
+            high,
+          },
+        );
+      } else if (low && high) {
+        aeroRead = t(
+          "AERO's read: {route} latest {price}; range {low} – {high} across {count} observations.",
+          {
+            route: routeName,
+            price: latest,
+            low,
+            high,
+            count: Math.max(route.history.length, 1),
+          },
+        );
+      } else {
+        aeroRead = t(
+          "AERO's read: {route} has one observation on file; latest {price}.",
+          { route: routeName, price: latest },
+        );
+      }
+    } else {
+      aeroRead = t("AERO's read: {route} is waiting for its first successful scan.", {
+        route: routeName,
+      });
+    }
+  }
+
   return (
     <div className="analytics-page mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
       <PageHeader
@@ -71,36 +122,14 @@ export function AnalyticsPage({
       {!route ? (
         <section className="border-b border-ink/10 py-16">
           <div className="mx-auto max-w-xl text-center">
-            <svg
-              viewBox="0 0 260 90"
-              className="mx-auto h-auto w-60"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 12 18 V 72 H 248"
-                stroke="#183344"
-                strokeOpacity="0.2"
-                strokeWidth="1"
-              />
-              <path
-                d="M 12 50 H 248"
-                stroke="#183344"
-                strokeOpacity="0.08"
-                strokeDasharray="2 6"
-              />
-              <path
-                d="M 12 62 C 68 18, 174 18, 248 44"
-                stroke="#EC674F"
-                strokeWidth="1.5"
-                strokeDasharray="4 7"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="62" r="4" fill="#183344" />
-              <circle cx="248" cy="44" r="4" fill="#3D8985" />
-            </svg>
+            <img
+              src={assetUrl("anime/aero/empty.svg")}
+              alt={t("AERO, the FLIGHTLY sky navigator")}
+              className="mx-auto h-44 w-44 rounded-[36px] border border-ink/10 object-cover shadow-ticket"
+              loading="lazy"
+            />
             <p className="eyebrow-coral mt-8">{t("NO OBSERVED FARES YET")}</p>
-            <h2 className="mt-3 font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[38px]">
+            <h2 className="mt-3 font-journal text-[34px] font-medium leading-[1.08] text-ink sm:text-[42px]">
               {t("The trace starts with the first scan.")}
             </h2>
             <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-ink/70">
@@ -127,57 +156,80 @@ export function AnalyticsPage({
             {candidates.map((candidate) => {
               const active = route.id === candidate.id;
               return (
-                <button
-                  key={candidate.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSelectRoute(candidate.id)}
-                  className={`focus-ring shrink-0 rounded-full border px-4 py-2 text-left transition-colors ${
+              <button
+                key={candidate.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectRoute(candidate.id)}
+                  className={`focus-ring flex shrink-0 items-center gap-2.5 rounded-[16px] border px-3.5 py-2.5 text-left transition-colors ${
                     active
-                      ? "border-ink bg-ink text-white"
-                      : "border-ink/15 bg-white/40 text-ink hover:border-coral"
+                      ? "border-ink bg-ink text-white shadow-ticket"
+                      : "border-ink/12 bg-paper/60 text-ink hover:border-coral"
                   }`}
                 >
-                  <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.1em]">
-                    {candidate.origin}/{candidate.destination}
-                  </span>
-                  <span
-                    className={`mt-1 block font-mono text-[9px] ${
-                      active ? "text-white/55" : "text-secondary"
-                    }`}
-                  >
-                    {formatMoney(candidate.currentPrice, candidate.currency)}
+                  <CityStamp code={candidate.origin} size={26} />
+                  <span className="block">
+                    <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.1em]">
+                      {candidate.origin} → {candidate.destination}
+                    </span>
+                    <span
+                      className={`mt-1 block font-mono text-[9px] ${
+                        active ? "text-white/55" : "text-secondary"
+                      }`}
+                    >
+                      {formatMoney(candidate.currentPrice, candidate.currency)}
+                    </span>
                   </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <h2 className="font-display text-[32px] font-semibold leading-none tracking-[-0.035em] text-ink sm:text-[40px]">
-                  {route.origin} <span className="text-coral">→</span>{" "}
-                  {route.destination}
-                </h2>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-secondary">
+          <div className="mt-8 grid gap-5 lg:grid-cols-12 lg:items-stretch">
+            <div className="flex flex-col justify-between lg:col-span-7 xl:col-span-8">
+              <div>
+                <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <CityStamp code={route.origin} size={42} />
+                  <h2 className="font-journal text-[38px] font-medium leading-none tracking-[-0.01em] text-ink sm:text-[48px]">
+                    {route.origin} <span className="text-coral">→</span>{" "}
+                    {route.destination}
+                  </h2>
+                  <CityStamp code={route.destination} size={42} />
+                </div>
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-secondary">
                   {route.label || route.id}
-                </span>
+                  <span className="mx-2 text-ink/20">/</span>
+                  {formatTerminalDate(route.departureDate)}
+                  <span className="mx-2 text-ink/20">/</span>
+                  {t(tripLabel(route.tripType))}
+                </p>
               </div>
-              <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.1em] text-secondary">
-                {formatTerminalDate(route.departureDate)}
-                <span className="mx-2 text-ink/20">/</span>
-                {t(tripLabel(route.tripType))}
-              </p>
+              <a
+                href={routeHref(route.id)}
+                className="focus-ring mt-4 inline-flex w-fit items-center gap-2 self-start rounded-full border border-ink/15 bg-paper/55 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+              >
+                {t("Open full route")}
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+              </a>
             </div>
-            <a
-              href={routeHref(route.id)}
-              className="focus-ring inline-flex items-center gap-2 self-start rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral sm:self-auto"
-            >
-              {t("Open full route")}
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-            </a>
+            <div className="lg:col-span-5 xl:col-span-4">
+              <AeroAssistant
+                state="analyzing"
+                eyebrow={t("AERO'S READ")}
+                title={t("AERO is reading the fare notes.")}
+                body={
+                  <>
+                    {aeroRead}
+                    <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.08em] text-ink/40">
+                      {t("Reading the latest observed fares — not a forecast.")}
+                    </span>
+                  </>
+                }
+                className="h-full"
+                imageClassName="h-24 w-24 sm:h-28 sm:w-28"
+              />
+            </div>
           </div>
 
           {route.historyError ? (

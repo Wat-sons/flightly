@@ -29,6 +29,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import type { FeatureCollection, Polygon } from "geojson";
 import world from "../data/world-countries-110m.json";
 import { useI18n } from "../i18n";
+import { assetUrl } from "../lib/assets";
 import {
   airportByCode,
   airportCity,
@@ -63,14 +64,14 @@ const COUNTRIES = feature(
 const GRATICULE = geoGraticule10();
 
 const COLORS = {
-  ink: "#183344",
-  teal: "#3D8985",
-  coral: "#EC674F",
-  secondary: "#71848A",
-  highlight: "#D8B35E",
+  ink: "#263B55",
+  teal: "#5A9DAE",
+  coral: "#DD7A67",
+  secondary: "#7C8FA5",
+  highlight: "#F3D38A",
   white: "#FFFFFF",
-  paper: "#F7FAF9",
-  line: "#D2DEDC",
+  paper: "#FFFDF8",
+  line: "#D8E4EC",
 };
 
 const PLANE_PATH =
@@ -356,6 +357,7 @@ export function AtlasMap({
   const [motionMode, setMotionMode] = useState<AtlasMotionMode>(() =>
     reducedMotion ? "idle" : "pending",
   );
+  const [inView, setInView] = useState(false);
   const [motionToken, setMotionToken] = useState(0);
   const motionStartedRef = useRef(false);
   const wasReducedRef = useRef(reducedMotion);
@@ -394,8 +396,32 @@ export function AtlasMap({
   const readyForMotion =
     size.width > 0 && !loadingRoutes && (mapped.length > 0 || isEmpty);
 
+  // The map sits below the journal hero. Wait until it is actually scrolled
+  // into view so the full Route Activation is seen, not played off-screen.
   useEffect(() => {
-    if (!readyForMotion || !visible) {
+    const element = sectionRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setInView(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.3, rootMargin: "0px 0px -10% 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!readyForMotion || !visible || !inView) {
       return;
     }
     if (!motionStartedRef.current) {
@@ -416,7 +442,14 @@ export function AtlasMap({
         setMotionToken((token) => token + 1);
       }
     }
-  }, [initialEntry, readyForMotion, reducedMotion, selectedRouteId, visible]);
+  }, [
+    initialEntry,
+    inView,
+    readyForMotion,
+    reducedMotion,
+    selectedRouteId,
+    visible,
+  ]);
 
   useEffect(() => {
     const wasReduced = wasReducedRef.current;
@@ -1522,8 +1555,11 @@ export function AtlasMap({
 
       {/* Top-left atlas plate. */}
       <div className="pointer-events-none absolute left-5 top-5 z-30 sm:left-7 sm:top-6">
-        <p className="font-display text-[17px] font-bold uppercase leading-none tracking-[0.16em] text-ink sm:text-[20px]">
+        <p className="font-journal text-[24px] font-medium leading-none tracking-[0.02em] text-ink sm:text-[28px]">
           {t("FLIGHT ATLAS")}
+        </p>
+        <p className="mt-1 font-journal text-[12px] italic tracking-[0.06em] text-coral">
+          AERIAL JOURNAL
         </p>
         <p className="mt-2 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-secondary sm:block">
           {t("YOUR PERSONAL ROUTE NETWORK")}
@@ -1535,7 +1571,7 @@ export function AtlasMap({
               onClick={() => zoomAt(1.35, size.width / 2, size.height / 2)}
               aria-label={t("Zoom in")}
               title={t("Zoom in (Ctrl + wheel)")}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1545,7 +1581,7 @@ export function AtlasMap({
               aria-label={t("Zoom out")}
               title={t("Zoom out (Ctrl + wheel)")}
               disabled={zoomedOut}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
             >
               <Minus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1555,7 +1591,7 @@ export function AtlasMap({
               aria-label={t("Reset map view")}
               title={t("Reset map view")}
               disabled={viewAtDefault}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1572,7 +1608,7 @@ export function AtlasMap({
                   ? t("Motion is reduced by your system. Play the entrance anyway.")
                   : t("Replay entrance animation")
               }
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-paper/90 text-ink transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1630,14 +1666,21 @@ export function AtlasMap({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse at center, rgba(247,250,249,0.92) 0%, rgba(247,250,249,0.58) 42%, rgba(247,250,249,0.02) 76%)",
+                "radial-gradient(ellipse at center, rgba(248,250,252,0.94) 0%, rgba(248,250,252,0.6) 42%, rgba(248,250,252,0.02) 76%)",
             }}
           />
           <div className="fade-enter relative max-w-[470px] text-center">
+            <img
+              src={assetUrl("anime/aero/empty.svg")}
+              alt=""
+              aria-hidden="true"
+              className="mx-auto mb-5 h-32 w-32 rounded-[28px] border border-ink/10 object-cover shadow-ticket sm:h-36 sm:w-36"
+              loading="lazy"
+            />
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-coral">
               {t("YOUR MAP IS WAITING.")}
             </p>
-            <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[44px]">
+            <h2 className="mt-4 font-journal text-[38px] font-medium leading-[1.06] tracking-[-0.01em] text-ink sm:text-[46px]">
               {t("Start tracking your first route.")}
             </h2>
             <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-ink/70">

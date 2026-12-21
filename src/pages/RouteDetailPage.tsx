@@ -29,6 +29,7 @@ import type {
   SystemSummary,
 } from "../types";
 import { ActivityLog } from "../components/ActivityLog";
+import { CityStamp } from "../components/CityStamp";
 import { ObservationLog } from "../components/ObservationLog";
 import { PriceChart } from "../components/PriceChart";
 import { AnimatedPrice } from "../components/AnimatedPrice";
@@ -76,7 +77,7 @@ export function RouteDetailPage({
         </a>
         <div className="mt-14 max-w-2xl">
           <p className="eyebrow-coral">{t("ROUTE NOT FOUND")}</p>
-          <h1 className="mt-3 font-display text-[42px] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[56px]">
+          <h1 className="mt-3 font-journal text-[46px] font-medium leading-[1.04] tracking-[-0.01em] text-ink sm:text-[60px]">
             {t("This route is not on the map.")}
           </h1>
           <p className="mt-5 max-w-lg text-[13px] leading-relaxed text-ink/70">
@@ -145,7 +146,7 @@ export function RouteDetailPage({
           >
             <g
               className="detail-grid-lines"
-              stroke="#183344"
+              stroke="#263B55"
               strokeOpacity="0.06"
               strokeWidth="1"
             >
@@ -161,7 +162,7 @@ export function RouteDetailPage({
             </g>
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
-              stroke="#EC674F"
+              stroke="#F29B87"
               strokeOpacity="0.22"
               strokeWidth="2"
               strokeLinecap="round"
@@ -170,7 +171,7 @@ export function RouteDetailPage({
             />
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
-              stroke="#3D8985"
+              stroke="#69B3C2"
               strokeOpacity="0.16"
               strokeWidth="1"
               strokeDasharray="4 10"
@@ -207,21 +208,25 @@ export function RouteDetailPage({
 
           <div className="mt-8 grid gap-8 xl:grid-cols-12 xl:items-end">
             <div className="xl:col-span-7">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
-                {route.label || route.id}
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <CityStamp code={route.origin} size={48} />
+                <CityStamp code={route.destination} size={48} />
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
+                  {route.label || route.id}
+                </p>
+              </div>
               <h1
-                className="mt-4 text-[48px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-[64px] lg:text-[74px]"
+                className="mt-4 font-journal text-[54px] font-medium leading-none tracking-[-0.01em] text-ink sm:text-[72px] lg:text-[84px]"
                 aria-label={t("Route detail {origin} to {destination}", {
                   origin: route.origin,
                   destination: route.destination,
                 })}
               >
-                <span className="font-display">{route.origin}</span>
+                <span>{route.origin}</span>
                 <span className="mx-3 font-mono text-[0.55em] font-normal text-coral">
                   →
                 </span>
-                <span className="font-display">{route.destination}</span>
+                <span>{route.destination}</span>
               </h1>
             <p className="mt-4 font-display text-[17px] text-ink/65 sm:text-[20px]">
                 {origin ? airportCity(origin, language) : route.origin}
@@ -266,7 +271,7 @@ export function RouteDetailPage({
             </div>
 
             <div className="xl:col-span-5">
-              <div className="detail-price-card ink-surface rounded-[24px] border border-white/10 p-5 text-white sm:p-6">
+              <div className="detail-price-card ink-surface rounded-[30px] border border-white/10 p-5 text-white sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
                     {priceLabel}

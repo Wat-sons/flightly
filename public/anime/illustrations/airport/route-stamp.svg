@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
+    <defs>
+      <linearGradient id="stampInk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263B55"/><stop offset="1" stop-color="#3E5B7B"/></linearGradient>
+    </defs>
+    <g fill="none" stroke="#D97764" opacity="0.85">
+      <circle cx="100" cy="100" r="88" stroke-width="3"/>
+      <circle cx="100" cy="100" r="78" stroke-width="1.5" stroke-dasharray="3 5"/>
+      <path d="M 44 116 C 70 72 130 68 158 108" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 158 108 L 168 92 L 146 94 Z" fill="#D97764" stroke="none"/>
+      <circle cx="44" cy="116" r="5" fill="#D97764" stroke="none"/>
+    </g>
+    <g fill="#D97764" opacity="0.88" font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="3" text-anchor="middle">
+      <text x="100" y="46">AERIAL JOURNAL</text>
+      <text x="100" y="170">AERO · SKY NOTES</text>
+    </g>
+    <g stroke="#D97764" stroke-width="2" opacity="0.8">
+      <path d="M 100 20 V 32 M 100 168 V 180 M 20 100 H 32 M 168 100 H 180"/>
+    </g>
+  </svg>

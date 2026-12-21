@@ -450,7 +450,7 @@ const zh: Record<string, string> = {
 // AERIAL interface copy. Kept separate from the original TERMINAL deck so the
 // map-first language can evolve without disturbing legacy dictionary entries.
 const aerialZh: Record<string, string> = {
-  "FLIGHTLY AERIAL home": "FLIGHTLY AERIAL 首页",
+  "FLIGHTLY AERIAL home": "FLIGHTLY AERIAL JOURNAL 首页",
   "LAST UPDATED": "最近更新",
   "DRAWING YOUR ATLAS": "正在绘制图集",
   "Connecting to fare data.": "正在连接票价数据。",
@@ -463,7 +463,7 @@ const aerialZh: Record<string, string> = {
   "FLIGHTLY reads static JSON and JSONL files from this site. One of the required files was missing, unavailable, or malformed.":
     "FLIGHTLY 从本地读取静态 JSON 与 JSONL 文件。某个必需文件缺失、不可用或格式错误。",
 
-  "AERIAL / CONTROL ROOM": "AERIAL / 控制室",
+  "AERIAL / CONTROL ROOM": "AERIAL JOURNAL / 控制室",
   "DATA FEED": "数据源",
   "Refresh feed": "刷新数据源",
   "Refreshing re-reads the static data files. It does not start a collector run.":
@@ -620,6 +620,85 @@ const aerialZh: Record<string, string> = {
   "COLLECTION JOURNAL": "采集日志",
   "{count} RECORD": "记录 {count} 条",
   "{count} RECORDS": "记录 {count} 条",
+
+  // AERIAL JOURNAL — Anime Aviation edition
+  "AERIAL JOURNAL": "空中旅行手札",
+  "VOL. 01 · SKY NOTES": "第 01 卷 · 云上手记",
+  "Every departure,": "让每一次出发，",
+  "a better fare.": "都遇见更好的价格。",
+  "Track your routes. Find your moment.": "记录你的航线，遇见属于你的出发时刻。",
+  "FLIGHTLY keeps a quiet, observed record of the fares you are watching. Real scheduled scans only — no forecasts, no invented prices, no booking.":
+    "FLIGHTLY 安静地记录你关注的每一条航线与每一次真实观测。没有预测，没有虚构票价，也不提供订票。",
+  "EXPLORE ROUTES": "探索航线",
+  "READ PRICE NOTES": "阅读票价手札",
+  "VIEW LIVE ATLAS": "查看实时航线图集",
+  "Every route keeps its own observed fare history.":
+    "每条航线都保留自己真实的观测票价轨迹。",
+  "Switch routes, open the dossier, or read the full fare trace.":
+    "切换航线、打开航线档案，或查看完整票价轨迹。",
+  "AERO'S NOTE": "领航员手记",
+  "AERO'S READ": "领航员读价",
+  "AERO, the FLIGHTLY sky navigator": "AERO，FLIGHTLY 的空之领航员",
+  "AERO / SKY NAVIGATOR": "AERO / 空之领航员",
+  "SKY NAVIGATOR": "空之领航员",
+  "AERO is opening the atlas…": "AERO 正在展开图集…",
+  "Reading real routes, observations and airport notes.":
+    "正在读取真实航线、观测记录与机场手记。",
+  "AERO is reading the fare notes.": "AERO 正在读这份票价手札。",
+  "AERO is sorting your route journal.": "AERO 正在整理你的航线手账。",
+  "This page is still blank — waiting for the first boarding pass.":
+    "这一页还空着，等第一张登机牌。",
+  "LIVE ATLAS": "实时航线图集",
+  "ROUTE LEDGER": "航线手账",
+  "PRICE NOTES": "票价手札",
+  "A quiet atlas of observed fares.": "一本只记录真实观测票价的安静图集。",
+  "Drag to explore the atlas. Every route and fare below is a real observation.":
+    "拖动探索图集。下方每一条航线与票价都来自真实观测。",
+  "BOARDING PASS": "登机牌",
+  "DEPARTS": "出发",
+  "OBSERVED": "观测",
+  "STATUS": "状态",
+  "FARE": "票价",
+  "NOT BOOKABLE": "非可订报价",
+  "OBSERVED FARES · NOT BOOKABLE": "观测票价 · 非可订报价",
+  "VIEW ROUTE": "查看航线",
+  "LIVE ROUTES": "监测中航线",
+  "LATEST OBSERVATION": "最近观测",
+  "LOWEST OBSERVED": "当前最低",
+  "ROUTE WATCH": "航线守候",
+  "THE FIRST BOARDING PASS": "第一张登机牌",
+  "AERO's read: {route} last printed {price}, {change} vs the previous observation.":
+    "AERO 读价：{route} 最近观测 {price}，较上次 {change}。",
+  "AERO's read: {route} has {count} observations on file; latest {price}.":
+    "AERO 读价：{route} 已记录 {count} 次观测，最新 {price}。",
+  "AERO's read: {route} has one observation on file; latest {price}.":
+    "AERO 读价：{route} 已记录 1 次观测，最新 {price}。",
+  "AERO's read: {route} latest {price}, {change} vs previous; range {low} – {high}.":
+    "AERO 读价：{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
+  "AERO's read: {route} latest {price}; range {low} – {high} across {count} observations.":
+    "AERO 读价：{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
+  "AERO's read: {route} is waiting for its first successful scan.":
+    "AERO 读价：{route} 还在等第一次成功扫描。",
+  "No trend yet — one successful scan is on file.":
+    "暂时只有 1 次成功观测，还不足以形成趋势。",
+  "The journal only records what was actually observed.":
+    "手札只记录已经真实发生的观测。",
+  "AERO is checking the route journal.": "AERO 正在检查这份航线手账。",
+  "The fare pages are still blank.": "票价手札还是空白的。",
+  "AERO is waiting for the next real scan.": "AERO 正在等下一次真实扫描。",
+  "Your first boarding pass is waiting.": "你的第一张登机牌正在等你。",
+  "Add a route or import routes.json to begin the journal.":
+    "添加一条航线，或导入 routes.json，开始这本手札。",
+  "No routes are on the desk yet.": "桌上还没有航线。",
+  "Add an airport pair, or import routes.json to start this journal.":
+    "添加一组机场，或导入 routes.json，开始这本手札。",
+  "AERO is ready when you are.": "你准备好了，AERO 就出发。",
+  "AERO's reading": "AERO 的读价",
+  "Reading the latest observed fares — not a forecast.":
+    "读的是最近一次真实观测，不是预测。",
+  "The route cards, targets and local working copy are real. Nothing is live until exported and committed.":
+    "航线卡片、目标价与本地工作副本都是真实配置；导出并提交前不会生效。",
+  "WATCHED BY AERO": "AERO 正在守候",
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -661,7 +740,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     document.title =
-      language === "zh" ? "FLIGHTLY — AERIAL 航线图集" : "FLIGHTLY — AERIAL";
+      language === "zh"
+        ? "FLIGHTLY — AERIAL JOURNAL 空中旅行手札"
+        : "FLIGHTLY — AERIAL JOURNAL";
   }, [language]);
 
   const t = useCallback(

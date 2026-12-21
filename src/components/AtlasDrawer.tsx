@@ -156,7 +156,7 @@ export function AtlasDrawer({
             </p>
             <h2
               id={titleId}
-              className="mt-1.5 font-display text-[20px] font-semibold leading-tight tracking-[-0.01em]"
+              className="mt-1.5 font-journal text-[25px] font-medium leading-tight tracking-[0.01em]"
             >
               {title}
             </h2>

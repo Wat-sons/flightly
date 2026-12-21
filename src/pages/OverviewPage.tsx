@@ -19,12 +19,14 @@ import type {
   RouteView,
   SystemSummary,
 } from "../types";
-import { AtlasMap } from "../components/AtlasMap";
 import { AtlasDrawer } from "../components/AtlasDrawer";
+import { AtlasMap } from "../components/AtlasMap";
+import { JournalHero } from "../components/JournalHero";
 import { PriceChart } from "../components/PriceChart";
 import { RouteComparisonChart } from "../components/RouteComparisonChart";
 import { RouteDossier } from "../components/RouteDossier";
 import { RouteRow } from "../components/RouteRow";
+import { SectionHeading } from "../components/SectionHeading";
 
 interface OverviewPageProps {
   routes: RouteConfig[];
@@ -34,17 +36,6 @@ interface OverviewPageProps {
   onSelectRoute: (routeId: string) => void;
   onRoutesChange: (routes: RouteConfig[]) => void;
   onStartAddRoute: () => void;
-}
-
-function SectionTitle({ children }: { children: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="h-px w-6 bg-coral" aria-hidden="true" />
-      <h2 className="font-display text-[25px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]">
-        {children}
-      </h2>
-    </div>
-  );
 }
 
 export function OverviewPage({
@@ -60,11 +51,12 @@ export function OverviewPage({
   const [initialEntry] = useState(() => claimInitialAtlasActivation());
   const reducedMotion = usePrefersReducedMotion();
   const compactViewport = useCompactViewport();
-  const revealMode = initialEntry && !reducedMotion
-    ? compactViewport
-      ? "compact"
-      : "full"
-    : "short";
+  const revealMode =
+    initialEntry && !reducedMotion
+      ? compactViewport
+        ? "compact"
+        : "full"
+      : "short";
   const revealTiming = getPageReveal(revealMode);
   const [chartRevealPending, setChartRevealPending] = useState(
     initialEntry && !reducedMotion,
@@ -113,31 +105,70 @@ export function OverviewPage({
       data-reveal-mode={revealMode}
       style={pageRevealVars(revealMode)}
     >
-      <div className="mx-auto max-w-[1480px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-        <AtlasMap
-          views={views}
-          selectedRouteId={selectedRoute?.id ?? null}
-          summary={summary}
-          onSelectRoute={onSelectRoute}
-          onOpenRoute={openDossier}
-          onStartAddRoute={onStartAddRoute}
-          initialEntry={initialEntry}
-        />
-      </div>
+      <JournalHero
+        views={views}
+        selectedRoute={selectedRoute}
+        summary={summary}
+      />
 
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+        <section id="atlas" className="scroll-mt-28 pt-10 sm:pt-14">
+          <SectionHeading
+            index="01"
+            eyebrow={`${t("LIVE ATLAS")} · ${t("ROUTE WATCH")}`}
+            title={t("A quiet atlas of observed fares.")}
+            description={t(
+              "Drag to explore the atlas. Every route and fare below is a real observation.",
+            )}
+            action={
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-secondary">
+                  {plural(views.length, "{count} ROUTE", "{count} ROUTES")}
+                  <span className="mx-1.5 text-ink/20">/</span>
+                  {t("{count} ACTIVE", { count: summary.activeCount })}
+                </span>
+                <span className="postmark bg-paper/80 px-2.5 py-1">
+                  OBSERVED ONLY
+                </span>
+              </div>
+            }
+          />
+          <div className="mt-5">
+            <AtlasMap
+              views={views}
+              selectedRouteId={selectedRoute?.id ?? null}
+              summary={summary}
+              onSelectRoute={onSelectRoute}
+              onOpenRoute={openDossier}
+              onStartAddRoute={onStartAddRoute}
+              initialEntry={initialEntry}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-ink/45">
+            <span>{t("OBSERVED FARES · NOT BOOKABLE")}</span>
+            <span>
+              {t("LAST UPDATED")} ·{" "}
+              {summary.lastSuccessfulAt
+                ? `${summary.lastSuccessfulAt.slice(0, 10)}`
+                : t("NO SYNC")}
+              <span className="mx-1.5 text-ink/20">/</span>
+              {t(summary.feedLabel)}
+            </span>
+          </div>
+        </section>
+
         {views.length === 0 ? (
           <section className="overview-empty-reveal pb-6 pt-12 sm:pt-16">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-5">
               <div>
                 <p className="eyebrow-coral">{t("HOW IT WORKS")}</p>
-                <h2 className="mt-2 font-display text-[28px] font-semibold tracking-[-0.03em] text-ink sm:text-[36px]">
+                <h2 className="mt-2 font-journal text-[32px] font-medium leading-tight tracking-[-0.01em] text-ink sm:text-[40px]">
                   {t("An atlas of your own.")}
                 </h2>
               </div>
               <a
                 href={navHref("routes")}
-                className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+                className="focus-ring inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-coral"
               >
                 {t("Open Route Studio")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -171,10 +202,10 @@ export function OverviewPage({
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
                     {step.index}
                   </p>
-                  <h3 className="mt-4 font-display text-[18px] font-semibold tracking-[-0.01em] text-ink">
+                  <h3 className="mt-4 font-journal text-[21px] leading-tight text-ink">
                     {step.title}
                   </h3>
-                  <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/70">
+                  <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/65">
                     {step.body}
                   </p>
                 </div>
@@ -184,23 +215,26 @@ export function OverviewPage({
         ) : (
           <>
             <section className="overview-routes-reveal pt-12 sm:pt-16">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <SectionTitle>{t("Tracked Routes")}</SectionTitle>
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-secondary">
-                    {plural(views.length, "{count} ROUTE", "{count} ROUTES")}
-                  </span>
-                  <a
-                    href={navHref("routes")}
-                    className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
-                  >
-                    {t("Manage routes")}
-                    <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
-                  </a>
-                </div>
-              </div>
+              <SectionHeading
+                index="02"
+                eyebrow={`${t("ROUTE LEDGER")} · ${t("Tracked Routes")}`}
+                title={t("Tracked Routes")}
+                description={t("Every route keeps its own observed fare history.")}
+                action={
+                  <div className="flex flex-wrap items-center gap-4">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-secondary">
+                      {plural(views.length, "{count} ROUTE", "{count} ROUTES")}
+                    </span>
+                    <a
+                      href={navHref("routes")}
+                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
+                    >
+                      {t("Manage routes")}
+                      <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
+                    </a>
+                  </div>
+                }
+              />
 
               <div className="mt-5 border-y border-ink/10">
                 {views.map((route, index) => (
@@ -223,18 +257,23 @@ export function OverviewPage({
 
             {selectedRoute ? (
               <section className="overview-chart-reveal pb-10 pt-12 sm:pt-16">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <SectionTitle>{t("Price Intelligence")}</SectionTitle>
-                  </div>
-                  <a
-                    href={navHref("analytics")}
-                    className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
-                  >
-                    {t("Full analysis")}
-                    <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
-                  </a>
-                </div>
+                <SectionHeading
+                  index="03"
+                  eyebrow={`${t("PRICE NOTES")} · ${t("Price Intelligence")}`}
+                  title={t("Price Intelligence")}
+                  description={t(
+                    "Switch routes, open the dossier, or read the full fare trace.",
+                  )}
+                  action={
+                    <a
+                      href={navHref("analytics")}
+                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
+                    >
+                      {t("Full analysis")}
+                      <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
+                    </a>
+                  }
+                />
                 <div className="mt-5">
                   <PriceChart
                     route={selectedRoute}

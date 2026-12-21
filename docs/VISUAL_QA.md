@@ -10,6 +10,8 @@
 > 2026-12-18 价格分析补充多航线对比：Overview 与 Analytics 都会在选中航线详情下方展示同一时间轴上的全部航线多线图，图例可切换选中航线。截图：[comparison-overview.png](screenshots/comparison-overview.png)、[comparison-analytics.png](screenshots/comparison-analytics.png)、[comparison-mobile.png](screenshots/comparison-mobile.png)。
 >
 > 2026-12-18 动画审计修复：Boot 舞台移入 `index.html`（首字节可见）、地图 `pending`/`idle` 生命周期、返回节点动画、reduced-motion 覆盖与更新提醒。根因、前后数据与线上验收见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)；Boot 新截图：[motion-boot.png](screenshots/motion-boot.png)、[motion-boot-mobile.png](screenshots/motion-boot-mobile.png)。
+>
+> 2026-12-21 **AERIAL JOURNAL V2 / Anime Aviation**：新增原创领航员 AERO 五状态、Hero 舷窗日落 + 真实登机牌、手札式航线列表、Analytics 分析助手、城市印章与 AERO Boot。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。V2 截图：[Overview](screenshots/overview-journal.png)、[Atlas](screenshots/overview-journal-atlas.png)、[Routes](screenshots/routes-journal.png)、[Analytics](screenshots/analytics-journal.png)、[Mobile](screenshots/mobile-journal.png)、[Boot](screenshots/boot-journal.png)、[Boot mobile](screenshots/boot-journal-mobile.png)、[AERO sheet](screenshots/aero-character-sheet.png)。
 
 > **所有状态 C 和跨区域夹具都只是设计验收数据，不是仓库数据。** 状态 C 的 5 条航线、121 条历史观测、目标价和采集失败，以及跨太平洋 / 欧洲—美国 / 全球夹具均为本地生成，用于验证地图、图表、日志和失败状态；夹具和价格没有进入 `data/`，也不会被采集器引用。仓库当前有 5 条 enabled 航线（TYN→FOC、SJW→FOC、WUH→FOC、TYN→XMN、SJW→XMN）；状态 B 截图使用这 5 条航线的真实 FlyAI 观测。
 

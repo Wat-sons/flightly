@@ -23,6 +23,7 @@ import { routeHref } from "../lib/router";
 import { useAirportCatalog } from "../lib/useAirportCatalog";
 import type { CollectionRun, RouteView } from "../types";
 import { AnimatedPrice } from "./AnimatedPrice";
+import { CityStamp } from "./CityStamp";
 import { SourceBadge } from "./SourceBadge";
 
 interface RouteDossierProps {
@@ -66,14 +67,16 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
             {route.label || route.id}
           </p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-display text-[38px] font-semibold leading-none tracking-[-0.04em] text-white">
+          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+            <CityStamp code={route.origin} size={40} />
+            <span className="font-journal text-[42px] font-medium leading-none text-white">
               {route.origin}
             </span>
             <span className="font-mono text-[15px] text-coral">→</span>
-            <span className="font-display text-[38px] font-semibold leading-none tracking-[-0.04em] text-white">
+            <span className="font-journal text-[42px] font-medium leading-none text-white">
               {route.destination}
             </span>
+            <CityStamp code={route.destination} size={40} />
           </div>
           <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.1em] text-white/45">
             {origin ? airportCity(origin, language) : route.origin}

@@ -131,7 +131,7 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
   const visible = limit ? events.slice(0, limit) : events;
   return (
     <section
-      className="rounded-[20px] border border-ink/10 bg-white/45"
+      className="journal-paper rounded-[26px]"
       aria-label={t("COLLECTION JOURNAL")}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">

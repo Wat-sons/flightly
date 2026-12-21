@@ -385,7 +385,7 @@ export function RouteForm({
                 type="checkbox"
                 checked={form.enabled}
                 onChange={(event) => update("enabled", event.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#EC674F]"
+              className="mt-0.5 h-4 w-4 accent-[#D66B59]"
               />
               <span>
                 <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">

@@ -7,30 +7,51 @@
     color-scheme: light;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
-    --atlas-grid: rgba(24, 51, 68, 0.085);
+    --atlas-grid: rgba(38, 59, 85, 0.08);
     --ease-atlas: cubic-bezier(0.22, 0.72, 0.2, 1);
     --ease-route: cubic-bezier(0.32, 0.06, 0.16, 1);
+    --paper: #f8fafc;
+    --ink: #263b55;
+    --sky: #dceef5;
+    --sunset: #f29b87;
+    --gold: #f3d38a;
   }
 
   html {
     min-width: 320px;
-    background-color: #e9f0ef;
+    overflow-x: clip;
+    background-color: #eef5f9;
     scroll-behavior: smooth;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 96px;
   }
 
   body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
-    background-color: #e9f0ef;
+    overflow-x: clip;
+    background-color: #eef5f9;
     background-image:
-      radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.62), transparent 34%),
-      radial-gradient(circle at 92% 8%, rgba(61, 137, 133, 0.08), transparent 34%);
+      radial-gradient(circle at 10% -6%, rgba(255, 255, 255, 0.95), transparent 38%),
+      radial-gradient(circle at 94% 2%, rgba(243, 211, 138, 0.24), transparent 32%),
+      radial-gradient(circle at 78% 58%, rgba(242, 155, 135, 0.08), transparent 38%),
+      linear-gradient(180deg, #e8f3fa 0%, #f5f9fc 36%, #eff6fa 100%);
     background-attachment: fixed;
-    color: #183344;
+    color: #263b55;
     font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Paper grain: barely visible, keeps the sky from feeling like flat UI. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   button,
@@ -46,12 +67,12 @@
   }
 
   ::selection {
-    background: #ec674f;
-    color: #ffffff;
+    background: #f29b87;
+    color: #263b55;
   }
 
   * {
-    scrollbar-color: #b6c9c7 transparent;
+    scrollbar-color: #b9cedd transparent;
     scrollbar-width: thin;
   }
 }
@@ -90,35 +111,37 @@
   }
 
   .ink-surface {
-    background-color: #183344;
+    background-color: #263b55;
     background-image:
-      radial-gradient(circle at 88% 0%, rgba(216, 179, 94, 0.13), transparent 38%),
-      radial-gradient(circle at 0% 100%, rgba(61, 137, 133, 0.16), transparent 44%);
+      radial-gradient(circle at 90% -8%, rgba(243, 211, 138, 0.2), transparent 36%),
+      radial-gradient(circle at 4% 104%, rgba(242, 155, 135, 0.16), transparent 42%),
+      linear-gradient(145deg, #263b55 0%, #203550 55%, #1d3048 100%);
   }
 
   .map-ocean {
-    background-color: #d8e7e8;
+    background-color: #dceef5;
     background-image:
-      radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.58), transparent 34%),
-      radial-gradient(circle at 86% 82%, rgba(61, 137, 133, 0.1), transparent 40%);
+      radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.68), transparent 34%),
+      radial-gradient(circle at 88% 84%, rgba(78, 145, 164, 0.12), transparent 40%),
+      linear-gradient(160deg, #dceef5 0%, #e7f4fa 48%, #d5eaf3 100%);
   }
 
   .map-land {
-    fill: #eef0e7;
-    stroke: #d1dedc;
+    fill: #f5f2e9;
+    stroke: #d6e2ea;
     stroke-width: 0.7;
     vector-effect: non-scaling-stroke;
   }
 
   .map-graticule {
     fill: none;
-    stroke: rgba(24, 51, 68, 0.08);
+    stroke: rgba(38, 59, 85, 0.075);
     stroke-width: 0.65;
     vector-effect: non-scaling-stroke;
   }
 
   .map-label-shadow {
-    text-shadow: 0 1px 0 rgba(247, 250, 249, 0.95);
+    text-shadow: 0 1px 0 rgba(248, 250, 252, 0.96);
   }
 
   .no-scrollbar {
@@ -148,11 +171,177 @@
   }
 
   /* ---------------------------------------------------------------- */
+  /* AERIAL JOURNAL — editorial surfaces, tickets, stamps, sky.        */
+  /* ---------------------------------------------------------------- */
+
+  .journal-paper {
+    background-color: #fffdf8;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.9), transparent 42%),
+      linear-gradient(155deg, #fffdf8 0%, #fbf6ec 55%, #f6efe2 100%);
+    border: 1px solid rgba(38, 59, 85, 0.12);
+    box-shadow: 0 24px 60px -46px rgba(38, 59, 85, 0.45);
+  }
+
+  .ticket {
+    position: relative;
+    background-color: #fffdf7;
+    background-image:
+      radial-gradient(circle at 88% 0%, rgba(243, 211, 138, 0.22), transparent 38%),
+      linear-gradient(155deg, #fffdf7 0%, #fbf4e6 100%);
+    border: 1px solid rgba(38, 59, 85, 0.2);
+    box-shadow: 0 16px 38px -28px rgba(38, 59, 85, 0.55);
+  }
+
+  .ticket-perforation {
+    height: 1px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(38, 59, 85, 0.28) 0,
+      rgba(38, 59, 85, 0.28) 5px,
+      transparent 5px,
+      transparent 10px
+    );
+  }
+
+  .airport-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.85rem;
+    padding: 0.3rem 0.42rem;
+    border: 1.5px solid rgba(38, 59, 85, 0.42);
+    border-radius: 0.55rem;
+    background: rgba(255, 253, 248, 0.8);
+    box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.85), inset 0 0 0 3px rgba(38, 59, 85, 0.09);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: #263b55;
+  }
+
+  .airport-stamp-ghost {
+    border-style: dashed;
+    opacity: 0.72;
+  }
+
+  .postmark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(214, 107, 89, 0.6);
+    border-radius: 999px;
+    color: #d66b59;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 7px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+    box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.8), inset 0 0 0 3px rgba(214, 107, 89, 0.2);
+  }
+
+  .hero-sky {
+    background-color: #e8f3fa;
+    background-image:
+      radial-gradient(circle at 78% 8%, rgba(243, 211, 138, 0.5), transparent 30%),
+      radial-gradient(circle at 88% 52%, rgba(242, 155, 135, 0.34), transparent 38%),
+      radial-gradient(circle at 6% 92%, rgba(255, 255, 255, 0.92), transparent 42%),
+      linear-gradient(135deg, #d9edf6 0%, #eef7fb 42%, #fbf3e8 74%, #f9e4d8 100%);
+  }
+
+  .hero-clouds {
+    animation: cloud-drift 44s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .hero-clouds-slow {
+    animation: cloud-drift 64s ease-in-out infinite alternate-reverse;
+    will-change: transform;
+  }
+
+  .aero-float {
+    animation: aero-float 7.5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .aero-shadow {
+    animation: aero-shadow 7.5s ease-in-out infinite;
+  }
+
+  .hero-rise {
+    animation: hero-rise 760ms var(--ease-atlas) both;
+  }
+
+  .hero-rise-1 {
+    animation-delay: 110ms;
+  }
+
+  .hero-rise-2 {
+    animation-delay: 190ms;
+  }
+
+  .hero-rise-3 {
+    animation-delay: 280ms;
+  }
+
+  .hero-rise-4 {
+    animation-delay: 380ms;
+  }
+
+  .hero-rise-5 {
+    animation-delay: 480ms;
+  }
+
+  .sticker-in {
+    animation: sticker-in 680ms var(--ease-atlas) both;
+    animation-delay: 360ms;
+  }
+
+  .radar-sweep {
+    transform-origin: center;
+    animation: radar-sweep 9s linear infinite;
+  }
+
+  .soft-pulse {
+    animation: soft-pulse 2.8s ease-in-out infinite;
+  }
+
+  .atlas-map {
+    background-color: #dceef5;
+    box-shadow: 0 34px 90px -72px rgba(38, 59, 85, 0.65);
+  }
+
+  .assistant-card {
+    background-color: #fffdf8;
+    background-image:
+      radial-gradient(circle at 88% 6%, rgba(243, 211, 138, 0.3), transparent 36%),
+      linear-gradient(155deg, #fffdf8 0%, #fbf5ea 62%, #f6ecdd 100%);
+    border: 1px solid rgba(38, 59, 85, 0.13);
+    box-shadow: 0 22px 60px -46px rgba(38, 59, 85, 0.55);
+  }
+
+  .nav-underline {
+    background-image: linear-gradient(90deg, #d66b59, #f29b87);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 260ms var(--ease-atlas), color 180ms ease;
+  }
+
+  .nav-underline:hover,
+  .nav-underline[aria-current="page"] {
+    background-size: 100% 2px;
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Page transitions: each surface has its own spatial direction.     */
   /* ---------------------------------------------------------------- */
 
   .page-motion {
     animation: page-reveal-atlas 420ms var(--ease-atlas) both;
+    overflow-x: clip;
   }
 
   .page-motion[data-page="routes"] {
@@ -743,6 +932,75 @@
   to {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+}
+
+@keyframes aero-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.35deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.35deg);
+  }
+}
+
+@keyframes aero-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scaleX(0.94);
+    opacity: 0.22;
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-2.4%);
+  }
+  to {
+    transform: translateX(2.4%);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sticker-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(var(--ticket-rot, -3deg)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--ticket-rot, -3deg)) scale(1);
+  }
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

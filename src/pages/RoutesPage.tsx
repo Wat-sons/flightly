@@ -15,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "../i18n";
+import { assetUrl } from "../lib/assets";
 import {
   appendRoute,
   downloadRoutes,
@@ -24,6 +25,7 @@ import {
   updateTargetPrice,
 } from "../lib/configDraft";
 import type { RouteConfig, RouteView, SystemSummary } from "../types";
+import { AeroAssistant } from "../components/AeroAssistant";
 import { PageHeader } from "../components/PageHeader";
 import { RouteForm } from "../components/RouteForm";
 import { RouteRow } from "../components/RouteRow";
@@ -46,7 +48,7 @@ type Notice =
   | { kind: "error"; error: string; index?: number };
 
 const primaryButton =
-  "focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink";
+  "focus-ring inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-coral";
 
 const secondaryButton =
   "focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral";
@@ -65,7 +67,7 @@ function Step({
       <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
         {index}
       </p>
-      <h3 className="mt-3 font-display text-[17px] font-semibold tracking-[-0.01em] text-white">
+      <h3 className="mt-3 font-journal text-[20px] leading-tight text-white">
         {title}
       </h3>
       <p className="mt-2 text-[12px] leading-relaxed text-white/50">{children}</p>
@@ -185,6 +187,22 @@ export function RoutesPage({
           description={t(
             "Build your atlas: add airport pairs, set targets, and keep a local working copy ready to export.",
           )}
+          aside={
+            <AeroAssistant
+              state="searching"
+              eyebrow={t("ROUTE WATCH")}
+              title={t("AERO is sorting your route journal.")}
+              body={
+                <>
+                  {plural(routes.length, "{count} ROUTE", "{count} ROUTES")}
+                  <span className="mx-1.5 text-ink/20">/</span>
+                  {t("{count} ACTIVE", { count: activeCount })}
+                </>
+              }
+              className="w-full max-w-[430px]"
+              imageClassName="h-24 w-24 sm:h-28 sm:w-28"
+            />
+          }
         />
 
         <div className="mt-7 flex flex-col gap-4 border-b border-ink/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
@@ -290,28 +308,17 @@ export function RoutesPage({
           {routes.length === 0 ? (
             <div className="border-y border-ink/10 py-14">
               <div className="mx-auto max-w-md text-center">
-                <svg
-                  viewBox="0 0 240 70"
-                  className="mx-auto h-auto w-52"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 12 54 C 64 8, 176 8, 228 54"
-                    stroke="#EC674F"
-                    strokeWidth="1.5"
-                    strokeDasharray="5 7"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="12" cy="54" r="4" fill="#183344" />
-                  <circle cx="228" cy="54" r="4" fill="#3D8985" />
-                  <circle cx="120" cy="23" r="2.5" fill="#D8B35E" />
-                </svg>
+                <img
+                  src={assetUrl("anime/aero/empty.svg")}
+                  alt={t("AERO, the FLIGHTLY sky navigator")}
+                  className="mx-auto h-40 w-40 rounded-[32px] border border-ink/10 object-cover shadow-ticket"
+                  loading="lazy"
+                />
                 <p className="eyebrow-coral mt-6">{t("EMPTY LEDGER")}</p>
-                <h2 className="mt-3 font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
+                <h2 className="mt-3 font-journal text-[32px] font-medium leading-tight text-ink">
                   {t("No routes in this working copy.")}
                 </h2>
-              <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-ink/70">
+              <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-ink/65">
                   {t(
                     "Add an airport pair, or import an existing routes.json to begin building your atlas.",
                   )}
@@ -367,13 +374,19 @@ export function RoutesPage({
         </div>
 
         <section className="mt-10">
-          <div className="ink-surface rounded-[24px] border border-white/10 px-5 py-6 text-white sm:px-7 sm:py-7">
+          <div className="ink-surface relative overflow-hidden rounded-[30px] border border-white/10 px-5 py-6 text-white sm:px-7 sm:py-7">
+            <img
+              src={assetUrl("anime/illustrations/airport/route-stamp.svg")}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-8 -top-10 w-52 rotate-[-10deg] opacity-30"
+            />
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
+                <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-highlight">
                   {t("FROM DRAFT TO LIVE")}
                 </p>
-                <h2 className="mt-2 font-display text-[25px] font-semibold tracking-[-0.02em]">
+                <h2 className="mt-2 font-journal text-[28px] leading-tight">
                   {t("Publishing takes three steps.")}
                 </h2>
                 <p className="mt-3 max-w-sm text-[12px] leading-relaxed text-white/50">

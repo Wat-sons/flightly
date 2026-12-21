@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { translateDataError, useI18n } from "../i18n";
+import { assetUrl } from "../lib/assets";
 import { BrandMark } from "./BrandMark";
 
 interface ErrorScreenProps {
@@ -31,10 +32,17 @@ export function ErrorScreen({ message, onRetry }: ErrorScreenProps) {
           </button>
         </div>
 
-        <p className="mt-16 font-mono text-[10px] uppercase tracking-[0.18em] text-coral">
+        <img
+          src={assetUrl("anime/aero/waiting.svg")}
+          alt=""
+          aria-hidden="true"
+          className="mt-10 h-36 w-36 rounded-[30px] border border-ink/10 object-cover shadow-ticket"
+          loading="lazy"
+        />
+        <p className="mt-7 font-mono text-[10px] uppercase tracking-[0.18em] text-coral">
           {t("ATLAS OFFLINE")}
         </p>
-        <h1 className="mt-3 max-w-xl font-display text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[52px]">
+        <h1 className="mt-3 max-w-xl font-journal text-[42px] font-medium leading-[1.04] tracking-[-0.01em] text-ink sm:text-[56px]">
           {t("The atlas could not be drawn.")}
         </h1>
         <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-ink/70">

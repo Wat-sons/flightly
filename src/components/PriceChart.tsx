@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { sourceName } from "../dataService";
 import { useI18n } from "../i18n";
+import { assetUrl } from "../lib/assets";
 import {
   formatCompactNumber,
   formatMoney,
@@ -197,7 +198,7 @@ export function PriceChart({
 
   return (
     <section
-      className="ink-surface overflow-hidden rounded-[24px] border border-white/10 text-white"
+      className="ink-surface overflow-hidden rounded-[30px] border border-white/10 text-white"
       aria-label={t("Price trace for {origin} to {destination}", {
         origin: route.origin,
         destination: route.destination,
@@ -206,13 +207,13 @@ export function PriceChart({
       <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
-            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-white/50">
+            <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden="true" />
+            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-white/55">
               {t("PRICE TRACE")}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-display text-[22px] font-semibold leading-none tracking-[-0.02em]">
+            <span className="font-journal text-[27px] font-medium leading-none tracking-[0.01em]">
               {route.origin} <span className="text-coral">→</span>{" "}
               {route.destination}
             </span>
@@ -234,9 +235,9 @@ export function PriceChart({
               aria-pressed={range === option.key}
               onClick={() => setRange(option.key)}
               className={`focus-ring-dark rounded-full px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
-                range === option.key
-                  ? "bg-coral text-white"
-                  : "text-white/50 hover:text-white"
+                  range === option.key
+                  ? "bg-highlight text-ink"
+                  : "text-white/55 hover:text-white"
               }`}
             >
               {option.key === "ALL" ? t("ALL") : option.key}
@@ -362,6 +363,13 @@ export function PriceChart({
               aria-hidden="true"
             />
             <div className="relative max-w-md">
+              <img
+                src={assetUrl("anime/aero/empty.svg")}
+                alt=""
+                aria-hidden="true"
+                className="mx-auto mb-4 h-24 w-24 rounded-[24px] border border-white/15 object-cover opacity-90"
+                loading="lazy"
+              />
               <p className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-white/45">
                 {hasHistory
                   ? t("NO OBSERVATIONS IN THIS WINDOW")
@@ -412,8 +420,8 @@ export function PriceChart({
               >
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#EC674F" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#EC674F" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#F29B87" stopOpacity={0.34} />
+                    <stop offset="100%" stopColor="#F29B87" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -456,8 +464,8 @@ export function PriceChart({
                 <Tooltip
                   content={<PriceTooltip currency={route.currency} />}
                   cursor={{
-                    stroke: "#D8B35E",
-                    strokeOpacity: 0.35,
+                    stroke: "#F3D38A",
+                    strokeOpacity: 0.4,
                     strokeWidth: 1,
                     strokeDasharray: "2 4",
                   }}
@@ -465,7 +473,7 @@ export function PriceChart({
                 {route.targetPrice !== null ? (
                   <ReferenceLine
                     y={route.targetPrice}
-                    stroke="#D8B35E"
+                    stroke="#F3D38A"
                     strokeDasharray="4 4"
                     strokeOpacity={0.8}
                     ifOverflow="extendDomain"
@@ -477,7 +485,7 @@ export function PriceChart({
                         ),
                       }),
                       position: "insideTopRight",
-                      fill: "#D8B35E",
+                      fill: "#F3D38A",
                       fontSize: 8,
                       fontFamily: "IBM Plex Mono, monospace",
                     }}
@@ -487,23 +495,23 @@ export function PriceChart({
                   type="stepAfter"
                   dataKey="price"
                   name={t("OBSERVED FARE")}
-                  stroke="#F0785F"
-                  strokeWidth={1.8}
+                  stroke="#F5A18D"
+                  strokeWidth={2}
                   fill={`url(#${gradientId})`}
                   dot={
                     points.length <= 40
                       ? {
                           r: 2.2,
-                          fill: "#183344",
-                          stroke: "#F0785F",
+                          fill: "#263B55",
+                          stroke: "#F5A18D",
                           strokeWidth: 1.1,
                         }
                       : false
                   }
                   activeDot={{
                     r: 4,
-                    fill: "#EC674F",
-                    stroke: "#F7FAF9",
+                    fill: "#F29B87",
+                    stroke: "#FFFDF8",
                     strokeWidth: 1.2,
                   }}
                   isAnimationActive={false}
@@ -513,8 +521,8 @@ export function PriceChart({
                     x={latestPoint.ts}
                     y={latestPoint.price}
                     r={3.6}
-                    fill="#F7FAF9"
-                    stroke="#EC674F"
+                    fill="#FFFDF8"
+                    stroke="#F29B87"
                     strokeWidth={1.8}
                   />
                 ) : null}

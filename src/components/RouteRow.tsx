@@ -26,6 +26,7 @@ import { quoteFreshness } from "../lib/routeStatus";
 import { routeHref } from "../lib/router";
 import type { CollectionRun, RouteView } from "../types";
 import { AnimatedPrice } from "./AnimatedPrice";
+import { CityStamp } from "./CityStamp";
 
 interface RouteRowProps {
   route: RouteView;
@@ -41,7 +42,7 @@ interface RouteRowProps {
 }
 
 const iconButton =
-  "focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-secondary transition-colors hover:border-coral hover:bg-white hover:text-coral";
+  "focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/55 text-ink/60 transition-colors hover:border-coral hover:bg-paper hover:text-coral";
 
 export function RouteRow({
   route,
@@ -134,13 +135,15 @@ export function RouteRow({
   }
 
   const routeTitle = (
-    <span className="flex flex-wrap items-center gap-2 font-mono text-[18px] font-medium leading-none tracking-[-0.04em] text-ink">
-      <span className="text-[11px] tracking-[0.02em] text-secondary">
+    <span className="flex flex-wrap items-center gap-2">
+      <span className="font-mono text-[10px] tracking-[0.04em] text-coral/85">
         {String(index).padStart(2, "0")}
       </span>
-      <span>{route.origin}</span>
-      <span className="text-coral">→</span>
-      <span>{route.destination}</span>
+      <CityStamp code={route.origin} size={30} />
+      <span className="airport-stamp">{route.origin}</span>
+      <span className="font-mono text-[13px] text-coral">→</span>
+      <span className="airport-stamp">{route.destination}</span>
+      <CityStamp code={route.destination} size={30} />
     </span>
   );
 
@@ -167,8 +170,10 @@ export function RouteRow({
 
   return (
     <article
-      className={`route-row-reveal grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
-        selected ? "bg-white/55" : "hover:bg-white/30"
+      className={`route-row-reveal relative grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
+        selected
+          ? "bg-paper/85 before:absolute before:bottom-3 before:left-0 before:top-3 before:w-[3px] before:rounded-full before:bg-coral before:content-['']"
+          : "hover:bg-white/45"
       } ${onSelect ? "cursor-pointer" : ""}`}
       style={
         motionIndex !== undefined
@@ -198,7 +203,7 @@ export function RouteRow({
             </a>
           )}
         </div>
-        <p className="mt-2 truncate text-[12px] leading-snug text-ink/70" title={label}>
+        <p className="mt-2 truncate text-[12px] leading-snug text-ink/65" title={label}>
           {label}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
@@ -220,7 +225,7 @@ export function RouteRow({
             <AnimatedPrice
               value={route.currentPrice}
               currency={route.currency}
-              className="mt-1.5 font-mono text-[20px] font-medium leading-none text-ink"
+              className="mt-1.5 font-mono text-[22px] font-medium leading-none text-ink"
             />
             {change !== null ? (
               <p

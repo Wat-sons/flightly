@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" width="1600" height="420" role="img" aria-label="Soft cloud band">
+    <defs>
+      <linearGradient id="cloudFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.18" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0.8"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g fill="url(#cloudFade)">
+      <path d="M 40 270 C 110 220 190 232 246 262 C 300 196 414 196 460 262 C 530 222 620 236 668 284 C 760 254 848 280 900 326 L 900 420 L 40 420 Z"/>
+      <path d="M 760 300 C 840 246 950 250 1010 292 C 1080 230 1196 236 1244 300 C 1320 272 1410 292 1470 340 L 1470 420 L 760 420 Z" opacity="0.7"/>
+      <ellipse cx="1180" cy="190" rx="180" ry="58" opacity="0.65"/>
+      <ellipse cx="420" cy="160" rx="150" ry="46" opacity="0.55"/>
+    </g>
+  </svg>

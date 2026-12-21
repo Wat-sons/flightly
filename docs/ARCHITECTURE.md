@@ -1,4 +1,4 @@
-# FLIGHTLY — AERIAL 架构
+# FLIGHTLY — AERIAL JOURNAL 架构
 
 ## 目标与边界
 
@@ -79,11 +79,19 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
-| `index.html` | 静态 Boot Atlas 舞台（启动航线/飞机/扫描线）与首帧语言/动效偏好解析 | 业务数据 |
+| `index.html` | 静态 Boot Atlas 舞台（内联 AERO waiting、云层/日落、文件读取/扫描线）与首帧语言/动效偏好解析 | 业务数据 |
+| `vite.config.ts` | Vite / React；`journalPublicDir` 服务并复制 `public/anime`；`inlineAeroBootArt` 把 AERO waiting 内联进 Boot | 业务数据 |
+| `public/anime/**` | 自制 AERO 五状态、角色设定表、天空装饰、城市印章、邮戳与图标（全部 SVG） | 运行时数据 |
+| `scripts/generate-aero-assets.mjs` | 从共享矢量定义生成 AERO 状态、设定表、城市印章与装饰素材 | 运行时逻辑 |
 | `src/lib/bootSplash.ts` | React 在数据提交后隐藏/恢复 Boot 舞台 | 业务数据 |
+| `src/lib/assets.ts` | 统一的 `assetUrl()`，兼容 GitHub Pages 相对路径 | 数据 |
 | `src/lib/motion.ts` | 动效时长/缓动、`pending`→`activation`/`return`/`focus`→`idle` 生命周期、CSS 变量、reduced-motion + 用户覆盖、可见性、手机端降级、`atlasRunDuration` | 业务数据、存储 |
 | `src/components/UpdateNotice.tsx` | 对比线上入口 bundle 与当前标签页，提示新版本刷新 | 部署、数据 |
 | `src/components/AnimatedPrice.tsx` | 仅在真实价格变化时滚动数字/闪动 | 采集、统计 |
+| `src/components/JournalHero.tsx` | AERIAL JOURNAL Hero：AERO welcome、真实登机牌、真实数据摘要、AERO 读价、双 CTA | 采集、虚构数据 |
+| `src/components/AeroAssistant.tsx` | AERO 状态卡片（searching / analyzing / empty / waiting）；Analytics 读价与 Route Studio 页头 | 采集 |
+| `src/components/CityStamp.tsx` | 机场代码到城市手绘印章的映射 | 数据 |
+| `src/components/SectionHeading.tsx` | 01/02/03 手札章节标题与说明 | 数据 |
 | `src/components/AtlasMap.tsx` | 世界底图、投影、航线弧线、节点、标签、票价气泡、拖动/缩放、Hover 卡、动画生命周期/重播/可见性 | 价格计算 |
 | `src/components/AtlasDrawer.tsx` | 右侧抽屉的焦点管理、关闭、滚动锁 | 页面业务 |
 | `src/components/RouteDossier.tsx` | 地图点击后的深度航线摘要 | 数据读取 |
@@ -92,6 +100,14 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `scripts/build-map-data.py` | 从 OurAirports / Natural Earth 重建本地地图数据 | 运行时依赖 |
 
 Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
+
+### 视觉资源与字体（AERIAL JOURNAL V2）
+
+- `public/anime/aero/`：`welcome.svg`（Hero，760×860 舷窗日落）、`searching.svg`（Route Studio 页头）、`analyzing.svg`（Analytics 助手）、`waiting.svg`（Boot + Error）、`empty.svg`（空状态）、`aero-character-sheet.svg`。五状态共享 `scripts/generate-aero-assets.mjs` 中的脸、头发、制服与配色定义；色彩/使用规则见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+- `public/anime/illustrations/airport/`：`tyn/foc/wuh/xmn/sjw.svg` 城市印章、`route-stamp.svg` 邮戳；`illustrations/sky/`：`clouds-soft.svg`、`sun-halo.svg`；`icons/`：`plane/compass/wing.svg`。
+- Vite 的 `publicDir` 仍为 `data/`（采集数据根）；`public/` 由 `journalPublicDir` 插件在 dev 提供、在 build 结束时复制到 `dist/`。Boot 舞台的 `waiting.svg` 由 `inlineAeroBootArt` 在构建时内联，避免加载器等待额外图片请求。
+- 字体（`src/main.tsx` 导入、`@fontsource` 自托管）：Manrope（界面/品牌）、Inter（正文）、IBM Plex Mono（数据）、Cormorant Garamond（拉丁手札标题）、ZCOOL XiaoWei（中文手札标题，按需下载 2.1MB 简体子集）。
+- 新旧视觉 token 均经 Tailwind + CSS 变量集中管理；地图海洋/陆地、图表面积、目标线与价格语义色同步到新 palette。
 
 ## 数据契约
 
@@ -234,12 +250,12 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 ### 状态与空态
 
-- 初始加载：`index.html` 中的静态 Boot Atlas 舞台（JS 包下载前即可绘制）；数据（含机场目录）就绪且 Overview 提交后 280ms 交叉淡出
+- 初始加载：`index.html` 中的静态 Boot Atlas 舞台（内联 AERO waiting + 云层/日落 + 文件/扫描线；JS 包下载前即可绘制）；数据（含机场目录）就绪且 Overview 提交后 280ms 交叉淡出
 - 核心文件读取失败：隐藏 Boot，显示可重试的 **ATLAS OFFLINE** 错误屏，保留语言切换和进入 Route Studio 的入口；Retry 时重新显示 Boot，成功后再隐藏
 - 历史文件读取失败：航线级错误提示
-- 无配置航线：Overview 地图空状态 + 三步说明；Routes 空白台账
+- 无配置航线：Overview 地图空状态（AERO empty）+ 三步说明；Routes 空白台账（AERO empty）
 - 有航线但无观测：地图保留航线，显示等待采集；图表与日志明确空态
-- 无数据可分析：Analytics 空状态
+- 无数据可分析：Analytics 空状态（AERO empty）；PriceChart 无观测时显示 AERO empty 小图
 - 采集部分失败：地图失败标记、列表「最近采集失败」、Hover 卡提示、Collection Journal 部分采集事件
 - 数据来源不是 production：全局 feed 提示条
 - 不存在合成价格或自动回溯填充
@@ -251,20 +267,19 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 - 顶部导航的 `EN` / `中` 按钮和 Settings 的 **显示语言** 共用同一状态；首次访问按 `navigator.language` 选择，之后写入 `localStorage` 的 `flightly.language`，并同步 `<html lang>` 与 `document.title`。
 - 日期在中文模式下使用数字格式（`YYYY.MM.DD` / `MM.DD`），英文保持 `17 DEC 2026`；时间格式不变。
 - 机场代码、航班号、币种、文件路径和用户填写的航线 `label` 属于原始数据，不翻译。机场城市名优先使用 `airportCity` 的本地化映射；没有中文覆盖时回退英文。
-- 品牌锁定文字 `AERIAL / PERSONAL FLIGHT TRACKER`、`AERIAL — DIGITAL TRAVEL ATLAS` 和地图来源名保留英文。
+- 品牌锁定文字 `AERIAL JOURNAL`、`AERO / SKY NAVIGATOR` 和地图来源名保留英文；中文界面使用「空中旅行手札」「空之领航员」等对应表达。
 - 已知的数据读取错误、历史文件错误、导入错误和表单校验错误通过 `translateDataError` / 字典做中文化；无法识别的动态错误详情保留原文。
 
 ### 视觉系统
 
-**AERIAL — DIGITAL TRAVEL ATLAS** 是信息结构的一部分，不是独立皮肤：
+**AERIAL JOURNAL — Anime Aviation** 是信息结构的一部分，不是独立皮肤；完整视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)：
 
-- 画布 `#E9F0EF`、海洋 `#D8E7E8`、陆地 `#EEF0E7`、墨色 `#183344`、珊瑚 `#EC674F`、青绿 `#3D8985`、高亮 `#D8B35E`、次级灰蓝 `#71848A`、纸白 `#F7FAF9`
-- 标题 Manrope；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono；中文回退 PingFang SC / Microsoft YaHei
-- 首屏地图优先；浅色阅读面 + 墨色数据面板；珊瑚只做强调，青绿只做地理与次级信息
-- 删除旧 TERMINAL 02 / 航班信息显示牌视觉：无 `02` 品牌编号、无终端控制台、无全屏深色底
-- 不使用紫色渐变、玻璃拟态、霓虹发光、大量悬浮阴影、巨型 SaaS 导航栏
-- 正文与关键数据优先使用 Ink；辅助文案可用 `ink/70` 提高浅色背景上的对比度；轻量标签保留 Secondary 灰蓝
-- 动效：Boot 舞台（真实加载期间）→ 地图 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖
+- 新 token：天空 `#DCEEF5`、云白/纸白 `#F8FAFC`/`#FFFDF8`、午夜蓝 `#263B55`、软珊瑚 `#F29B87`（功能珊瑚 `#D66B59`）、晨光金 `#F3D38A`、监测青 `#4E91A4`；页面为天空→纸白→暖纸渐变 + 3.5% 纸张颗粒
+- 标题：Cormorant Garamond + ZCOOL XiaoWei（手札衬线）；界面/按钮 Manrope；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono；中文回退 PingFang SC / Microsoft YaHei
+- 首屏：Hero（AERO welcome + 真实登机牌 + 真实数据摘要 + AERO 读价）→ 地图图集 → 手账航线列表 → 午夜蓝价格数据台；网页不是动漫海报，数据与功能入口可见
+- 角色：AERO 只出现在 Hero、Boot、Route Studio 页头、Analytics 助手、空状态与错误屏；不覆盖图表、坐标轴、价格和日期
+- 装饰：登机牌、城市/机场印章、邮戳、期刊编号、细线与纸张颗粒；不使用蓝紫渐变、低幼 Q 版、过度性感化、无意义发光或大量同款圆角白卡
+- 动效：Hero 分层入场、AERO 轻微浮动、云层漂移、AERO analyzing 小雷达；Boot 舞台（真实加载期间）→ 地图进入视口后 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落静态终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖
 - 抽屉支持 ESC、焦点循环与滚动锁；键盘焦点有可见 coral ring
 
 ## 被否决的方案

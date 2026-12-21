@@ -30,12 +30,12 @@ const RANGES: Array<{ key: RangeKey; days: number | null }> = [
 ];
 
 const SERIES_COLORS = [
-  "#F0785F",
-  "#57B8B2",
-  "#D8B35E",
-  "#8FB8FF",
-  "#C9A6E8",
-  "#F0B58A",
+  "#F29B87",
+  "#69B3C2",
+  "#F3D38A",
+  "#8FB4D8",
+  "#9FC7A8",
+  "#E6B08B",
 ];
 
 interface ChartRow {
@@ -233,7 +233,7 @@ export function RouteComparisonChart({
 
   return (
     <section
-      className="comparison-chart ink-surface overflow-hidden rounded-[24px] border border-white/10 text-white"
+      className="comparison-chart ink-surface overflow-hidden rounded-[30px] border border-white/10 text-white"
       aria-label={t("Route comparison for {count} routes", {
         count: comparisonRoutes.length,
       })}
@@ -247,7 +247,7 @@ export function RouteComparisonChart({
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <h3 className="font-display text-[22px] font-semibold leading-none tracking-[-0.02em]">
+            <h3 className="font-journal text-[27px] font-medium leading-none tracking-[0.01em]">
               {t("All routes")}
             </h3>
             <span className="font-mono text-[9px] text-white/40">
@@ -384,7 +384,7 @@ export function RouteComparisonChart({
                 <Tooltip
                   content={<ComparisonTooltip routes={comparisonRoutes} />}
                   cursor={{
-                    stroke: "#D8B35E",
+                    stroke: "#F3D38A",
                     strokeOpacity: 0.35,
                     strokeWidth: 1,
                     strokeDasharray: "2 4",
@@ -406,7 +406,7 @@ export function RouteComparisonChart({
                         comparisonRoutes.length <= 8
                           ? {
                               r: selected ? 2.7 : 1.9,
-                              fill: "#183344",
+                              fill: "#263B55",
                               stroke: item.color,
                               strokeWidth: 1.1,
                             }
@@ -415,7 +415,7 @@ export function RouteComparisonChart({
                       activeDot={{
                         r: 4,
                         fill: item.color,
-                        stroke: "#F7FAF9",
+                        stroke: "#FFFDF8",
                         strokeWidth: 1.2,
                       }}
                       isAnimationActive={false}

@@ -2,7 +2,7 @@
   "name": "flightly",
   "private": true,
   "version": "1.0.0",
-  "description": "FLIGHTLY AERIAL — personal digital travel atlas and flight price tracker",
+  "description": "FLIGHTLY — AERIAL JOURNAL. Anime aviation travel journal and observed flight-fare atlas.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,9 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/manrope": "^5.3.2",
+    "@fontsource/zcool-xiaowei": "^5.3.1",
     "d3-geo": "^3.1.2",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@types/topojson-client": "^3.1.5",

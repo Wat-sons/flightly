@@ -4,6 +4,8 @@
 范围：首页 Route Activation、航线切换、页面转场、价格变化、加载/错误状态、无障碍与性能降级。
 
 > **2026-12-18 动画审计修复**：此前“加载动画看不到、地图动画像没生效”的根因是加载页只在 React 挂载后才出现，而真实数据在同一次渲染批次里就绪，导致暖加载时 Boot 在首次绘制前已被卸载；同时地图在进入 `activation` 前会先以 `idle` 终态绘制一帧，然后整张地图从零重播。修复后 Boot 舞台改为 `index.html` 静态内容（首字节即可绘制），地图新增 `pending` 态并自动回到 `idle`；返回 Overview 会重播节点/标签；新增 reduced-motion 诊断与显式覆盖、旧标签页更新提醒。完整根因、前后对比和证据见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)。
+>
+> **2026-12-21 AERIAL JOURNAL V2**：Boot 舞台改为内联 AERO waiting + 云层/日落 + 文件/扫描线；新增 Hero 分层入场、AERO 轻微浮动、云层漂移、AERO analyzing 小雷达。地图完整 activation 现在等待地图**进入视口**后触发（避免在 Hero 下方视野外播完）。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
 
 ## 设计目标
 
@@ -41,12 +43,13 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 - `src/components/PriceChart.tsx`：图表 clip reveal、当前价动画、真实变化。
 - `src/components/RouteRow.tsx` / `RouteDossier.tsx` / `RouteDetailPage.tsx`：价格数字与变化信息接入。
 - `src/components/AtlasDrawer.tsx`：从地图右侧展开/收起的抽屉，内容分层到达。
-- `index.html`：**Boot Atlas 加载舞台**（内联样式 + 内联脚本 + 启动航线/飞机/扫描线），在 JS 包下载前即可绘制；`<head>` 先解析语言与动效偏好。
+- `index.html`：**Boot Atlas 加载舞台**（内联 AERO waiting + 云层/日落 + 文件/扫描线），在 JS 包下载前即可绘制；`<head>` 先解析语言与动效偏好。
 - `src/lib/bootSplash.ts`：React 在真实数据渲染提交后隐藏/恢复 Boot 舞台。
 - `src/lib/motion.ts`：`useMotionPreference`（系统 reduced-motion + 用户显式覆盖）、`useDocumentVisibility`、`atlasRunDuration`。
 - `src/components/SystemScreens.tsx`：错误屏淡入。
 - `src/components/UpdateNotice.tsx`：对比线上 `index.html` 的入口 bundle，旧标签页提示刷新。
 - `src/index.css`：地图/页面/抽屉/价格 motion keyframes、`pending` 隐藏规则、降级规则、`prefers-reduced-motion`。
+- `src/components/JournalHero.tsx` / `AeroAssistant.tsx`：Hero 分层入场、AERO 浮动、云层漂移、analyzing 雷达。
 - `src/App.tsx`：页面转场 variant、可见时 90 秒静默轮询、数据签名比较。
 
 ### 模式 A / B / C
@@ -76,20 +79,31 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 | 1490ms+ | 方向标记 | 飞机到达后显示航线方向箭头，避免“两个飞行物” |
 | 900ms 起 | 数据面板 | 航线列表逐行出现；图表在 1080ms 后揭示曲线，约 1.98s 完成 |
 
-完整初始演出约 **1.9–2.0s**，结束后自动回到 `idle`（约 2.1s 定时器），卸载飞机/波纹并清除动画 class。地图数据/机场目录未就绪时保持 Boot；`pending` 阶段整张地图隐藏，不会先闪一帧终态。动画只由真实进入状态触发，不伪造进度，也没有为了动画强制延迟数据。
+完整初始演出约 **1.9–2.0s**，结束后自动回到 `idle`（约 2.1s 定时器），卸载飞机/波纹并清除动画 class。地图数据/机场目录未就绪时保持 Boot；`pending` 阶段整张地图隐藏，不会先闪一帧终态。动画只由真实进入状态触发，不伪造进度，也没有为了动画强制延迟数据。V2 中地图位于 Hero 下方：`AtlasMap` 通过 `IntersectionObserver`（阈值 30%）等到图集进入视口后才从 `pending` 进入 `activation`/`return`；用户点击 Hero 的“查看实时航线图集”或自行滚动即可触发完整演出。
 
 ## Boot Atlas 加载演出
 
 加载舞台现在直接写在 `index.html`，不依赖 React 或 JS bundle。从 HTML 首字节到真实数据（`routes/latest/analytics/history` + 机场目录）就绪期间显示；它不估算百分比、不显示“剩余时间”，只表达“正在读取静态数据”：
 
-- 左侧：`DRAWING YOUR ATLAS`、标题、静态文件列表（rows 依次淡入，带移动读取线）
-- 右侧：海洋色 Boot Plate；启动航线循环描边，飞机沿同一 SVG 曲线飞行；终点有轻量扩散环；底部是一条无百分比的扫描线
+- 左侧：`AERIAL JOURNAL · VOL. 01`、`AERO is opening the atlas…`、真实文件列表（rows 依次淡入，带移动读取线）、“不估算 · 只记录真实观测票价”纸签
+- 右侧：手札相框中的 AERO waiting（构建时由 `inlineAeroBootArt` 内联，首帧即出现，不等待额外图片请求）+ 云层/日落；底部无百分比扫描线、邮戳 `AERO · WAITING`
 - 语言和 reduced-motion 偏好在 `<head>` 的同步脚本中先解析，通过 CSS class 切换双语文案，首帧不会先闪英文；用户显式“仍要播放”时 HTML 加 `boot-force-motion`，可覆盖系统 reduced-motion
 - 循环只存在于真实加载期间；React 在数据渲染提交并等待两个 `requestAnimationFrame` 后隐藏 Boot（280ms 交叉淡出），随后地图 Route Activation 接管；不做固定最短延迟，不伪造进度
-- 页面隐藏时暂停 CSS 动画与 SVG SMIL；tab 重新可见后才允许隐藏 Boot 与启动地图；`prefers-reduced-motion` 下隐藏飞机/扫描线/移动读取线，航线直接显示为终态
+- 页面隐藏时暂停 CSS 动画与 SVG SMIL；tab 重新可见后才允许隐藏 Boot 与启动地图；`prefers-reduced-motion` 下隐藏/停止扫描线、移动读取线与 AERO 浮动，保持静态终态
 - 桌面 1440 与手机 390 均保持单行标题、无横向溢出
 
-截图：[Boot 桌面](screenshots/motion-boot.png)、[Boot 手机](screenshots/motion-boot-mobile.png)。
+截图：[Boot 桌面](screenshots/motion-boot.png)、[Boot 手机](screenshots/motion-boot-mobile.png)、[Boot AERO](screenshots/boot-journal.png)。
+
+## Hero / AERO / 云层动效（V2）
+
+| 元素 | 动效 | 触发 / 约束 |
+| --- | --- | --- |
+| Hero 文案、CTA、统计、AERO 读价 | `hero-rise` 分层上浮，110–480ms 错峰 | 仅在 Overview 挂载时；`both` 终态可见；reduced-motion 立即终态 |
+| AERO 插画（Hero / 助手 / 空态） | `aero-float` 7.5s 轻微上下浮动与 ±0.3° 摇摆 | 幅度 8px；只作用于角色图，不影响文字/数据；reduced-motion 停止 |
+| 云层与日落光晕 | `cloud-drift` 44–64s 缓慢左右漂移 | 低对比背景层；reduced-motion 停止；不遮挡数据 |
+| 登机牌 / 邮戳 | `sticker-in` 680ms 入场（延迟 360ms），hover 轻微上浮 | 使用真实数据；仅一次入场 |
+| AERO analyzing 小雷达 | `radar-sweep` 9s 旋转 + 静态同心圆 | 仅 Analytics 助手卡片角；reduced-motion 停止 |
+| 地图激活 | 进入视口 + 数据就绪 + tab 可见 | `pending` → `activation`/`return` → 自动 `idle` |
 
 ### 手机端
 
@@ -133,7 +147,7 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 
 ### 1. 首次进入 / 五条航线
 
-- 实际构建产物加载后，静态 Boot 舞台从首字节起可见；无数据时不伪造进度；数据完成后进入 Overview（见下方审计复测的时间数据）。
+- 实际构建产物加载后，静态 Boot 舞台从首字节起可见（内联 AERO waiting、云层、文件/扫描线）；无数据时不伪造进度；数据完成后进入 Overview。V2 实测：冷加载 Boot 可见约 0.7–1.6s 后淡出，Hero 完整显示，地图在视口下方保持 `pending`，滚动进入后 activation → idle。
 - 首轮激活采样：航线 `stroke-dashoffset` 由 1 → 0；飞机位置从起点附近 → `[772, 557]` 终点；选中票价气泡 opacity 从 0 → 1；动画总时长约 1.9s。
 - 截图：[起点与原点波纹](screenshots/motion-route-origin.png)、[飞机沿线](screenshots/motion-plane-in-flight.png)、[到达与票价](screenshots/motion-destination-arrival.png)。
 
@@ -159,8 +173,8 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 
 ### 5. 加载与失败状态
 
-- 静态 Boot 舞台在 JS bundle 之前即已绘制；延迟网络时启动航线循环、飞机、文件列表、扫描线均运行；没有百分比或假完成；数据就绪并提交后 280ms 交叉淡出，进入 Overview。
-- 拦截 `latest.json`：进入 ErrorScreen（ATLAS OFFLINE），Boot 隐藏；解除拦截点击 Retry 后 Boot 重新显示，数据返回后回到 5 条航线的 Overview。截图 [motion-load-failure.png](screenshots/motion-load-failure.png)。
+- 静态 Boot 舞台在 JS bundle 之前即已绘制；V2 中内联 AERO waiting 首帧即出现；延迟网络时云层/文件列表/扫描线/状态点运行；没有百分比或假完成；数据就绪并提交后 280ms 交叉淡出，进入 Overview。
+- 拦截 `latest.json`：进入 ErrorScreen（ATLAS OFFLINE，AERO waiting），Boot 隐藏；解除拦截点击 Retry 后 Boot 重新显示，数据返回后回到 5 条航线的 Overview。截图 [motion-load-failure.png](screenshots/motion-load-failure.png)。
 
 ### 6. 手机端 / Reduced motion
 

@@ -1,4 +1,5 @@
 import { formatTerminalDate, formatTerminalTime } from "../lib/format";
+import { assetUrl } from "../lib/assets";
 import { navHref } from "../lib/router";
 import type { SystemSummary } from "../types";
 import { useI18n } from "../i18n";
@@ -11,8 +12,14 @@ interface FooterProps {
 export function Footer({ summary }: FooterProps) {
   const { t } = useI18n();
   return (
-    <footer className="mt-20 border-t border-ink/10 bg-paper/60">
-      <div className="mx-auto max-w-[1480px] px-4 py-8 sm:px-6 lg:px-8">
+    <footer className="relative mt-20 overflow-hidden border-t border-ink/10 bg-gradient-to-b from-paper/70 via-sky/40 to-[#f7efe3]">
+      <img
+        src={assetUrl("anime/illustrations/airport/route-stamp.svg")}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-10 w-64 rotate-[-8deg] opacity-25 sm:right-6 sm:top-2"
+      />
+      <div className="relative mx-auto max-w-[1480px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
           <div>
             <a
@@ -24,8 +31,8 @@ export function Footer({ summary }: FooterProps) {
                 <span className="block font-display text-[16px] font-bold tracking-[0.16em] text-ink">
                   FLIGHTLY
                 </span>
-                <span className="mt-1 block font-mono text-[7px] uppercase tracking-[0.2em] text-secondary">
-                  AERIAL / PERSONAL FLIGHT TRACKER
+                <span className="mt-1 block font-journal text-[13px] italic tracking-[0.05em] text-coral">
+                  AERIAL JOURNAL
                 </span>
               </span>
             </a>
@@ -53,13 +60,13 @@ export function Footer({ summary }: FooterProps) {
                 {t("Map: Natural Earth · Airports: OurAirports")}
               </p>
               <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-secondary">
-                AERIAL — DIGITAL TRAVEL ATLAS
+                AERIAL JOURNAL — {t("SKY NAVIGATOR")}
               </p>
             </div>
           </div>
         </div>
         <div className="mt-8 flex flex-col justify-between gap-2 border-t border-ink/10 pt-4 font-mono text-[8px] uppercase tracking-[0.14em] text-secondary sm:flex-row">
-          <span>FLIGHTLY / AERIAL · {new Date().getFullYear()}</span>
+          <span>FLIGHTLY / AERIAL JOURNAL · {new Date().getFullYear()}</span>
           <span>{t("TERMINAL-FREE. MAP-FIRST. OBSERVED-ONLY.")}</span>
         </div>
       </div>

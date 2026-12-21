@@ -1,17 +1,21 @@
-# FLIGHTLY — AERIAL
+# FLIGHTLY — AERIAL JOURNAL
 
-**AERIAL — DIGITAL TRAVEL ATLAS.** 一套只给一个人使用的机票价格观测图集。
+**AERIAL JOURNAL / 空中旅行手札.** 一套只给一个人使用的机票价格观测手札与航线图集。
 
-![FLIGHTLY AERIAL overview](docs/screenshots/overview-state-b.png)
+![FLIGHTLY AERIAL JOURNAL overview](docs/screenshots/overview-journal.png)
 
-它不是商业机票搜索平台，也不是后台管理系统。界面以一张可交互的航线图为核心：你的航线网络、机场节点、观测票价和价格轨迹都在同一张图上。数据来自定时采集器，图表只使用已存储的真实观测；没有观测时，页面保持安静的空状态，不生成假航线或假价格。
+它不是商业机票搜索平台，也不是后台管理系统。**FLIGHTLY** 以「日系旅行插画 + 航空杂志 + 轻二次元角色 + 精致数据界面」为视觉语言：原创领航员 **AERO** 在舷窗日落旁欢迎你，真实航线、观测票价和价格轨迹则安静地留在手札里。数据来自定时采集器，图表只使用已存储的真实观测；没有观测时页面保持安静的空状态，不生成假航线或假价格。
+
+- 视觉定位：**AERIAL JOURNAL / Anime Aviation**（65% 航空产品界面 / 25% 二次元插画 / 10% 装饰）
+- 原创角色：**AERO / 空之领航员** — Welcome / Searching / Analyzing / Waiting / Empty 五状态；设定见 [`docs/AERO_CHARACTER.md`](docs/AERO_CHARACTER.md)
+- 视觉系统与页面映射见 [`docs/AERIAL_JOURNAL_V2.md`](docs/AERIAL_JOURNAL_V2.md)
 
 - 数据采集：Python 3.12 标准库 + 飞猪 FlyAI 官方 MCP/CLI（默认）；Amadeus 官方 Flight Offers Search 为可选备用 provider
 - 定时任务：cron-job.org 外部定时器 → GitHub Actions `workflow_dispatch`（100 次/天）
 - 数据：Git 仓库内的 JSON / JSONL
 - 前端：React + TypeScript + Vite + Tailwind CSS + Recharts + Lucide React
 - 地图：本地 SVG 世界地图 + 本地机场坐标目录，不需要任何地图 API Key
-- 字体：Manrope / Inter / IBM Plex Mono，通过 `@fontsource` 自托管
+- 字体：Manrope / Inter / IBM Plex Mono + Cormorant Garamond / ZCOOL XiaoWei，全部通过 `@fontsource` 自托管
 - 部署：GitHub Pages（也支持 Vercel）
 
 没有数据库、Redis、Celery、FastAPI、用户注册、登录、RBAC、微服务或独立服务器。浏览器中没有 GitHub Token。
@@ -24,20 +28,27 @@
 
 ### Overview — 航线图集
 
-首屏是一张自动适配航线范围的地图（没有航线时展示世界地图）：
+首屏是 **AERIAL JOURNAL Hero**：左侧是手札标题、真实数据摘要与 AERO 读价，右侧是原创舷窗日落插画与真实登机牌。向下滚动是图集与手账：
+
+- **01 / LIVE ATLAS**：自动适配航线范围的地图（没有航线时展示世界地图）
+- **02 / ROUTE LEDGER**：Tracked Routes 手账列表——城市印章、机场代码印章、当前价、目标价、历史低与最近观测
+- **03 / PRICE NOTES**：选中航线价格图 + 全部航线对比
+
+地图与数据能力：
 
 - 航线弧线、方向箭头、机场节点、城市标签和轻量票价标签
 - 右上角 HUD：活跃航线数、最近成功采集时间、数据源环境
 - 图例：所选航线 / 监测航线 / 已暂停航线 / 最近采集失败
 - Hover 航线或价格标签显示快速信息卡；点击打开右侧航线档案
 - 无航线时显示 `YOUR MAP IS WAITING.` 空状态和 **Add Your First Route** 入口
-- 地图下方是轻量的 **Tracked Routes** 列表和深色 **Price Intelligence** 价格图表面板
+- 地图下方是手账式 **Tracked Routes** 列表和午夜蓝 **Price Intelligence** 价格图表面板
 
 交互：
 
 - 点击地图、Hover 卡片、列表中带价格的航线或 `→` 按钮，打开航线档案抽屉
 - 点击列表行任意非操作区域或航线代码，切换地图高亮、下方详情图表和全部航线对比中的高亮
 - 价格分析同时提供**选中航线详情**与**全部航线对比**（多线图，同一时间轴；图例可点击切换选中航线）
+- Hero 的登机牌使用真实航线/日期/观测价，点击直达航线档案；`EXPLORE ROUTES` 进入航线工作室，`READ PRICE NOTES` 进入价格分析
 - 地图左上角 `+ / − / 重置` 旁有 **重播入场动画**：不需要刷新页面即可重看完整 Route Activation；开启 `prefers-reduced-motion` 时系统默认关闭动画，该按钮会显示 `REDUCED MOTION` 并作为显式 opt-in（点击后仍播放一次）
 - Hover 与选中状态会同步到地图、列表和图表
 - 地图上空闲时直接 `Add Your First Route` 会进入航线工作室并自动打开新增表单
@@ -99,17 +110,19 @@
 
 ## 视觉方向
 
-**AERIAL — DIGITAL TRAVEL ATLAS。**
+**AERIAL JOURNAL / 空中旅行手札 — Anime Aviation。**
 
-旧版 TERMINAL 02 / 航班信息显示牌风格已整体移除；界面中不再出现 `02` 品牌编号、终端控制台文案或深色大背景。
+旧版 TERMINAL 02 / 航班信息显示牌风格已移除；当前是「日系旅行插画 + 航空杂志 + 轻二次元角色 + 精致数据界面」。完整规范见 [`docs/AERIAL_JOURNAL_V2.md`](docs/AERIAL_JOURNAL_V2.md)，角色设定见 [`docs/AERO_CHARACTER.md`](docs/AERO_CHARACTER.md)。
 
 核心原则：
 
-- **地图先行**：首屏大部分空间由地图占据；页面结构是「地图 → 关注的航线 → 价格情报」
-- **浅色画布、墨色文字、克制的深色面板**：浅色用于地图周围和编辑/阅读区域，墨色只用于价格图表、航线档案和关键读数
-- **珊瑚橙只做强调**：选中航线、主要操作、步骤编号、目标价提示
-- **青绿色做地理与次级信息**：监测中航线、地图节点、数据点
-- **不使用**：紫色渐变、玻璃拟态、大量圆角卡片、悬浮阴影、霓虹发光、大面积黑底仪表盘
+- **手札开篇，图集随后**：首屏是 Hero + 原创领航员 AERO + 真实登机牌；真实地图、航线手账与价格分析紧随其后。首屏不是动漫海报：CTA、真实数据摘要和可见的“查看实时航线图集”入口都在。
+- **65 / 25 / 10**：65% 航空产品界面、25% 二次元插画、10% 装饰；AERO 只出现在 Hero、Boot、Route Studio 页头、Analytics 助手、空状态和错误屏。
+- **天空 + 纸感 + 午夜蓝数据台**：页面底色是天空蓝/云白/暖纸；价格图、对比图、档案与发布步骤沿用午夜蓝面板，保证数据可读性。
+- **珊瑚只做强调，金色只做晨光**：珊瑚用于选中、主操作、编号与价格面积；金色用于目标线、导览与深色面板细节。
+- **不廉价**：不使用蓝紫渐变、膨胀的圆角白卡、无意义星星/爱心/发光、低幼 Q 版或过度性感化角色。
+- **真实数据高于插画**：Hero 登机牌与 AERO 读价全部来自真实文件与历史；目标价为 `null` 时不会显示假目标；插画不遮挡坐标轴、价格和日期。
+- **不使用**：外部地图瓦片/SDK、在线字体、AI 生成的混杂画风素材、未标注的模拟数据。
 
 色彩：
 
@@ -174,9 +187,9 @@
 - 首次访问跟随浏览器语言：`zh*` 使用中文，其余使用英文；选择写入 `localStorage`（`flightly.language`），并同步 `<html lang>` 与标签页标题。
 - 界面标题、正文、状态、表单校验、数据读取错误、历史文件错误、导入错误和目标提醒都有中英文两套。
 - 中文模式下日期为 `2026.12.17` 这类数字格式；时间、机场代码、航班号、币种、文件路径和用户填写的航线 `label` 保持原样。
-- `AERIAL / PERSONAL FLIGHT TRACKER`、`AERIAL — DIGITAL TRAVEL ATLAS`、`NATURAL EARTH` 等品牌与来源锁定文字保留英文。
+- `AERIAL JOURNAL`、`AERO / SKY NAVIGATOR`、`NATURAL EARTH` 等品牌与来源锁定文字保留英文；中文界面在 Hero/章节标题使用「空中旅行手札」「空之领航员」等对应表达。
 - 机场城市名优先使用中文覆盖表；没有覆盖的机场回退到英文城市名，不强制机器翻译。
-- 新增的 AERIAL 界面文案集中在 `src/i18n.tsx` 的 `aerialZh` 对象中，旧的基础字典保留用于兼容已有状态文案。
+- 新增的 AERIAL JOURNAL 界面文案集中在 `src/i18n.tsx` 的 `aerialZh` 对象中，旧的基础字典保留用于兼容已有状态文案。
 
 ---
 
@@ -452,9 +465,19 @@ Output directory: dist
 
 验收细节与截图见 [`docs/VISUAL_QA.md`](docs/VISUAL_QA.md)。地图标签与票价气泡经过碰撞检测；航线超过 3 条时只常显选中航线的票价气泡，避免同区域航线把气泡堆成一列（其余票价仍显示在列表、Hover 卡和详情中）；在窄屏上自动切换为三字码标签并隐藏气泡。拖动平移、`+ / −` 缩放、`Ctrl + 滚轮`、重置视图、Hover 卡、抽屉、目标价编辑、暂停、删除、导入 / 导出、Settings 刷新、错误屏和 404 均有实际浏览器操作记录。
 
+### AERIAL JOURNAL V2 — Anime Aviation（2026-12-21）
+
+- 视觉定位改为 **FLIGHTLY — AERIAL JOURNAL / 空中旅行手札**：日系旅行插画、航空杂志排版、轻二次元原创角色与精致数据界面。
+- 原创角色 **AERO / 空之领航员**：五状态（Welcome / Searching / Analyzing / Waiting / Empty）由同一套矢量定义生成；角色设定、配色与使用规则见 [`docs/AERO_CHARACTER.md`](docs/AERO_CHARACTER.md)，设定表见 [`aero-character-sheet.png`](docs/screenshots/aero-character-sheet.png)。
+- 资源目录：`public/anime/aero/`（5 状态 + 设定表）、`public/anime/illustrations/sky/`、`public/anime/illustrations/airport/`（城市印章 + 邮戳）、`public/anime/icons/`。全部为自制 SVG；Vite 插件在 dev 提供、build 后复制到 `dist/`，Boot 舞台在构建时内联 AERO waiting。
+- 新增：Hero（AERO 舷窗日落 + 真实登机牌 + 真实数据摘要 + AERO 读价）、手札式航线列表（机场代码印章、城市印章、书签线）、Analytics 分析助手、Boot / Empty / Error 角色状态、更新后的午夜蓝数据面与手札纸面。
+- 字体：Manrope / Inter / IBM Plex Mono + Cormorant Garamond / ZCOOL XiaoWei（全部 `@fontsource` 自托管）。
+- 设计规范与页面映射见 [`docs/AERIAL_JOURNAL_V2.md`](docs/AERIAL_JOURNAL_V2.md)；新截图：[Overview](docs/screenshots/overview-journal.png)、[Atlas](docs/screenshots/overview-journal-atlas.png)、[Routes](docs/screenshots/routes-journal.png)、[Analytics](docs/screenshots/analytics-journal.png)、[Mobile](docs/screenshots/mobile-journal.png)、[Boot](docs/screenshots/boot-journal.png)。
+- 数据与业务逻辑未变：航线配置、采集、历史、目标价、失败重试、部署与所有真实数据约束保持原样。
+
 ### 动效系统
 
-2026-12-18 对加载、航线切换、页面转场、抽屉和价格更新做了专项 Motion Design 升级：加载舞台直接写在 `index.html`，从首字节起显示 **Boot Atlas**（启动航线/飞机/文件读取/扫描线，不伪造进度百分比），只覆盖真实数据与机场目录读取，数据渲染提交后 280ms 交叉淡出；随后执行约 2 秒的 **Route Activation**（海洋/经纬网/大陆/节点 → 起点 → 航线描边 → 飞机沿 SVG 曲线飞行 → 终点波纹 → 票价揭示），结束后自动 `idle`，首次完整启动只发生一次；返回 Overview 播放精简 `return`（含节点/标签），切换航线只播 `focus`；价格变化只做局部数字滚动与涨跌反馈；支持手机降级、`prefers-reduced-motion`（含诊断与显式覆盖）、页面隐藏暂停、旧标签页更新提示，以及可见时 90 秒静默轮询。实现、时间线、验收证据和已知边界见 [`docs/MOTION_SYSTEM.md`](docs/MOTION_SYSTEM.md)，问题根因与修复对比见 [`docs/ANIMATION_AUDIT.md`](docs/ANIMATION_AUDIT.md)。
+2026-12-18 对加载、航线切换、页面转场、抽屉和价格更新做了专项 Motion Design 升级；2026-12-21 的 AERIAL JOURNAL V2 在此基础上加入 Hero 分层入场、AERO 轻微浮动、云层漂移、AERO analyzing 小雷达与**地图进入视口后才播放完整 activation**的触发。加载舞台仍写在 `index.html`：V2 改为内联 AERO waiting、云层/日落、文件读取与扫描线（不伪造进度百分比），只覆盖真实数据与机场目录读取，数据渲染提交后 280ms 交叉淡出；随后地图执行约 2 秒的 **Route Activation**（海洋/经纬网/大陆/节点 → 起点 → 航线描边 → 飞机沿 SVG 曲线飞行 → 终点波纹 → 票价揭示），结束后自动 `idle`；返回 Overview 播放精简 `return`（含节点/标签），切换航线只播 `focus`；价格变化只做局部数字滚动与涨跌反馈；支持手机降级、`prefers-reduced-motion`（含诊断与显式覆盖）、页面隐藏暂停、旧标签页更新提示，以及可见时 90 秒静默轮询。实现、时间线、验收证据和已知边界见 [`docs/MOTION_SYSTEM.md`](docs/MOTION_SYSTEM.md)，动画审计根因与修复对比见 [`docs/ANIMATION_AUDIT.md`](docs/ANIMATION_AUDIT.md)。
 
 ---
 
@@ -478,7 +501,8 @@ Output directory: dist
 - 航线 `label`、航班号、币种和原始来源属于数据，不随界面语言切换；机场城市名没有中文覆盖时回退英文
 - 浏览器内的 **刷新数据源** 只重新读取静态数据，不会触发采集；后台每 90 秒在页面可见时也会静默检查一次数据，只有真实变化才更新局部价格，不会重播整页启动
 - 顶层页面切换仍是 SPA 路由重挂载；地图在航线切换、抽屉和后台更新期间保持同一个 DOM，跨顶层页面返回使用短版 return 与视野记忆，不保留完整地图 DOM
-- 页面内容动效均为有限时长；仅静态 Boot 舞台在真实数据加载期间运行可暂停的路线/飞机/扫描循环，数据就绪后淡出、页面隐藏时暂停；reduced-motion 下直接落到终态
+- 页面内容动效均为有限时长；Hero 的 AERO 浮动与云层漂移是轻微、可暂停的持续动画，AERO analyzing 卡片角有 9s 小雷达；Boot 舞台在真实加载期间运行文件/扫描线动画，数据就绪后淡出、页面隐藏时暂停；`prefers-reduced-motion` 下全部落到静态终态
+- 移动端 Hero 约 1276px 高（包含完整主标题、真实数据摘要、AERO 与登机牌）；地图在首屏下方，可滚动或点击“查看实时航线图集”进入
 - GitHub Pages 对 `index.html` 设置 `Cache-Control: max-age=600`，部署后最长约 10 分钟内旧标签页仍可能持有旧 HTML；带 hash 的 JS/CSS 不会串版本，`UpdateNotice` 会提示新版本并带 cache-buster 刷新
 - 本地验证夹具和截图中的 demo 价格不会被采集器或仓库数据引用
 
