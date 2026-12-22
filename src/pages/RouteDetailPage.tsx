@@ -77,7 +77,7 @@ export function RouteDetailPage({
         </a>
         <div className="mt-14 max-w-2xl">
           <p className="eyebrow-coral">{t("ROUTE NOT FOUND")}</p>
-          <h1 className="mt-3 font-journal text-[46px] font-medium leading-[1.04] tracking-[-0.01em] text-ink sm:text-[60px]">
+          <h1 className="mt-3 font-hero text-[46px] font-bold leading-[1.04] tracking-[-0.01em] text-ink sm:text-[60px]">
             {t("This route is not on the map.")}
           </h1>
           <p className="mt-5 max-w-lg text-[13px] leading-relaxed text-ink/70">
@@ -146,7 +146,7 @@ export function RouteDetailPage({
           >
             <g
               className="detail-grid-lines"
-              stroke="#263B55"
+              stroke="#17283F"
               strokeOpacity="0.06"
               strokeWidth="1"
             >
@@ -162,7 +162,7 @@ export function RouteDetailPage({
             </g>
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
-              stroke="#F29B87"
+              stroke="#F17F45"
               strokeOpacity="0.22"
               strokeWidth="2"
               strokeLinecap="round"
@@ -216,7 +216,7 @@ export function RouteDetailPage({
                 </p>
               </div>
               <h1
-                className="mt-4 font-journal text-[54px] font-medium leading-none tracking-[-0.01em] text-ink sm:text-[72px] lg:text-[84px]"
+                className="mt-4 font-hero text-[54px] font-bold leading-none tracking-[-0.01em] text-ink sm:text-[72px] lg:text-[84px]"
                 aria-label={t("Route detail {origin} to {destination}", {
                   origin: route.origin,
                   destination: route.destination,

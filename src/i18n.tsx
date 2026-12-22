@@ -644,8 +644,8 @@ const aerialZh: Record<string, string> = {
   "AERO is opening the atlas…": "AERO 正在展开图集…",
   "Reading real routes, observations and airport notes.":
     "正在读取真实航线、观测记录与机场手记。",
-  "AERO is reading the fare notes.": "AERO 正在读这份票价手札。",
-  "AERO is sorting your route journal.": "AERO 正在整理你的航线手账。",
+  "AERO is reading the fare notes.": "AERO 正在读票价手札。",
+  "AERO is sorting your route journal.": "AERO 正在整理航线手账。",
   "This page is still blank — waiting for the first boarding pass.":
     "这一页还空着，等第一张登机牌。",
   "LIVE ATLAS": "实时航线图集",
@@ -699,6 +699,9 @@ const aerialZh: Record<string, string> = {
   "The route cards, targets and local working copy are real. Nothing is live until exported and committed.":
     "航线卡片、目标价与本地工作副本都是真实配置；导出并提交前不会生效。",
   "WATCHED BY AERO": "AERO 正在守候",
+  "FROM": "出发地",
+  "TO": "目的地",
+  "ORIGINAL CHARACTER": "原创角色",
 };
 
 const I18nContext = createContext<I18nValue | null>(null);

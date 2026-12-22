@@ -79,16 +79,18 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 | `src/lib/airports.ts` | 本地机场目录动态加载、城市名覆盖与中文映射 | 价格数据 |
 | `src/lib/useAirportCatalog.ts` | 地图与详情页的机场目录 hook | 地图绘制 |
 | `src/lib/router.ts` | 哈希路由 | 服务端路由 |
-| `index.html` | 静态 Boot Atlas 舞台（内联 AERO waiting、云层/日落、文件读取/扫描线）与首帧语言/动效偏好解析 | 业务数据 |
-| `vite.config.ts` | Vite / React；`journalPublicDir` 服务并复制 `public/anime`；`inlineAeroBootArt` 把 AERO waiting 内联进 Boot | 业务数据 |
-| `public/anime/**` | 自制 AERO 五状态、角色设定表、天空装饰、城市印章、邮戳与图标（全部 SVG） | 运行时数据 |
-| `scripts/generate-aero-assets.mjs` | 从共享矢量定义生成 AERO 状态、设定表、城市印章与装饰素材 | 运行时逻辑 |
+| `index.html` | 静态 Boot Atlas 舞台（内联 AERO waiting、云层、天空、文件读取/扫描线）与首帧语言/动效偏好解析 | 业务数据 |
+| `vite.config.ts` | Vite / React；`journalPublicDir` 服务并复制 `public/anime`；`inlineAeroBootArt` 把 `waiting.webp` 以 data URI 内联进 Boot | 业务数据 |
+| `public/anime/**` | AERO 五状态 WebP、天空装饰（含 `airport-skyline.svg`）、城市印章、邮戳与图标 | 运行时数据 |
+| `assets/aero/**` | AERO 主视觉母版、提示词与来源记录（`README.md`） | 运行时逻辑 |
+| `scripts/prepare-aero-art.py` | 把两张 AERO 母版裁切/调色为五个运行时状态（Pillow，维护脚本） | 运行时逻辑 |
+| `scripts/generate-aero-assets.mjs` | 生成城市印章、云、图标；旧矢量 AERO 研究保留备查，不再写出 | 运行时逻辑 |
 | `src/lib/bootSplash.ts` | React 在数据提交后隐藏/恢复 Boot 舞台 | 业务数据 |
 | `src/lib/assets.ts` | 统一的 `assetUrl()`，兼容 GitHub Pages 相对路径 | 数据 |
 | `src/lib/motion.ts` | 动效时长/缓动、`pending`→`activation`/`return`/`focus`→`idle` 生命周期、CSS 变量、reduced-motion + 用户覆盖、可见性、手机端降级、`atlasRunDuration` | 业务数据、存储 |
 | `src/components/UpdateNotice.tsx` | 对比线上入口 bundle 与当前标签页，提示新版本刷新 | 部署、数据 |
 | `src/components/AnimatedPrice.tsx` | 仅在真实价格变化时滚动数字/闪动 | 采集、统计 |
-| `src/components/JournalHero.tsx` | AERIAL JOURNAL Hero：AERO welcome、真实登机牌、真实数据摘要、AERO 读价、双 CTA | 采集、虚构数据 |
+| `src/components/JournalHero.tsx` | AERIAL JOURNAL Hero：超大 FLIGHTLY / AERIAL JOURNAL 字标、粗体主标题、AERO 机场舷窗主视觉、真实数据摘要、真实航线信息条、AERO 读价与 CTA | 采集、虚构数据 |
 | `src/components/AeroAssistant.tsx` | AERO 状态卡片（searching / analyzing / empty / waiting）；Analytics 读价与 Route Studio 页头 | 采集 |
 | `src/components/CityStamp.tsx` | 机场代码到城市手绘印章的映射 | 数据 |
 | `src/components/SectionHeading.tsx` | 01/02/03 手札章节标题与说明 | 数据 |
@@ -101,13 +103,13 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 
 Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
 
-### 视觉资源与字体（AERIAL JOURNAL V2）
+### 视觉资源与字体（AERIAL JOURNAL Vol. 02）
 
-- `public/anime/aero/`：`welcome.svg`（Hero，760×860 舷窗日落）、`searching.svg`（Route Studio 页头）、`analyzing.svg`（Analytics 助手）、`waiting.svg`（Boot + Error）、`empty.svg`（空状态）、`aero-character-sheet.svg`。五状态共享 `scripts/generate-aero-assets.mjs` 中的脸、头发、制服与配色定义；色彩/使用规则见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
-- `public/anime/illustrations/airport/`：`tyn/foc/wuh/xmn/sjw.svg` 城市印章、`route-stamp.svg` 邮戳；`illustrations/sky/`：`clouds-soft.svg`、`sun-halo.svg`；`icons/`：`plane/compass/wing.svg`。
-- Vite 的 `publicDir` 仍为 `data/`（采集数据根）；`public/` 由 `journalPublicDir` 插件在 dev 提供、在 build 结束时复制到 `dist/`。Boot 舞台的 `waiting.svg` 由 `inlineAeroBootArt` 在构建时内联，避免加载器等待额外图片请求。
-- 字体（`src/main.tsx` 导入、`@fontsource` 自托管）：Manrope（界面/品牌）、Inter（正文）、IBM Plex Mono（数据）、Cormorant Garamond（拉丁手札标题）、ZCOOL XiaoWei（中文手札标题，按需下载 2.1MB 简体子集）。
-- 新旧视觉 token 均经 Tailwind + CSS 变量集中管理；地图海洋/陆地、图表面积、目标线与价格语义色同步到新 palette。
+- `public/anime/aero/`：`welcome.webp`（Hero，1344×768：AERO 在机场舷窗边手持登机牌，窗外塔台/跑道/客机）、`searching.webp`（Route Studio 页头）、`analyzing.webp`（Analytics 助手）、`waiting.webp`（Boot + Error）、`empty.webp`（空状态）。母版在 `assets/aero/source/`；由 `scripts/prepare-aero-art.py` 裁切/调色。来源、提示词、用户参考图只作方向、无复制/无输入模型的说明见 [`assets/aero/README.md`](../assets/aero/README.md) 与 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+- `public/anime/illustrations/airport/`：`tyn/foc/wuh/xmn/sjw.svg` 城市印章、`route-stamp.svg` 邮戳；`illustrations/sky/`：`clouds-soft.svg`、`sun-halo.svg`、`airport-skyline.svg`；`icons/`：`plane/compass/wing.svg`。
+- Vite 的 `publicDir` 仍为 `data/`（采集数据根）；`public/` 由 `journalPublicDir` 插件在 dev 提供、在 build 结束时复制到 `dist/`。Boot 舞台的 `waiting.webp` 由 `inlineAeroBootArt` 在构建时以 data URI 内联，避免加载器等待额外图片请求。
+- 字体（`src/main.tsx` 导入、`@fontsource` 自托管）：Manrope 800（展示字标/标题）、Noto Sans SC 700（中文粗体标题，约 1.1MB 简体子集）、Inter（正文）、IBM Plex Mono（数据）。Vol. 02 移除了 Cormorant Garamond 与 ZCOOL XiaoWei。
+- 视觉 token 经 Tailwind + CSS 变量集中管理；地图海洋/陆地、图表面积、目标线与价格语义色同步到 Vol. 02 palette（天空蓝 / 云白 / 海军蓝 / 暖橙 / 晨光金）。
 
 ## 数据契约
 
@@ -274,12 +276,12 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 **AERIAL JOURNAL — Anime Aviation** 是信息结构的一部分，不是独立皮肤；完整视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)：
 
-- 新 token：天空 `#DCEEF5`、云白/纸白 `#F8FAFC`/`#FFFDF8`、午夜蓝 `#263B55`、软珊瑚 `#F29B87`（功能珊瑚 `#D66B59`）、晨光金 `#F3D38A`、监测青 `#4E91A4`；页面为天空→纸白→暖纸渐变 + 3.5% 纸张颗粒
-- 标题：Cormorant Garamond + ZCOOL XiaoWei（手札衬线）；界面/按钮 Manrope；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono；中文回退 PingFang SC / Microsoft YaHei
-- 首屏：Hero（AERO welcome + 真实登机牌 + 真实数据摘要 + AERO 读价）→ 地图图集 → 手账航线列表 → 午夜蓝价格数据台；网页不是动漫海报，数据与功能入口可见
+- 新 token：天空 `#CDEAFC`、云白/纸白 `#F7FBFF`/`#FFFFFF`、海军蓝 `#17283F`、暖橙 `#D9652F`（插画/图表橙 `#F17F45` / `#F5A27C`）、晨光金 `#F6D58B`、监测蓝青 `#2E7FA3`；页面为天空蓝→云白渐变 + 2.2% 纸张颗粒；日志保留轻纸感
+- 标题：Manrope 800 + Noto Sans SC 700（现代粗体，Vol. 02 移除衬线）；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono
+- 首屏：Hero（超大 FLIGHTLY/AERIAL JOURNAL + 粗体中文主标题 + 成熟 AERO 机场舷窗主视觉 + 真实数据摘要 + 白色真实航线信息条 + AERO 读价 + CTA）→ 地图图集 → 手账航线列表 → 海军蓝价格数据台；网页不是动漫海报，数据与功能入口可见
 - 角色：AERO 只出现在 Hero、Boot、Route Studio 页头、Analytics 助手、空状态与错误屏；不覆盖图表、坐标轴、价格和日期
 - 装饰：登机牌、城市/机场印章、邮戳、期刊编号、细线与纸张颗粒；不使用蓝紫渐变、低幼 Q 版、过度性感化、无意义发光或大量同款圆角白卡
-- 动效：Hero 分层入场、AERO 轻微浮动、云层漂移、AERO analyzing 小雷达；Boot 舞台（真实加载期间）→ 地图进入视口后 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落静态终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖
+- 动效：Hero 分层入场、云层漂移（主视觉保持静止）、AERO analyzing 小雷达；Boot 舞台（真实加载期间）→ 地图进入视口后 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落静态终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖
 - 抽屉支持 ESC、焦点循环与滚动锁；键盘焦点有可见 coral ring
 
 ## 被否决的方案

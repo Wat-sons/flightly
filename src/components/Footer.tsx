@@ -12,7 +12,7 @@ interface FooterProps {
 export function Footer({ summary }: FooterProps) {
   const { t } = useI18n();
   return (
-    <footer className="relative mt-20 overflow-hidden border-t border-ink/10 bg-gradient-to-b from-paper/70 via-sky/40 to-[#f7efe3]">
+    <footer className="relative mt-20 overflow-hidden border-t border-ink/10 bg-gradient-to-b from-[#f8fcff] via-[#e6f4fe] to-[#f1f9ff]">
       <img
         src={assetUrl("anime/illustrations/airport/route-stamp.svg")}
         alt=""
@@ -28,10 +28,10 @@ export function Footer({ summary }: FooterProps) {
             >
               <BrandMark className="h-8 w-8" />
               <span>
-                <span className="block font-display text-[16px] font-bold tracking-[0.16em] text-ink">
+                <span className="block font-hero text-[19px] font-extrabold tracking-[-0.01em] text-ink">
                   FLIGHTLY
                 </span>
-                <span className="mt-1 block font-journal text-[13px] italic tracking-[0.05em] text-coral">
+                <span className="mt-1 block font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-coral">
                   AERIAL JOURNAL
                 </span>
               </span>

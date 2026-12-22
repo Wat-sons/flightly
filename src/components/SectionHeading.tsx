@@ -32,8 +32,8 @@ export function SectionHeading({
       <div className="flex min-w-0 items-start gap-4">
         {index ? (
           <span
-            className={`mt-1 font-journal text-[42px] font-medium leading-none sm:text-[52px] ${
-              dark ? "text-highlight/70" : "text-coral/65"
+            className={`mt-1 font-hero text-[38px] font-extrabold leading-none tracking-[-0.04em] sm:text-[46px] ${
+              dark ? "text-highlight/70" : "text-coral/70"
             }`}
             aria-hidden="true"
           >
@@ -49,7 +49,7 @@ export function SectionHeading({
             {eyebrow}
           </p>
           <h2
-            className={`mt-1.5 font-journal text-[32px] font-medium leading-[1.08] tracking-[-0.005em] sm:text-[40px] ${
+            className={`mt-1.5 font-hero text-[28px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[36px] ${
               dark ? "text-white" : "text-ink"
             }`}
           >

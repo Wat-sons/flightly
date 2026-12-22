@@ -30,12 +30,12 @@ const RANGES: Array<{ key: RangeKey; days: number | null }> = [
 ];
 
 const SERIES_COLORS = [
-  "#F29B87",
-  "#69B3C2",
-  "#F3D38A",
-  "#8FB4D8",
-  "#9FC7A8",
-  "#E6B08B",
+  "#F17F45",
+  "#4C9FD8",
+  "#F6D58B",
+  "#8FC8E8",
+  "#7BB8A0",
+  "#E9B38C",
 ];
 
 interface ChartRow {
@@ -247,7 +247,7 @@ export function RouteComparisonChart({
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <h3 className="font-journal text-[27px] font-medium leading-none tracking-[0.01em]">
+            <h3 className="font-hero text-[27px] font-bold leading-none tracking-[0.01em]">
               {t("All routes")}
             </h3>
             <span className="font-mono text-[9px] text-white/40">
@@ -384,7 +384,7 @@ export function RouteComparisonChart({
                 <Tooltip
                   content={<ComparisonTooltip routes={comparisonRoutes} />}
                   cursor={{
-                    stroke: "#F3D38A",
+                    stroke: "#F6D58B",
                     strokeOpacity: 0.35,
                     strokeWidth: 1,
                     strokeDasharray: "2 4",
@@ -406,7 +406,7 @@ export function RouteComparisonChart({
                         comparisonRoutes.length <= 8
                           ? {
                               r: selected ? 2.7 : 1.9,
-                              fill: "#263B55",
+                              fill: "#17283F",
                               stroke: item.color,
                               strokeWidth: 1.1,
                             }

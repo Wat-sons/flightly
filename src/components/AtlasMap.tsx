@@ -64,11 +64,11 @@ const COUNTRIES = feature(
 const GRATICULE = geoGraticule10();
 
 const COLORS = {
-  ink: "#263B55",
+  ink: "#17283F",
   teal: "#5A9DAE",
   coral: "#DD7A67",
   secondary: "#7C8FA5",
-  highlight: "#F3D38A",
+  highlight: "#F6D58B",
   white: "#FFFFFF",
   paper: "#FFFDF8",
   line: "#D8E4EC",
@@ -1555,10 +1555,10 @@ export function AtlasMap({
 
       {/* Top-left atlas plate. */}
       <div className="pointer-events-none absolute left-5 top-5 z-30 sm:left-7 sm:top-6">
-        <p className="font-journal text-[24px] font-medium leading-none tracking-[0.02em] text-ink sm:text-[28px]">
+        <p className="font-hero text-[24px] font-bold leading-none tracking-[0.02em] text-ink sm:text-[28px]">
           {t("FLIGHT ATLAS")}
         </p>
-        <p className="mt-1 font-journal text-[12px] italic tracking-[0.06em] text-coral">
+        <p className="mt-1 font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-coral">
           AERIAL JOURNAL
         </p>
         <p className="mt-2 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-secondary sm:block">
@@ -1671,7 +1671,7 @@ export function AtlasMap({
           />
           <div className="fade-enter relative max-w-[470px] text-center">
             <img
-              src={assetUrl("anime/aero/empty.svg")}
+              src={assetUrl("anime/aero/empty.webp")}
               alt=""
               aria-hidden="true"
               className="mx-auto mb-5 h-32 w-32 rounded-[28px] border border-ink/10 object-cover shadow-ticket sm:h-36 sm:w-36"
@@ -1680,7 +1680,7 @@ export function AtlasMap({
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-coral">
               {t("YOUR MAP IS WAITING.")}
             </p>
-            <h2 className="mt-4 font-journal text-[38px] font-medium leading-[1.06] tracking-[-0.01em] text-ink sm:text-[46px]">
+            <h2 className="mt-4 font-hero text-[38px] font-bold leading-[1.06] tracking-[-0.01em] text-ink sm:text-[46px]">
               {t("Start tracking your first route.")}
             </h2>
             <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-ink/70">
@@ -1843,7 +1843,7 @@ export function AtlasMap({
             fill="none"
           >
             <circle cx="24" cy="24" r="21" stroke="currentColor" strokeOpacity="0.16" />
-            <path d="M24 9 L28 25 L24 22 L20 25 Z" fill="#EC674F" />
+            <path d="M24 9 L28 25 L24 22 L20 25 Z" fill="#D9652F" />
             <path d="M24 39 L20 23 L24 26 L28 23 Z" fill="currentColor" fillOpacity="0.22" />
             <text
               x="24"

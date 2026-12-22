@@ -33,7 +33,7 @@ export function ErrorScreen({ message, onRetry }: ErrorScreenProps) {
         </div>
 
         <img
-          src={assetUrl("anime/aero/waiting.svg")}
+          src={assetUrl("anime/aero/waiting.webp")}
           alt=""
           aria-hidden="true"
           className="mt-10 h-36 w-36 rounded-[30px] border border-ink/10 object-cover shadow-ticket"
@@ -42,7 +42,7 @@ export function ErrorScreen({ message, onRetry }: ErrorScreenProps) {
         <p className="mt-7 font-mono text-[10px] uppercase tracking-[0.18em] text-coral">
           {t("ATLAS OFFLINE")}
         </p>
-        <h1 className="mt-3 max-w-xl font-journal text-[42px] font-medium leading-[1.04] tracking-[-0.01em] text-ink sm:text-[56px]">
+        <h1 className="mt-3 max-w-xl font-hero text-[42px] font-bold leading-[1.04] tracking-[-0.01em] text-ink sm:text-[56px]">
           {t("The atlas could not be drawn.")}
         </h1>
         <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-ink/70">
@@ -70,7 +70,7 @@ export function ErrorScreen({ message, onRetry }: ErrorScreenProps) {
           </a>
         </div>
         <div className="mt-12 border-t border-ink/10 pt-4 font-mono text-[8px] uppercase tracking-[0.14em] text-secondary">
-          <span>FLIGHTLY / AERIAL</span>
+          <span>FLIGHTLY / AERIAL JOURNAL</span>
           <span className="mx-3 text-ink/20">/</span>
           <span>routes.json</span>
           <span className="mx-3 text-ink/20">/</span>

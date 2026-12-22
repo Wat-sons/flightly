@@ -123,13 +123,13 @@ export function AnalyticsPage({
         <section className="border-b border-ink/10 py-16">
           <div className="mx-auto max-w-xl text-center">
             <img
-              src={assetUrl("anime/aero/empty.svg")}
+              src={assetUrl("anime/aero/empty.webp")}
               alt={t("AERO, the FLIGHTLY sky navigator")}
               className="mx-auto h-44 w-44 rounded-[36px] border border-ink/10 object-cover shadow-ticket"
               loading="lazy"
             />
             <p className="eyebrow-coral mt-8">{t("NO OBSERVED FARES YET")}</p>
-            <h2 className="mt-3 font-journal text-[34px] font-medium leading-[1.08] text-ink sm:text-[42px]">
+            <h2 className="mt-3 font-hero text-[34px] font-bold leading-[1.08] text-ink sm:text-[42px]">
               {t("The trace starts with the first scan.")}
             </h2>
             <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-ink/70">
@@ -191,7 +191,7 @@ export function AnalyticsPage({
                 <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <CityStamp code={route.origin} size={42} />
-                  <h2 className="font-journal text-[38px] font-medium leading-none tracking-[-0.01em] text-ink sm:text-[48px]">
+                  <h2 className="font-hero text-[38px] font-bold leading-none tracking-[-0.01em] text-ink sm:text-[48px]">
                     {route.origin} <span className="text-coral">→</span>{" "}
                     {route.destination}
                   </h2>

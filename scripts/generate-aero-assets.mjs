@@ -861,11 +861,11 @@ function characterSheet() {
 /* Write all assets                                                     */
 /* ------------------------------------------------------------------ */
 
-write("aero/welcome.svg", heroScene());
-for (const state of ["searching", "analyzing", "waiting", "empty"]) {
-  write(`aero/${state}.svg`, stateCard(state));
-}
-write("aero/aero-character-sheet.svg", characterSheet());
+// AERO's five state images are the mature key-visual set under
+// public/anime/aero/*.webp, prepared from assets/aero/source with
+// scripts/prepare-aero-art.py. This script now only regenerates the journal
+// decor (city stamps, sky clouds and icons); the early vector AERO studies
+// above are kept in source for provenance and are no longer written out.
 for (const key of Object.keys(CITY_STAMPS)) {
   write(`illustrations/airport/${key}.svg`, cityStamp(key));
 }
@@ -876,20 +876,4 @@ write("icons/plane.svg", planeIcon());
 write("icons/compass.svg", compassIcon());
 write("icons/wing.svg", wingIcon());
 
-if (process.env.AERO_PREVIEW === "1") {
-  const debugDir = resolve(ROOT, ".tmp/aero-preview");
-  mkdirSync(debugDir, { recursive: true });
-  for (const state of ["welcome", "searching", "analyzing", "waiting", "empty"]) {
-    writeFileSync(
-      resolve(debugDir, `character-${state}.svg`),
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
-        ${characterDefs()}
-        <rect width="600" height="720" fill="#F7EFE4"/>
-        ${aeroCharacter(state)}
-      </svg>`,
-      "utf8",
-    );
-  }
-}
-
-console.log("AERO assets written to", OUT);
+console.log("AERIAL JOURNAL decor assets written to", OUT);

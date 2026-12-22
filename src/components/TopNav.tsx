@@ -44,9 +44,9 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
   const { language, t, toggleLanguage } = useI18n();
   const lastSync = summary.lastSuccessfulAt;
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 text-ink backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/85 text-ink backdrop-blur-xl">
       <span
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-coral/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky via-coral/50 to-transparent"
         aria-hidden="true"
       />
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
@@ -56,12 +56,13 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
             className="focus-ring flex shrink-0 items-center gap-2.5 sm:gap-3"
             aria-label={t("FLIGHTLY AERIAL home")}
           >
-            <BrandMark className="h-9 w-9 shrink-0" />
+            <BrandMark className="h-10 w-10 shrink-0" />
             <span className="min-w-0 leading-none">
-              <span className="block font-display text-[17px] font-bold tracking-[0.17em] text-ink sm:text-[18px]">
+              <span className="block font-hero text-[21px] font-extrabold tracking-[-0.01em] text-ink sm:text-[23px]">
                 FLIGHTLY
               </span>
-              <span className="mt-1 hidden font-journal text-[11px] italic tracking-[0.06em] text-coral md:block">
+              <span className="mt-[3px] hidden items-center gap-1.5 font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-ink/50 md:flex">
+                <span className="h-px w-3 bg-coral" aria-hidden="true" />
                 AERIAL JOURNAL
               </span>
             </span>

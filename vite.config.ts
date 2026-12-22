@@ -69,6 +69,7 @@ function journalPublicDir(): Plugin {
 /**
  * Inline AERO's waiting illustration into the boot stage so the first paint
  * already contains her — no extra image request before the loader appears.
+ * The mature key visual is a WebP; it is embedded as a data URI at build time.
  */
 function inlineAeroBootArt(): Plugin {
   return {
@@ -77,21 +78,13 @@ function inlineAeroBootArt(): Plugin {
       if (!html.includes("<!--AERO_BOOT_INLINE-->")) {
         return html;
       }
-      const asset = resolve(JOURNAL_PUBLIC, "anime/aero/waiting.svg");
+      const asset = resolve(JOURNAL_PUBLIC, "anime/aero/waiting.webp");
       if (!existsSync(asset)) {
         return html;
       }
-      const raw = readFileSync(asset, "utf8");
-      const svg = raw
-        .replace(
-          /<svg\b/,
-          '<svg class="boot-aero-img" aria-hidden="true" focusable="false"',
-        )
-        .replace(/role="img"\s*/g, "")
-        .replace(/aria-label="[^"]*"\s*/g, "")
-        .replace(/id="([^"]+)"/g, 'id="boot-aero-$1"')
-        .replace(/url\(#([^)]+)\)/g, "url(#boot-aero-$1)");
-      return html.replace("<!--AERO_BOOT_INLINE-->", svg);
+      const base64 = readFileSync(asset).toString("base64");
+      const img = `<img class="boot-aero-img" src="data:image/webp;base64,${base64}" alt="" width="640" height="640" decoding="sync" fetchpriority="high" />`;
+      return html.replace("<!--AERO_BOOT_INLINE-->", img);
     },
   };
 }

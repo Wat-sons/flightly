@@ -67,7 +67,7 @@ function Step({
       <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
         {index}
       </p>
-      <h3 className="mt-3 font-journal text-[20px] leading-tight text-white">
+      <h3 className="mt-3 font-hero text-[20px] leading-tight text-white">
         {title}
       </h3>
       <p className="mt-2 text-[12px] leading-relaxed text-white/50">{children}</p>
@@ -309,13 +309,13 @@ export function RoutesPage({
             <div className="border-y border-ink/10 py-14">
               <div className="mx-auto max-w-md text-center">
                 <img
-                  src={assetUrl("anime/aero/empty.svg")}
+                  src={assetUrl("anime/aero/empty.webp")}
                   alt={t("AERO, the FLIGHTLY sky navigator")}
                   className="mx-auto h-40 w-40 rounded-[32px] border border-ink/10 object-cover shadow-ticket"
                   loading="lazy"
                 />
                 <p className="eyebrow-coral mt-6">{t("EMPTY LEDGER")}</p>
-                <h2 className="mt-3 font-journal text-[32px] font-medium leading-tight text-ink">
+                <h2 className="mt-3 font-hero text-[32px] font-bold leading-tight text-ink">
                   {t("No routes in this working copy.")}
                 </h2>
               <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-ink/65">
@@ -386,7 +386,7 @@ export function RoutesPage({
                 <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-highlight">
                   {t("FROM DRAFT TO LIVE")}
                 </p>
-                <h2 className="mt-2 font-journal text-[28px] leading-tight">
+                <h2 className="mt-2 font-hero text-[28px] leading-tight">
                   {t("Publishing takes three steps.")}
                 </h2>
                 <p className="mt-3 max-w-sm text-[12px] leading-relaxed text-white/50">

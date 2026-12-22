@@ -336,7 +336,7 @@ export function SettingsPanel({
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary">
             <span>{t("Map: Natural Earth · Airports: OurAirports")}</span>
-            <span>FLIGHTLY / AERIAL</span>
+            <span>FLIGHTLY / AERIAL JOURNAL</span>
           </div>
         </section>
       </div>

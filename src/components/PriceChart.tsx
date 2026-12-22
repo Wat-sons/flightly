@@ -213,7 +213,7 @@ export function PriceChart({
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-journal text-[27px] font-medium leading-none tracking-[0.01em]">
+            <span className="font-hero text-[27px] font-bold leading-none tracking-[0.01em]">
               {route.origin} <span className="text-coral">→</span>{" "}
               {route.destination}
             </span>
@@ -364,7 +364,7 @@ export function PriceChart({
             />
             <div className="relative max-w-md">
               <img
-                src={assetUrl("anime/aero/empty.svg")}
+                src={assetUrl("anime/aero/empty.webp")}
                 alt=""
                 aria-hidden="true"
                 className="mx-auto mb-4 h-24 w-24 rounded-[24px] border border-white/15 object-cover opacity-90"
@@ -420,8 +420,8 @@ export function PriceChart({
               >
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#F29B87" stopOpacity={0.34} />
-                    <stop offset="100%" stopColor="#F29B87" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#F17F45" stopOpacity={0.34} />
+                    <stop offset="100%" stopColor="#F17F45" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -464,7 +464,7 @@ export function PriceChart({
                 <Tooltip
                   content={<PriceTooltip currency={route.currency} />}
                   cursor={{
-                    stroke: "#F3D38A",
+                    stroke: "#F6D58B",
                     strokeOpacity: 0.4,
                     strokeWidth: 1,
                     strokeDasharray: "2 4",
@@ -473,7 +473,7 @@ export function PriceChart({
                 {route.targetPrice !== null ? (
                   <ReferenceLine
                     y={route.targetPrice}
-                    stroke="#F3D38A"
+                    stroke="#F6D58B"
                     strokeDasharray="4 4"
                     strokeOpacity={0.8}
                     ifOverflow="extendDomain"
@@ -485,7 +485,7 @@ export function PriceChart({
                         ),
                       }),
                       position: "insideTopRight",
-                      fill: "#F3D38A",
+                      fill: "#F6D58B",
                       fontSize: 8,
                       fontFamily: "IBM Plex Mono, monospace",
                     }}
@@ -502,7 +502,7 @@ export function PriceChart({
                     points.length <= 40
                       ? {
                           r: 2.2,
-                          fill: "#263B55",
+                          fill: "#17283F",
                           stroke: "#F5A18D",
                           strokeWidth: 1.1,
                         }
@@ -510,7 +510,7 @@ export function PriceChart({
                   }
                   activeDot={{
                     r: 4,
-                    fill: "#F29B87",
+                    fill: "#F17F45",
                     stroke: "#FFFDF8",
                     strokeWidth: 1.2,
                   }}
@@ -522,7 +522,7 @@ export function PriceChart({
                     y={latestPoint.price}
                     r={3.6}
                     fill="#FFFDF8"
-                    stroke="#F29B87"
+                    stroke="#F17F45"
                     strokeWidth={1.8}
                   />
                 ) : null}

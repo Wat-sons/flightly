@@ -5,7 +5,7 @@
 
 > **2026-12-18 动画审计修复**：此前“加载动画看不到、地图动画像没生效”的根因是加载页只在 React 挂载后才出现，而真实数据在同一次渲染批次里就绪，导致暖加载时 Boot 在首次绘制前已被卸载；同时地图在进入 `activation` 前会先以 `idle` 终态绘制一帧，然后整张地图从零重播。修复后 Boot 舞台改为 `index.html` 静态内容（首字节即可绘制），地图新增 `pending` 态并自动回到 `idle`；返回 Overview 会重播节点/标签；新增 reduced-motion 诊断与显式覆盖、旧标签页更新提醒。完整根因、前后对比和证据见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)。
 >
-> **2026-12-21 AERIAL JOURNAL V2**：Boot 舞台改为内联 AERO waiting + 云层/日落 + 文件/扫描线；新增 Hero 分层入场、AERO 轻微浮动、云层漂移、AERO analyzing 小雷达。地图完整 activation 现在等待地图**进入视口**后触发（避免在 Hero 下方视野外播完）。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+> **2026-12-21 / 12-22 AERIAL JOURNAL V2 → Vol. 02**：Boot 舞台改为内联 AERO waiting（WebP data URI）+ 云层 + 文件/扫描线；Hero 重构为左侧大字标 + 右侧成熟 AERO 机场舷窗主视觉，新增分层入场与云层漂移；**主视觉保持静止**（初版 aero-float 已移除）；AERO analyzing 小雷达保留。地图完整 activation 等待地图**进入视口**后触发。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
 
 ## 设计目标
 
@@ -49,7 +49,7 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 - `src/components/SystemScreens.tsx`：错误屏淡入。
 - `src/components/UpdateNotice.tsx`：对比线上 `index.html` 的入口 bundle，旧标签页提示刷新。
 - `src/index.css`：地图/页面/抽屉/价格 motion keyframes、`pending` 隐藏规则、降级规则、`prefers-reduced-motion`。
-- `src/components/JournalHero.tsx` / `AeroAssistant.tsx`：Hero 分层入场、AERO 浮动、云层漂移、analyzing 雷达。
+- `src/components/JournalHero.tsx` / `AeroAssistant.tsx`：Hero 分层入场、云层漂移、analyzing 雷达；主视觉静态。
 - `src/App.tsx`：页面转场 variant、可见时 90 秒静默轮询、数据签名比较。
 
 ### 模式 A / B / C
@@ -86,10 +86,10 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 加载舞台现在直接写在 `index.html`，不依赖 React 或 JS bundle。从 HTML 首字节到真实数据（`routes/latest/analytics/history` + 机场目录）就绪期间显示；它不估算百分比、不显示“剩余时间”，只表达“正在读取静态数据”：
 
 - 左侧：`AERIAL JOURNAL · VOL. 01`、`AERO is opening the atlas…`、真实文件列表（rows 依次淡入，带移动读取线）、“不估算 · 只记录真实观测票价”纸签
-- 右侧：手札相框中的 AERO waiting（构建时由 `inlineAeroBootArt` 内联，首帧即出现，不等待额外图片请求）+ 云层/日落；底部无百分比扫描线、邮戳 `AERO · WAITING`
+- 右侧：白色相框中的 AERO waiting（`waiting.webp`，构建时由 `inlineAeroBootArt` 以 data URI 内联，首帧即出现，不等待额外图片请求）+ 云层；底部无百分比扫描线、邮戳 `AERO · WAITING`
 - 语言和 reduced-motion 偏好在 `<head>` 的同步脚本中先解析，通过 CSS class 切换双语文案，首帧不会先闪英文；用户显式“仍要播放”时 HTML 加 `boot-force-motion`，可覆盖系统 reduced-motion
 - 循环只存在于真实加载期间；React 在数据渲染提交并等待两个 `requestAnimationFrame` 后隐藏 Boot（280ms 交叉淡出），随后地图 Route Activation 接管；不做固定最短延迟，不伪造进度
-- 页面隐藏时暂停 CSS 动画与 SVG SMIL；tab 重新可见后才允许隐藏 Boot 与启动地图；`prefers-reduced-motion` 下隐藏/停止扫描线、移动读取线与 AERO 浮动，保持静态终态
+- 页面隐藏时暂停 CSS 动画与 SVG SMIL；tab 重新可见后才允许隐藏 Boot 与启动地图；`prefers-reduced-motion` 下隐藏/停止扫描线、移动读取线与角色入场过渡，保持静态终态
 - 桌面 1440 与手机 390 均保持单行标题、无横向溢出
 
 截图：[Boot 桌面](screenshots/motion-boot.png)、[Boot 手机](screenshots/motion-boot-mobile.png)、[Boot AERO](screenshots/boot-journal.png)。
@@ -98,10 +98,10 @@ FLIGHTLY 的动效不是装饰，而是一次**航线启动过程**：
 
 | 元素 | 动效 | 触发 / 约束 |
 | --- | --- | --- |
-| Hero 文案、CTA、统计、AERO 读价 | `hero-rise` 分层上浮，110–480ms 错峰 | 仅在 Overview 挂载时；`both` 终态可见；reduced-motion 立即终态 |
-| AERO 插画（Hero / 助手 / 空态） | `aero-float` 7.5s 轻微上下浮动与 ±0.3° 摇摆 | 幅度 8px；只作用于角色图，不影响文字/数据；reduced-motion 停止 |
-| 云层与日落光晕 | `cloud-drift` 44–64s 缓慢左右漂移 | 低对比背景层；reduced-motion 停止；不遮挡数据 |
-| 登机牌 / 邮戳 | `sticker-in` 680ms 入场（延迟 360ms），hover 轻微上浮 | 使用真实数据；仅一次入场 |
+| Hero 文案、CTA、统计、航线信息条 | `hero-rise` 分层上浮，110–480ms 错峰 | 仅在 Overview 挂载时；`both` 终态可见；reduced-motion 立即终态 |
+| AERO 主视觉 / 助手 / 空态插画 | 静止（Vol. 02 移除 `aero-float` 弹跳） | 不弹跳、不漂浮；只做一次页面入场；不影响文字/数据 |
+| 云层与晨光 | `cloud-drift` 44–64s 缓慢左右漂移 | 低对比背景层；reduced-motion 停止；不遮挡数据 |
+| 航线信息条（真实数据） | `hero-rise` 入场；价格变化沿用 `AnimatedPrice` | 不伪造搜索/筛选；CTA 只做 hover 位移 |
 | AERO analyzing 小雷达 | `radar-sweep` 9s 旋转 + 静态同心圆 | 仅 Analytics 助手卡片角；reduced-motion 停止 |
 | 地图激活 | 进入视口 + 数据就绪 + tab 可见 | `pending` → `activation`/`return` → 自动 `idle` |
 

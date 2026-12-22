@@ -69,11 +69,11 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <CityStamp code={route.origin} size={40} />
-            <span className="font-journal text-[42px] font-medium leading-none text-white">
+            <span className="font-hero text-[42px] font-bold leading-none text-white">
               {route.origin}
             </span>
             <span className="font-mono text-[15px] text-coral">→</span>
-            <span className="font-journal text-[42px] font-medium leading-none text-white">
+            <span className="font-hero text-[42px] font-bold leading-none text-white">
               {route.destination}
             </span>
             <CityStamp code={route.destination} size={40} />

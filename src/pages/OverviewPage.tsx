@@ -162,7 +162,7 @@ export function OverviewPage({
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-5">
               <div>
                 <p className="eyebrow-coral">{t("HOW IT WORKS")}</p>
-                <h2 className="mt-2 font-journal text-[32px] font-medium leading-tight tracking-[-0.01em] text-ink sm:text-[40px]">
+                <h2 className="mt-2 font-hero text-[32px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[40px]">
                   {t("An atlas of your own.")}
                 </h2>
               </div>
@@ -202,7 +202,7 @@ export function OverviewPage({
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
                     {step.index}
                   </p>
-                  <h3 className="mt-4 font-journal text-[21px] leading-tight text-ink">
+                  <h3 className="mt-4 font-hero text-[21px] leading-tight text-ink">
                     {step.title}
                   </h3>
                   <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/65">

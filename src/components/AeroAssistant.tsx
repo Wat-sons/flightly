@@ -39,9 +39,9 @@ export function AeroAssistant({
     >
       <div className="relative shrink-0">
         <img
-          src={assetUrl(`anime/aero/${state}.svg`)}
+          src={assetUrl(`anime/aero/${state}.webp`)}
           alt={t("AERO, the FLIGHTLY sky navigator")}
-          className={`aero-float ${imageClassName} rounded-[24px] border border-ink/10 object-cover shadow-ticket`}
+          className={`${imageClassName} rounded-[20px] border border-white/80 object-cover object-center shadow-ticket ring-1 ring-ink/10`}
           loading="lazy"
           decoding="async"
         />
@@ -56,29 +56,29 @@ export function AeroAssistant({
                 cy="24"
                 r="19"
                 fill="none"
-                stroke="#263B55"
+                stroke="#17283F"
                 strokeOpacity="0.22"
                 strokeWidth="1.2"
                 strokeDasharray="2 4"
               />
-              <circle cx="24" cy="24" r="12" fill="none" stroke="#263B55" strokeOpacity="0.14" />
+              <circle cx="24" cy="24" r="12" fill="none" stroke="#17283F" strokeOpacity="0.14" />
               <g className="radar-sweep" style={{ transformOrigin: "24px 24px" }}>
-                <path d="M 24 24 L 24 7 A 17 17 0 0 1 38 15 Z" fill="#F29B87" fillOpacity="0.65" />
+                <path d="M 24 24 L 24 7 A 17 17 0 0 1 38 15 Z" fill="#F17F45" fillOpacity="0.7" />
               </g>
-              <circle cx="24" cy="24" r="2.4" fill="#D66B59" />
-              <circle cx="34" cy="14" r="1.8" fill="#F3D38A" />
+              <circle cx="24" cy="24" r="2.4" fill="#D9652F" />
+              <circle cx="34" cy="14" r="1.8" fill="#F6D58B" />
             </svg>
           </span>
         ) : null}
-        <span className="postmark absolute -bottom-2 -right-2 bg-paper px-2 py-1">
-          AERO
+        <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/80 bg-white/90 px-2 py-0.5 font-mono text-[7px] font-semibold uppercase tracking-[0.16em] text-ink shadow-ticket backdrop-blur">
+          AERO · 01
         </span>
       </div>
       <div className="min-w-0">
         <p className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-coral">
           {eyebrow ?? t("AERO'S NOTE")}
         </p>
-        <p className="mt-1.5 font-journal text-[22px] leading-[1.12] text-ink sm:text-[25px]">
+        <p className="mt-1.5 font-hero text-[18px] font-bold leading-[1.32] tracking-[-0.01em] text-ink [text-wrap:balance]">
           {title}
         </p>
         {body ? (

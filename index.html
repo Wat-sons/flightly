@@ -7,7 +7,7 @@
       name="description"
       content="FLIGHTLY — AERIAL JOURNAL. A quiet, observed flight-fare journal and personal travel atlas."
     />
-    <meta name="theme-color" content="#263B55" />
+    <meta name="theme-color" content="#17283F" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFFDF8'/%3E%3Cpath d='M17 48V30c0-11 6-17 15-17s15 6 15 17v18Z' fill='%23DCEEF5' stroke='%23263B55' stroke-width='2.4'/%3E%3Ccircle cx='40' cy='27' r='6.5' fill='%23F3D38A'/%3E%3Cpath d='M21 39c7-7 16-8 23-4' fill='none' stroke='%23D66B59' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='3 3.6'/%3E%3Cpath d='M44 33l7 2-7 5Z' fill='%23263B55'/%3E%3Cpath d='M17 49h30' stroke='%23263B55' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
@@ -22,11 +22,11 @@
          ------------------------------------------------------------------ */
       :root {
         --boot-ease: cubic-bezier(0.22, 0.72, 0.2, 1);
-        --boot-ink: #263b55;
-        --boot-muted: #71879d;
-        --boot-coral: #d66b59;
-        --boot-peach: #f29b87;
-        --boot-gold: #f3d38a;
+        --boot-ink: #17283f;
+        --boot-muted: #6b849c;
+        --boot-coral: #d9652f;
+        --boot-peach: #f5a27c;
+        --boot-gold: #f6d58b;
         --boot-paper: #fffdf8;
       }
 
@@ -37,13 +37,13 @@
         display: flex;
         overflow: hidden auto;
         color: var(--boot-ink);
-        background-color: #e8f3fa;
+        background-color: #d8effe;
         background-image:
-          radial-gradient(circle at 86% 4%, rgba(243, 211, 138, 0.55), transparent 34%),
-          radial-gradient(circle at 94% 64%, rgba(242, 155, 135, 0.28), transparent 38%),
+          radial-gradient(circle at 82% 2%, rgba(255, 249, 230, 0.9), transparent 32%),
+          radial-gradient(circle at 94% 62%, rgba(255, 255, 255, 0.5), transparent 38%),
           radial-gradient(circle at 6% 96%, rgba(255, 255, 255, 0.92), transparent 42%),
-          linear-gradient(135deg, #d9edf6 0%, #eef7fb 42%, #fbf3e8 78%, #f7dfd4 100%);
-        font-family: "Inter", "PingFang SC", "Microsoft YaHei", ui-sans-serif,
+          linear-gradient(135deg, #e0f2fe 0%, #c9e8fc 36%, #eaf7ff 70%, #f8fcff 100%);
+        font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif,
           system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
         transition: opacity 280ms ease, visibility 0s linear 0s;
@@ -148,19 +148,19 @@
 
       .boot-wordmark {
         margin: 0;
-        font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
+        font-family: "Manrope", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
         line-height: 1.1;
       }
 
       .boot-journal {
         margin: 3px 0 0;
-        font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
-        font-size: 13px;
-        font-style: italic;
-        letter-spacing: 0.06em;
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        font-size: 8px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
         color: var(--boot-coral);
       }
 
@@ -241,12 +241,12 @@
 
       .boot-title {
         margin: 16px 0 0;
-        max-width: 500px;
-        font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
-        font-size: clamp(38px, 4.4vw, 58px);
-        font-weight: 500;
+        max-width: 540px;
+        font-family: "Manrope", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: clamp(34px, 3.2vw, 44px);
+        font-weight: 800;
         line-height: 1.08;
-        letter-spacing: 0.005em;
+        letter-spacing: -0.02em;
       }
 
       .boot-lead {
@@ -254,7 +254,7 @@
         max-width: 420px;
         font-size: 13px;
         line-height: 1.75;
-        color: rgba(38, 59, 85, 0.7);
+        color: rgba(23, 40, 63, 0.7);
       }
 
       .boot-reading {
@@ -304,12 +304,12 @@
         align-items: center;
         gap: 12px;
         padding: 9px 0;
-        border-bottom: 1px solid rgba(38, 59, 85, 0.1);
+        border-bottom: 1px solid rgba(23, 40, 63, 0.1);
         font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 9px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: rgba(38, 59, 85, 0.78);
+        color: rgba(23, 40, 63, 0.78);
         animation: boot-file-in 440ms var(--boot-ease) both;
         animation-delay: calc(120ms + var(--i, 0) * 70ms);
       }
@@ -326,7 +326,7 @@
         height: 1px;
         margin-left: auto;
         overflow: hidden;
-        background: rgba(38, 59, 85, 0.1);
+        background: rgba(23, 40, 63, 0.1);
       }
 
       .boot-file-trace::after {
@@ -344,13 +344,13 @@
         gap: 8px;
         margin-top: 18px;
         padding: 7px 11px;
-        border: 1px dashed rgba(38, 59, 85, 0.22);
+        border: 1px dashed rgba(23, 40, 63, 0.22);
         border-radius: 999px;
         font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 7px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: rgba(38, 59, 85, 0.6);
+        color: rgba(23, 40, 63, 0.6);
       }
 
       .boot-visual {
@@ -361,18 +361,18 @@
         position: relative;
         overflow: hidden;
         padding: 10px;
-        border: 1px solid rgba(38, 59, 85, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.85);
         border-radius: 38px;
-        background: rgba(255, 253, 248, 0.78);
-        box-shadow: 0 30px 80px -56px rgba(38, 59, 85, 0.65);
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 30px 80px -56px rgba(23, 40, 63, 0.55);
       }
 
       .boot-aero-wrap {
         position: relative;
         overflow: hidden;
         border-radius: 30px;
-        background-color: #dceef5;
-        background-image: linear-gradient(155deg, #fbf5ea 0%, #f2e7d8 100%);
+        background-color: #cdebfb;
+        background-image: linear-gradient(155deg, #e8f6ff 0%, #c9e9fc 100%);
       }
 
       .boot-aero-img {
@@ -387,9 +387,9 @@
         right: 18px;
         top: 18px;
         padding: 6px 10px;
-        border: 1.5px solid rgba(214, 107, 89, 0.6);
+        border: 1.5px solid rgba(217, 101, 47, 0.55);
         border-radius: 999px;
-        background: rgba(255, 253, 248, 0.88);
+        background: rgba(255, 255, 255, 0.9);
         color: var(--boot-coral);
         font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 7px;
@@ -416,7 +416,7 @@
         height: 1px;
         margin: 6px 10px 0;
         overflow: hidden;
-        background: rgba(38, 59, 85, 0.09);
+        background: rgba(23, 40, 63, 0.09);
       }
 
       .boot-scan-line {
@@ -438,7 +438,7 @@
         font-size: 8px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: rgba(38, 59, 85, 0.62);
+        color: rgba(23, 40, 63, 0.62);
       }
 
       .boot-caption {
@@ -452,7 +452,7 @@
         font-size: 8px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: rgba(38, 59, 85, 0.55);
+        color: rgba(23, 40, 63, 0.55);
       }
 
       .boot-footer {
@@ -462,7 +462,7 @@
         justify-content: space-between;
         gap: 8px 16px;
         padding-top: 16px;
-        border-top: 1px solid rgba(38, 59, 85, 0.1);
+        border-top: 1px solid rgba(23, 40, 63, 0.1);
         font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 8px;
         letter-spacing: 0.12em;
@@ -717,14 +717,17 @@
         <header class="boot-header">
           <div class="boot-brand">
             <svg class="boot-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-              <circle cx="20" cy="20" r="18.25" fill="#FFFDF8" stroke="#263B55" stroke-opacity="0.22" />
-              <path d="M11 28.8V18.4C11 11.8 14.9 8 20 8s9 3.8 9 10.4v10.4Z" fill="#DCEEF5" stroke="#263B55" stroke-width="1.25" stroke-linejoin="round" />
-              <circle cx="23.7" cy="17.1" r="3.6" fill="#F3D38A" />
-              <path d="M12.8 24.6c3.8-3.5 8.8-3.9 12.8-2.2" stroke="#D66B59" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="2 2.4" />
-              <path d="M25.6 21.2 29.4 22.7 26.1 25Z" fill="#263B55" />
-              <path d="M11 29h18" stroke="#263B55" stroke-width="2.1" stroke-linecap="round" />
-              <circle cx="12.2" cy="31.5" r="1.15" fill="#F29B87" />
-              <circle cx="28.6" cy="31.5" r="1.15" fill="#F29B87" opacity="0.65" />
+              <defs>
+                <linearGradient id="boot-bm" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#62B6EA"/>
+                  <stop offset="1" stop-color="#1F6BA6"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="11.5" fill="url(#boot-bm)" />
+              <circle cx="20" cy="20" r="16.8" stroke="#FFFFFF" stroke-opacity="0.18" />
+              <path d="M9.2 22.6 32.6 10.6 25 30.6 20.8 22.9 15.5 26.4 17.1 20.2Z" fill="#FFFFFF" />
+              <path d="M32.6 10.6 20.8 22.9" stroke="#BFE3FA" stroke-width="0.9" />
+              <path d="M6.4 31.4c6.7-.7 12.6-2.6 17.5-6.6" stroke="#FFB18F" stroke-width="1.9" stroke-linecap="round" />
             </svg>
             <div>
               <p class="boot-wordmark">FLIGHTLY</p>

@@ -22,7 +22,7 @@ export function PageHeader({
           <span className="h-px w-7 bg-coral" aria-hidden="true" />
           <p className="eyebrow-coral">{eyebrow}</p>
         </div>
-        <h1 className="mt-3 font-journal text-[42px] font-medium leading-[1.02] tracking-[-0.01em] text-ink sm:text-[54px]">
+        <h1 className="mt-3 font-hero text-[40px] font-bold leading-[1.08] tracking-[-0.025em] text-ink sm:text-[52px]">
           {title}
         </h1>
         {description ? (

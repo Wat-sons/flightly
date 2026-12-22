@@ -4,11 +4,11 @@ interface BrandMarkProps {
 }
 
 /**
- * FLIGHTLY / AERIAL JOURNAL mark — an airplane window at sunset with a small
- * route arc, kept in the same midnight / coral / gold palette as AERO.
+ * FLIGHTLY / AERIAL JOURNAL mark — a paper plane lifting out of a blue tile
+ * with a warm orange trail. Crisp, modern airline identity; no mascot face.
  */
 export function BrandMark({ tone = "ink", className = "h-9 w-9" }: BrandMarkProps) {
-  const start = tone === "ink" ? "#263B55" : "#F8FAFC";
+  const id = tone === "ink" ? "bm-blue" : "bm-blue-light";
   return (
     <svg
       viewBox="0 0 40 40"
@@ -16,39 +16,25 @@ export function BrandMark({ tone = "ink", className = "h-9 w-9" }: BrandMarkProp
       aria-hidden="true"
       fill="none"
     >
-      <circle
-        cx="20"
-        cy="20"
-        r="18.25"
-        fill={tone === "ink" ? "#FFFDF8" : "#263B55"}
-        stroke={start}
-        strokeOpacity="0.22"
-        strokeWidth="1"
-      />
+      <defs>
+        <linearGradient id={id} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+          <stop stopColor={tone === "ink" ? "#62B6EA" : "#8FD0F7"} />
+          <stop offset="1" stopColor={tone === "ink" ? "#1F6BA6" : "#4C9DD2"} />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="36" height="36" rx="11.5" fill={`url(#${id})`} />
+      <circle cx="20" cy="20" r="16.8" stroke="#FFFFFF" strokeOpacity="0.18" />
       <path
-        d="M11 28.8V18.4C11 11.8 14.9 8 20 8s9 3.8 9 10.4v10.4Z"
-        fill="#DCEEF5"
-        stroke={start}
-        strokeWidth="1.25"
-        strokeLinejoin="round"
+        d="M9.2 22.6 32.6 10.6 25 30.6 20.8 22.9 15.5 26.4 17.1 20.2Z"
+        fill="#FFFFFF"
       />
-      <circle cx="23.7" cy="17.1" r="3.6" fill="#F3D38A" />
+      <path d="M32.6 10.6 20.8 22.9" stroke="#BFE3FA" strokeWidth="0.9" />
       <path
-        d="M12.8 24.6c3.8-3.5 8.8-3.9 12.8-2.2"
-        stroke="#D66B59"
-        strokeWidth="1.45"
-        strokeLinecap="round"
-        strokeDasharray="2 2.4"
-      />
-      <path d="M25.6 21.2 29.4 22.7 26.1 25Z" fill="#263B55" />
-      <path
-        d="M11 29h18"
-        stroke={start}
-        strokeWidth="2.1"
+        d="M6.4 31.4c6.7-.7 12.6-2.6 17.5-6.6"
+        stroke="#FFB18F"
+        strokeWidth="1.9"
         strokeLinecap="round"
       />
-      <circle cx="12.2" cy="31.5" r="1.15" fill="#F29B87" />
-      <circle cx="28.6" cy="31.5" r="1.15" fill="#F29B87" opacity="0.65" />
     </svg>
   );
 }
