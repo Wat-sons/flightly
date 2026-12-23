@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-23T09:01:32Z",
+  "lastSuccessfulAt": "2026-12-23T10:15:58Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -77,7 +77,7 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-23T07:45:53Z",
+      "observedAt": "2026-12-23T10:15:58Z",
       "currentPrice": 530.0,
       "flightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
       "offers": [
