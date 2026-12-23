@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-23T23:15:52Z",
+  "lastSuccessfulAt": "2026-12-23T23:46:07Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-23T20:01:28Z",
+      "observedAt": "2026-12-23T23:46:07Z",
       "currentPrice": 560.0,
       "flightId": "HU7623:TYN-FOC:2027-01-23 08:05:00",
       "offers": [
@@ -31,13 +31,13 @@
         },
         {
           "flightId": "MF8176:TYN-FOC:2027-01-23 11:55:00",
-          "price": 703.0,
+          "price": 771.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         },
         {
           "flightId": "FU6518:TYN-FOC:2027-01-23 18:55:00",
-          "price": 790.0,
+          "price": 787.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         }
