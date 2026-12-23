@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-23T11:02:01Z",
+  "lastSuccessfulAt": "2026-12-23T11:15:58Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -26,19 +26,19 @@
       "routeId": "sjw-xmn-20270206",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 970.0,
-      "currentFlightId": "9C8975:SJW-XMN:2027-02-06 07:55:00",
+      "currentPrice": 877.0,
+      "currentFlightId": "NS3300:SJW-XMN:2027-02-06 21:15:00",
       "previousPrice": 970.0,
-      "previousAt": "2026-12-23T06:16:20Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
-      "lowestPrice": 900.0,
-      "lowestAt": "2026-12-21T16:01:36Z",
+      "previousAt": "2026-12-23T08:45:58Z",
+      "changeAmount": -93.0,
+      "changePercent": -9.59,
+      "lowestPrice": 877.0,
+      "lowestAt": "2026-12-23T11:15:58Z",
       "highestPrice": 970.0,
       "highestAt": "2026-12-17T14:49:25Z",
-      "averagePrice": 964.0,
-      "sampleCount": 35,
-      "lastSampleAt": "2026-12-23T08:45:58Z",
+      "averagePrice": 961.58,
+      "sampleCount": 36,
+      "lastSampleAt": "2026-12-23T11:15:58Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-5268efd10d95",
-      "at": "2026-12-21T11:15:59Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "sjw-xmn-20270206"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-09d819f03faf",
       "at": "2026-12-21T11:31:22Z",
@@ -2706,6 +2693,19 @@
       "failureCount": 0,
       "successRouteIds": [
         "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-179cd813918b",
+      "at": "2026-12-23T11:15:58Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "sjw-xmn-20270206"
       ],
       "failedRouteIds": [],
       "complete": true
