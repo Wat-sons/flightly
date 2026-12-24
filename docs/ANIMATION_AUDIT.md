@@ -1,6 +1,6 @@
 # FLIGHTLY — 动画专项审计与修复
 
-> 说明：这份文档记录 2026-12-18 的动画根因与修复证据。2026-12-21 的 AERIAL JOURNAL V2 与 2026-12-22 的 Vol. 02 在保留全部审计修复（静态 Boot、`pending`/`idle` 生命周期、返回节点、reduced-motion 覆盖、更新提醒、地图入视口触发）的前提下，把 Boot 视觉从「启动航线/飞机」换成 AERO waiting（Vol. 02 为 WebP data URI），Hero 升级为大字标 + 成熟 AERO 机场舷窗主视觉（主视觉静止，仅云层漂移），并保留 AERO analyzing 小雷达。视觉与时序见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md) 与 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)。
+> 说明：这份文档记录 2026-12-18 的动画根因与修复证据。2026-12-21 的 AERIAL JOURNAL V2 与 2026-12-22 的 Vol. 02 在保留全部审计修复（静态 Boot、`pending`/`idle` 生命周期、返回节点、reduced-motion 覆盖、更新提醒、地图入视口触发）的前提下，把 Boot 视觉从「启动航线/飞机」换成 AERO waiting（Vol. 02 为 WebP data URI），Hero 升级为大字标 + 年轻 AERO 机场舷窗主视觉（主视觉静止，仅云层漂移）；Vol. 02.1（12-24）起 Boot waiting 也改用同一张 welcome 母版裁切，五个状态同一角色、同一年龄感与画风，并保留 AERO analyzing 小雷达。视觉与时序见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md) 与 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)。
 
 日期：2026-12-18（Asia/Shanghai）
 审计对象：`https://wat-sons.github.io/flightly/#/overview`

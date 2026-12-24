@@ -103,9 +103,9 @@ GitHub 自身的 `schedule` 不用于生产：新仓库的定时调度可能延�
 
 Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访问网络。地图数据脚本是维护脚本，不参与构建时联网。
 
-### 视觉资源与字体（AERIAL JOURNAL Vol. 02）
+### 视觉资源与字体（AERIAL JOURNAL Vol. 02.1）
 
-- `public/anime/aero/`：`welcome.webp`（Hero，1344×768：AERO 在机场舷窗边手持登机牌，窗外塔台/跑道/客机）、`searching.webp`（Route Studio 页头）、`analyzing.webp`（Analytics 助手）、`waiting.webp`（Boot + Error）、`empty.webp`（空状态）。母版在 `assets/aero/source/`；由 `scripts/prepare-aero-art.py` 裁切/调色。来源、提示词、用户参考图只作方向、无复制/无输入模型的说明见 [`assets/aero/README.md`](../assets/aero/README.md) 与 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+- `public/anime/aero/`：`welcome.webp`（Hero，1344×768：AERO 在机场舷窗边手持登机牌，窗外塔台/跑道/客机）、`searching.webp`（Route Studio 页头）、`analyzing.webp`（Analytics 助手）、`waiting.webp`（Boot + Error）、`empty.webp`（空状态）。**五个状态全部来自同一张 `welcome-master.webp`**（`assets/aero/source/`）；由 `scripts/prepare-aero-art.py` 裁切/调色，保证 Boot 与 Hero 的角色年龄感、脸与画风一致（Vol. 02.1 起删除旧的 `profile-master.webp`）。来源、提示词、用户参考图只作方向、无复制/无输入模型的说明见 [`assets/aero/README.md`](../assets/aero/README.md) 与 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
 - `public/anime/illustrations/airport/`：`tyn/foc/wuh/xmn/sjw.svg` 城市印章、`route-stamp.svg` 邮戳；`illustrations/sky/`：`clouds-soft.svg`、`sun-halo.svg`、`airport-skyline.svg`；`icons/`：`plane/compass/wing.svg`。
 - Vite 的 `publicDir` 仍为 `data/`（采集数据根）；`public/` 由 `journalPublicDir` 插件在 dev 提供、在 build 结束时复制到 `dist/`。Boot 舞台的 `waiting.webp` 由 `inlineAeroBootArt` 在构建时以 data URI 内联，避免加载器等待额外图片请求。
 - 字体（`src/main.tsx` 导入、`@fontsource` 自托管）：Manrope 800（展示字标/标题）、Noto Sans SC 700（中文粗体标题，约 1.1MB 简体子集）、Inter（正文）、IBM Plex Mono（数据）。Vol. 02 移除了 Cormorant Garamond 与 ZCOOL XiaoWei。
@@ -278,7 +278,7 @@ Amadeus 的 HTTP transport 与 FlyAI 的 CLI runner 均可注入，测试不访�
 
 - 新 token：天空 `#CDEAFC`、云白/纸白 `#F7FBFF`/`#FFFFFF`、海军蓝 `#17283F`、暖橙 `#D9652F`（插画/图表橙 `#F17F45` / `#F5A27C`）、晨光金 `#F6D58B`、监测蓝青 `#2E7FA3`；页面为天空蓝→云白渐变 + 2.2% 纸张颗粒；日志保留轻纸感
 - 标题：Manrope 800 + Noto Sans SC 700（现代粗体，Vol. 02 移除衬线）；正文 Inter；机场代码、价格、时间、数字 IBM Plex Mono
-- 首屏：Hero（超大 FLIGHTLY/AERIAL JOURNAL + 粗体中文主标题 + 成熟 AERO 机场舷窗主视觉 + 真实数据摘要 + 白色真实航线信息条 + AERO 读价 + CTA）→ 地图图集 → 手账航线列表 → 海军蓝价格数据台；网页不是动漫海报，数据与功能入口可见
+- 首屏：Hero（超大 FLIGHTLY/AERIAL JOURNAL + 粗体中文主标题 + 年轻 AERO 机场舷窗主视觉 + 真实数据摘要 + 白色真实航线信息条 + AERO 读价 + CTA）→ 地图图集 → 手账航线列表 → 海军蓝价格数据台；网页不是动漫海报，数据与功能入口可见
 - 角色：AERO 只出现在 Hero、Boot、Route Studio 页头、Analytics 助手、空状态与错误屏；不覆盖图表、坐标轴、价格和日期
 - 装饰：登机牌、城市/机场印章、邮戳、期刊编号、细线与纸张颗粒；不使用蓝紫渐变、低幼 Q 版、过度性感化、无意义发光或大量同款圆角白卡
 - 动效：Hero 分层入场、云层漂移（主视觉保持静止）、AERO analyzing 小雷达；Boot 舞台（真实加载期间）→ 地图进入视口后 `pending`/`activation`/`return`/`focus`/`idle` → 页面转场、抽屉、图表 clip reveal、价格数字变化；`prefers-reduced-motion` 下全部落静态终态，并在 Boot/地图/设置中显示原因，允许用户显式覆盖

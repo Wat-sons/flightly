@@ -1,16 +1,18 @@
 # FLIGHTLY V2 — AERIAL JOURNAL / 空中旅行手札
 
-日期：2026-12-22（Vol. 02；初版 2026-12-21）
+日期：2026-12-24（Vol. 02.1；Vol. 02 初版 2026-12-22，初版 2026-12-21）
 范围：FLIGHTLY 独立项目的视觉升级——Anime Aviation / Aerial Journal。
 定位：**Track your routes. Find your moment.**
 
 ![AERIAL JOURNAL overview](screenshots/overview-journal.png)
 
+> **Vol. 02.1 修正（2026-12-24）**：用户反馈“加载动画的女角色太成熟，而且进入主页的女角色和加载的角色画风不一样”。原因是 Boot 的 `waiting.webp` 来自另一张单独生成的侧脸母版。现在**五个状态全部从同一张 `welcome-master.webp` 裁切**；角色年龄感回调为**二十岁出头的年轻领航员**（清爽、有朝气、从容），保留 Vol. 02 的蓝天/海军蓝/暖橙配色、超大 FLIGHTLY 字标与参考构图，不回到“太糖”的粉嫩领结路线。详见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+
 ## 1. 设计方向（Vol. 02）
 
 初版 AERO 使用浅蓝发、珊瑚领结的扁平矢量，被反馈“太糖”。Vol. 02 根据用户给出的两张参考图重构**构图与气质**，同时保留 FLIGHTLY 的真实数据、功能与手札身份：
 
-- **左侧大字标 + 右侧成熟主视觉**：超大 `FLIGHTLY`（Manrope 800，紧字距）→ `AERIAL JOURNAL` 细字距副标 → 粗体中文主标题 → 英文副题 → 真实数据摘要；右侧是 AERO 的机场舷窗主视觉，从右侧铺开并渐隐入天空。
+- **左侧大字标 + 右侧年轻 AERO 主视觉**：超大 `FLIGHTLY`（Manrope 800，紧字距）→ `AERIAL JOURNAL` 细字距副标 → 粗体中文主标题 → 英文副题 → 真实数据摘要；右侧是年轻 AERO 的机场舷窗主视觉，从右侧铺开并渐隐入天空。
 - **参考图只作方向**：左侧文字/右侧人物/机场舷窗/蓝天/暖橙强调的构图与情绪来自用户参考；没有复制参考图中的人物、Logo、UI 或文字，也没有把参考图输入生成模型。
 - **65% 航空产品界面 / 25% 二次元插画 / 10% 装饰**：真实航线、观测票价、目标价、采集日志与图表保持完整可读；AERO 不遮挡数据。
 - **从“糖水手札”到“清爽航空杂志”**：浅蓝发/珊瑚领结/粉色滤镜/大圆角粉卡移除；改为**深栗棕长发、白/海军蓝飞行夹克、白色耳机、登机牌、机场塔台与跑道、蓝天与积云**。暖橙替代粉珊瑚成为唯一行动强调色，金色只做晨光细节。
@@ -20,7 +22,7 @@
 | --- | --- | --- |
 | 性格 | 冷静、实验、编辑式、非对称 | 明亮、从容、有旅行叙事、精致 |
 | 版式 | 项目索引与实验展板 | 航空杂志式 Hero + 手札数据 |
-| 角色 | 无 | AERO，成年领航员；只在指定位置出现 |
+| 角色 | 无 | AERO，二十岁出头的年轻领航员；只在指定位置出现 |
 | 共同点 | 清晰排版、原创设计、真实截图、不过度装饰 | 同左 |
 
 ## 2. 色彩系统（Vol. 02）
@@ -105,7 +107,7 @@
 - **Empty**：地图/Route Studio/Analytics/价格图使用 `empty.webp`；文案明确“不估算、不补趋势”。
 - **Error**：ATLAS OFFLINE 使用 `waiting.webp`，保留重试与语言切换。
 
-截图（Vol. 02 将重新采集）：[Overview](screenshots/overview-journal.png)、[Atlas](screenshots/overview-journal-atlas.png)、[Routes](screenshots/routes-journal.png)、[Analytics](screenshots/analytics-journal.png)、[Mobile](screenshots/mobile-journal.png)、[Boot](screenshots/boot-journal.png)、[Boot mobile](screenshots/boot-journal-mobile.png)、[AERO sheet](screenshots/aero-character-sheet.png)。
+截图（Vol. 02.1 已重新采集）：[Overview](screenshots/overview-journal.png)、[Atlas](screenshots/overview-journal-atlas.png)、[Routes](screenshots/routes-journal.png)、[Analytics](screenshots/analytics-journal.png)、[Mobile](screenshots/mobile-journal.png)、[Boot](screenshots/boot-journal.png)、[Boot mobile](screenshots/boot-journal-mobile.png)、[AERO sheet](screenshots/aero-character-sheet.png)。
 
 ## 6. 动态设计
 
@@ -127,13 +129,12 @@
 - 目标价、暂停、删除、导入导出、Settings 刷新、错误重试、更新提醒、后台轮询等逻辑未变。
 - 主站只能使用真实线上截图，不在主站画模拟 UI。
 
-## 8. AERO 资源与来源（Vol. 02）
+## 8. AERO 资源与来源（Vol. 02.1）
 
 ```text
 assets/aero/README.md                 来源、提示词、裁切说明
 assets/aero/source/
-  welcome-master.webp                 1344×768 母版（AERO + 登机牌 + 机场舷窗）
-  profile-master.webp                 1344×768 母版（侧脸望向晨光跑道）
+welcome-master.webp                 唯一母版 1344×768（AERO + 登机牌 + 机场舷窗）
 public/anime/aero/
   welcome.webp     searching.webp     analyzing.webp
   waiting.webp     empty.webp
@@ -141,7 +142,8 @@ scripts/prepare-aero-art.py           母版 → 5 个运行时状态（裁切�
 scripts/generate-aero-assets.mjs      城市印章、云、图标（不再写 AERO 素材）
 ```
 
-- 两张母版由 **FLUX.1-schnell**（公共 Hugging Face Space）按本项目原创提示词生成于 2026-12-22；之后由 `scripts/prepare-aero-art.py` 裁切、缩放、调色为五个状态。没有复制、描摹或输入用户参考图；没有使用既有动漫角色名或 IP。
+- 母版 `welcome-master.webp` 由 **FLUX.1-schnell**（公共 Hugging Face Space）按本项目原创提示词生成于 2026-12-22；之后由 `scripts/prepare-aero-art.py` 裁切、缩放、调色为五个状态。没有复制、描摹或输入用户参考图；没有使用既有动漫角色名或 IP。
+- **Vol. 02.1 起，`profile-master.webp` 已删除**；`waiting.webp` 改为 `welcome-master.webp` 裁切。所有状态同源同画风、同年龄感。
 - 详细提示词/裁切框与人物设定见 [`assets/aero/README.md`](../assets/aero/README.md) 与 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
 - 运行时全部本地 WebP；Hero 用 `welcome.webp`；Boot 用构建时内联的 `waiting.webp`；Vite 的 `journalPublicDir` 负责 dev/build 资源路径。
 - 旧矢量 AERO（浅蓝发/珊瑚领结）不再输出或引用；相关函数留在生成脚本中仅作设计历史。
@@ -155,11 +157,11 @@ cd 'D:\Claude Code project\projects\项目主站'
 npm run capture:previews -- --project=flighty
 ```
 
-再把 `projects.ts` / `projectCopy.ts` 的 Flightly 描述、alt、previewNote、verification 和测试期望更新到 Vol. 02（AERO 新造型、机场舷窗、白色真实航线条、新快照日期）；主站继续展示线上真实截图，不另画模拟 UI。
+再把 `projects.ts` / `projectCopy.ts` 的 Flightly 描述、alt、previewNote、verification 和测试期望更新到 Vol. 02.1（年轻 AERO、同一画风五状态、机场舷窗、白色真实航线条、新快照日期）；主站继续展示线上真实截图，不另画模拟 UI。
 
 ## 10. 已知边界
 
-- AERO 为 AI 辅助生成的原创插画（FLUX.1-schnell），不是照片级 3D / 手绘商业原画；五个状态由两张母版裁切调色，不是五套独立姿势。插画中的登机牌细字不可读。
+- AERO 为 AI 辅助生成的原创插画（FLUX.1-schnell），不是照片级 3D / 手绘商业原画；五个状态由**同一张母版**裁切调色，不是五套独立姿势——这是为保证年龄感与画风一致而做的取舍。插画中的登机牌细字不可读。
 - `Noto Sans SC 700` 为约 1.1MB 简体中文子集；繁体/生僻字回退系统字体。
 - 页面仍为 SPA 哈希路由；顶层切换会重挂载页面，地图靠 `return` 与视野记忆保持连续性。
 - 移动端 Hero 约 1218px 高，保留完整字标、标题、数据、CTA、信息条与 AERO 主视觉；地图需滚动或点“查看实时航线图集”进入。

@@ -861,7 +861,7 @@ function characterSheet() {
 /* Write all assets                                                     */
 /* ------------------------------------------------------------------ */
 
-// AERO's five state images are the mature key-visual set under
+// AERO's five state images are all crops of one key visual under
 // public/anime/aero/*.webp, prepared from assets/aero/source with
 // scripts/prepare-aero-art.py. This script now only regenerates the journal
 // decor (city stamps, sky clouds and icons); the early vector AERO studies

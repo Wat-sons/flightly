@@ -1,9 +1,15 @@
-"""Prepare the public AERO state images from the two mature key visuals.
+"""Prepare the public AERO state images from ONE welcome key visual.
 
-The masters live in assets/aero/source/ and were generated from original
-prompts with FLUX.1-schnell (public Hugging Face Space) on 2026-12-22. They are
-not copied from the reference images the user supplied: those images were used
-only as composition / mood direction (big airline wordmark, dark-haired adult
+All five runtime images are cropped from the same welcome-master.webp
+(1344x768), so the loading screen, the analyst cards, the empty states and the
+hero show exactly the same character with the same age and painterly style.
+(Vol. 02.1, 2026-12-24: the earlier separate side-profile master read as a
+different, older character and has been retired.)
+
+The master lives in assets/aero/source/ and was generated from an original
+prompt with FLUX.1-schnell (public Hugging Face Space) on 2026-12-22. It was
+never copied from the two reference images the user supplied; those were used
+only as composition / mood direction (big airline wordmark, dark-haired young
 navigator, airport window, blue sky, orange accent).
 
 Run from the project root:
@@ -38,20 +44,21 @@ def save(im, name, box=None, size=(640, 640), quality=90, bright=1.0, color=1.0)
 
 def main():
     welcome = Image.open(SRC / "welcome-master.webp").convert("RGB")
-    profile = Image.open(SRC / "profile-master.webp").convert("RGB")
 
     # Hero: the full wide key visual (AERO holding a boarding pass at the
     # airport window, control tower and departing jet outside).
     welcome.save(OUT / "welcome.webp", "WEBP", quality=91, method=6)
     print(f"welcome.webp: {welcome.size[0]}x{welcome.size[1]}, {(OUT / 'welcome.webp').stat().st_size // 1024} KB")
 
-    # Route Studio — close, attentive portrait by the window.
+    # Every other state is a crop of that same master -> one face, one age,
+    # one style. Only the framing, brightness and crop position change.
+    # Route Studio - close, attentive portrait by the window.
     save(welcome, "searching.webp", (380, 20, 1020, 660), bright=1.02, color=0.96)
-    # Price Intelligence — AERO holding the boarding pass and reading notes.
+    # Price Intelligence - AERO holding the boarding pass and reading notes.
     save(welcome, "analyzing.webp", (420, 90, 1060, 730), bright=1.03, color=1.0)
-    # Boot / Error — calm side profile, looking out at the morning runway.
-    save(profile, "waiting.webp", (300, 0, 1068, 768), bright=1.03, color=0.97)
-    # Empty pages — the quiet window, with only a hint of AERO at the edge.
+    # Boot / Error - same hero character; no separate side-profile master.
+    save(welcome, "waiting.webp", (380, 40, 1020, 680), bright=1.02, color=0.98)
+    # Empty pages - the quiet window / sky side.
     save(welcome, "empty.webp", (700, 40, 1340, 680), bright=1.06, color=0.92)
 
 

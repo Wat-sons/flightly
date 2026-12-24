@@ -28,7 +28,7 @@
 
 ### Overview — 航线图集
 
-首屏是 **AERIAL JOURNAL Hero**：左侧是超大 `FLIGHTLY` 字标、`AERIAL JOURNAL` 字距副标、粗体中文主标题、真实数据摘要与 CTA；右侧是成熟的 AERO 机场舷窗主视觉（深栗棕长发、白色耳机、白/海军蓝飞行夹克、手持登机牌，窗外是跑道、塔台与客机），从右侧铺开并渐隐入天空。下方是一条**真实数据航线信息条**（不是模拟搜索框）：出发地、目的地、出发日期、最新观测价、状态、AERO 读价与“查看航线”入口，全部来自 `data/`。向下滚动是图集与手账：
+首屏是 **AERIAL JOURNAL Hero**：左侧是超大 `FLIGHTLY` 字标、`AERIAL JOURNAL` 字距副标、粗体中文主标题、真实数据摘要与 CTA；右侧是年轻清爽的 AERO 机场舷窗主视觉（二十岁出头、深栗棕长发、白色耳机、白/海军蓝飞行夹克、手持登机牌，窗外是跑道、塔台与客机），从右侧铺开并渐隐入天空。下方是一条**真实数据航线信息条**（不是模拟搜索框）：出发地、目的地、出发日期、最新观测价、状态、AERO 读价与“查看航线”入口，全部来自 `data/`。向下滚动是图集与手账：
 
 - **01 / LIVE ATLAS**：自动适配航线范围的地图（没有航线时展示世界地图）
 - **02 / ROUTE LEDGER**：Tracked Routes 手账列表——城市印章、机场代码印章、当前价、目标价、历史低与最近观测
@@ -116,7 +116,7 @@
 
 核心原则：
 
-- **手札开篇，图集随后**：首屏是超大 `FLIGHTLY` / `AERIAL JOURNAL` 字标 + 成熟 AERO 机场舷窗主视觉 + 真实航线信息条；真实地图、航线手账与价格分析紧随其后。首屏不是动漫海报：CTA、真实数据摘要和可见的“查看实时航线图集”入口都在。
+- **手札开篇，图集随后**：首屏是超大 `FLIGHTLY` / `AERIAL JOURNAL` 字标 + 年轻 AERO 机场舷窗主视觉 + 真实航线信息条；真实地图、航线手账与价格分析紧随其后。首屏不是动漫海报：CTA、真实数据摘要和可见的“查看实时航线图集”入口都在。
 - **65 / 25 / 10**：65% 航空产品界面、25% 二次元插画、10% 装饰；AERO 只出现在 Hero、Boot、Route Studio 页头、Analytics 助手、空状态和错误屏。
 - **天空蓝 + 云白 + 海军蓝数据台**：页面底色是清透天空蓝/云白；价格图、对比图、档案与发布步骤沿用海军蓝面板，保证数据可读性；日志仍保留轻纸感。
 - **暖橙只做强调，晨光金只做细节**：暖橙 `#D9652F` / `#F17F45` 用于主操作、选中航线、价格与面积；金色只用于目标线和深色面板导览。
@@ -467,11 +467,12 @@ Output directory: dist
 
 ### AERIAL JOURNAL V2 — Anime Aviation（2026-12-21）
 
-- 视觉定位改为 **FLIGHTLY — AERIAL JOURNAL / 空中旅行手札**：日系商业插画、航空杂志排版、成熟轻二次元原创角色与精致数据界面。
-- **Vol. 02（2026-12-22）角色与 Hero 重构**：用户反馈首版 AERO “太糖”，并提供两张参考图作为构图方向。AERO 升级为**深栗棕长发、暖琥珀眼、白色耳机、白/海军蓝飞行夹克、手持登机牌**的成年领航员；画面由机场舷窗、塔台、跑道与蓝天构成。Hero 改为左侧超大 `FLIGHTLY` + `AERIAL JOURNAL` + 粗体中文主标题，右侧主视觉从右侧铺开并渐隐入天空，下方是白色真实航线信息条。参考图只用于构图/气质参考，没有复制人物、Logo 或 UI。
+- 视觉定位改为 **FLIGHTLY — AERIAL JOURNAL / 空中旅行手札**：日系商业插画、航空杂志排版、年轻清爽的二次元原创角色与精致数据界面。
+- **Vol. 02（2026-12-22）角色与 Hero 重构**：用户反馈首版 AERO “太糖”，并提供两张参考图作为构图方向。AERO 升级为**深栗棕长发、暖琥珀眼、白色耳机、白/海军蓝飞行夹克、手持登机牌**的原创领航员；画面由机场舷窗、塔台、跑道与蓝天构成。Hero 改为左侧超大 `FLIGHTLY` + `AERIAL JOURNAL` + 粗体中文主标题，右侧主视觉从右侧铺开并渐隐入天空，下方是白色真实航线信息条。参考图只用于构图/气质参考，没有复制人物、Logo 或 UI。
+- **Vol. 02.1（2026-12-24）角色一致性修正**：用户反馈“加载动画的女角色太成熟，而且进入主页的女角色和加载的角色画风不一样”。原因是 `waiting.webp` 来自另一张单独生成的侧脸母版。现已**删除 `profile-master.webp`，五个状态全部从同一张 `welcome-master.webp` 裁切**，Boot 与 Hero 为同一位年轻 AERO（二十岁出头、清爽有朝气），画风与年龄感一致；不再使用“成年御姐”设定。来源与裁切见 `assets/aero/README.md`。
 - 角色设定、配色与使用规则见 [`docs/AERO_CHARACTER.md`](docs/AERO_CHARACTER.md)，设定表见 [`aero-character-sheet.png`](docs/screenshots/aero-character-sheet.png)；原始提示词、母版与裁切记录见 [`assets/aero/README.md`](assets/aero/README.md)。
 - 资源目录：`public/anime/aero/`（`welcome/searching/analyzing/waiting/empty.webp`）、`public/anime/illustrations/sky/`（含 `airport-skyline.svg`）、`public/anime/illustrations/airport/`（城市印章 + 邮戳）、`public/anime/icons/`。AERO 主视觉为本地化 WebP；Vite 插件在 dev 提供、build 后复制到 `dist/`，Boot 舞台在构建时内联 `waiting.webp`。
-- 新增：Hero（成熟 AERO 机场舷窗主视觉 + 真实数据摘要 + AERO 读价 + 白色真实航线信息条）、手札式航线列表（机场代码印章、城市印章、书签线）、Analytics 分析助手、Boot / Empty / Error 角色状态、更新后的海军蓝数据面与天空蓝 / 云白页面。
+- 新增：Hero（年轻 AERO 机场舷窗主视觉 + 真实数据摘要 + AERO 读价 + 白色真实航线信息条）、手札式航线列表（机场代码印章、城市印章、书签线）、Analytics 分析助手、Boot / Empty / Error 角色状态、更新后的海军蓝数据面与天空蓝 / 云白页面。
 - 字体：Manrope 800（展示）/ Noto Sans SC 700（中文粗体标题）/ Inter / IBM Plex Mono（全部 `@fontsource` 自托管）；早期 Cormorant Garamond 与 ZCOOL XiaoWei 衬线已在 Vol. 02 移除。
 - 设计规范与页面映射见 [`docs/AERIAL_JOURNAL_V2.md`](docs/AERIAL_JOURNAL_V2.md)；新截图：[Overview](docs/screenshots/overview-journal.png)、[Atlas](docs/screenshots/overview-journal-atlas.png)、[Routes](docs/screenshots/routes-journal.png)、[Analytics](docs/screenshots/analytics-journal.png)、[Mobile](docs/screenshots/mobile-journal.png)、[Boot](docs/screenshots/boot-journal.png)。
 - 数据与业务逻辑未变：航线配置、采集、历史、目标价、失败重试、部署与所有真实数据约束保持原样。

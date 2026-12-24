@@ -13,7 +13,9 @@
 >
 > 2026-12-21 **AERIAL JOURNAL V2 / Anime Aviation**：新增原创领航员 AERO 五状态、Hero 舷窗日落 + 真实登机牌、手札式航线列表、Analytics 分析助手、城市印章与 AERO Boot。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。V2 截图：[Overview](screenshots/overview-journal.png)、[Atlas](screenshots/overview-journal-atlas.png)、[Routes](screenshots/routes-journal.png)、[Analytics](screenshots/analytics-journal.png)、[Mobile](screenshots/mobile-journal.png)、[Boot](screenshots/boot-journal.png)、[Boot mobile](screenshots/boot-journal-mobile.png)、[AERO sheet](screenshots/aero-character-sheet.png)。
 >
-> 2026-12-22 **AERO Vol. 02 / 成熟 Anime Aviation 重构**：根据用户两张参考图调整构图与气质。AERO 改为深栗棕长发、暖琥珀眼、白色耳机、白/海军蓝飞行夹克的成年领航员；Hero 改为超大 FLIGHTLY / AERIAL JOURNAL 字标 + 粗体中文主标题 + 右侧机场舷窗主视觉 + 白色真实航线信息条；整体从粉珊瑚/暖纸转为天空蓝/云白/海军蓝/暖橙，移除衬线标题与卡通糖水元素。截图已按最终构建重新采集（文件名同上）；角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)，规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)。
+> 2026-12-24 **Vol. 02.1 / 角色一致性修复**：用户反馈加载角色偏成熟、与主页画风不一致。已删除独立侧脸母版，五个状态（含 Boot waiting）改为同一张 `welcome-master.webp` 裁切；AERO 定位为二十岁出头、清爽有朝气的年轻领航员。截图与本轮构建一并重采（文件名同上）。
+>
+> 2026-12-22 **AERO Vol. 02 / Anime Aviation 重构**：根据用户两张参考图调整构图与气质。AERO 改为深栗棕长发、暖琥珀眼、白色耳机、白/海军蓝飞行夹克的成年领航员；Hero 改为超大 FLIGHTLY / AERIAL JOURNAL 字标 + 粗体中文主标题 + 右侧机场舷窗主视觉 + 白色真实航线信息条；整体从粉珊瑚/暖纸转为天空蓝/云白/海军蓝/暖橙，移除衬线标题与卡通糖水元素。截图已按最终构建重新采集（文件名同上）；角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)，规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)。
 
 > **所有状态 C 和跨区域夹具都只是设计验收数据，不是仓库数据。** 状态 C 的 5 条航线、121 条历史观测、目标价和采集失败，以及跨太平洋 / 欧洲—美国 / 全球夹具均为本地生成，用于验证地图、图表、日志和失败状态；夹具和价格没有进入 `data/`，也不会被采集器引用。仓库当前有 5 条 enabled 航线（TYN→FOC、SJW→FOC、WUH→FOC、TYN→XMN、SJW→XMN）；状态 B 截图使用这 5 条航线的真实 FlyAI 观测。
 

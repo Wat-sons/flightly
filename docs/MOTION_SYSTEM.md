@@ -5,7 +5,7 @@
 
 > **2026-12-18 动画审计修复**：此前“加载动画看不到、地图动画像没生效”的根因是加载页只在 React 挂载后才出现，而真实数据在同一次渲染批次里就绪，导致暖加载时 Boot 在首次绘制前已被卸载；同时地图在进入 `activation` 前会先以 `idle` 终态绘制一帧，然后整张地图从零重播。修复后 Boot 舞台改为 `index.html` 静态内容（首字节即可绘制），地图新增 `pending` 态并自动回到 `idle`；返回 Overview 会重播节点/标签；新增 reduced-motion 诊断与显式覆盖、旧标签页更新提醒。完整根因、前后对比和证据见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)。
 >
-> **2026-12-21 / 12-22 AERIAL JOURNAL V2 → Vol. 02**：Boot 舞台改为内联 AERO waiting（WebP data URI）+ 云层 + 文件/扫描线；Hero 重构为左侧大字标 + 右侧成熟 AERO 机场舷窗主视觉，新增分层入场与云层漂移；**主视觉保持静止**（初版 aero-float 已移除）；AERO analyzing 小雷达保留。地图完整 activation 等待地图**进入视口**后触发。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
+> **2026-12-21 / 12-22 AERIAL JOURNAL V2 → Vol. 02 → Vol. 02.1**：Boot 舞台改为内联 AERO waiting（WebP data URI）+ 云层 + 文件/扫描线；Hero 重构为左侧大字标 + 右侧年轻 AERO 机场舷窗主视觉，新增分层入场与云层漂移；**主视觉保持静止**（初版 aero-float 已移除）；AERO analyzing 小雷达保留。地图完整 activation 等待地图**进入视口**后触发。Vol. 02.1（12-24）将 Boot waiting 改为与 Hero 同一张欢迎母版的裁切，五个状态同角色同画风。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。
 
 ## 设计目标
 
