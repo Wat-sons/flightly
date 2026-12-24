@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-24T05:15:57Z",
+  "lastSuccessfulAt": "2026-12-24T05:31:16Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -77,10 +77,16 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-24T03:01:33Z",
-      "currentPrice": 530.0,
-      "flightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
+      "observedAt": "2026-12-24T05:31:16Z",
+      "currentPrice": 500.0,
+      "flightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
       "offers": [
+        {
+          "flightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
+          "price": 500.0,
+          "currency": "CNY",
+          "source": "fliggy_flyai"
+        },
         {
           "flightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
           "price": 530.0,
@@ -120,12 +126,6 @@
         {
           "flightId": "MF8746:WUH-FOC:2027-02-06 16:45:00",
           "price": 899.0,
-          "currency": "CNY",
-          "source": "fliggy_flyai"
-        },
-        {
-          "flightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
-          "price": 930.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         }
