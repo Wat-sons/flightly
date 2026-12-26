@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-26T17:16:03Z",
+  "lastSuccessfulAt": "2026-12-26T17:31:13Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -77,7 +77,7 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-26T15:01:28Z",
+      "observedAt": "2026-12-26T17:31:13Z",
       "currentPrice": 498.0,
       "flightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
       "offers": [
