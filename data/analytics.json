@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-27T23:31:10Z",
+  "lastSuccessfulAt": "2026-12-27T23:45:49Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -49,16 +49,16 @@
       "currentPrice": 550.0,
       "currentFlightId": "FU6518:TYN-FOC:2027-01-23 18:55:00",
       "previousPrice": 550.0,
-      "previousAt": "2026-12-27T23:01:25Z",
+      "previousAt": "2026-12-27T23:31:10Z",
       "changeAmount": 0.0,
       "changePercent": 0.0,
       "lowestPrice": 548.0,
       "lowestAt": "2026-12-17T12:34:58Z",
       "highestPrice": 560.0,
       "highestAt": "2026-12-17T14:29:21Z",
-      "averagePrice": 557.6,
-      "sampleCount": 376,
-      "lastSampleAt": "2026-12-27T23:31:10Z",
+      "averagePrice": 557.58,
+      "sampleCount": 377,
+      "lastSampleAt": "2026-12-27T23:45:49Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-51e5fa3434ba",
-      "at": "2026-12-25T23:46:14Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 0,
-      "failureCount": 1,
-      "successRouteIds": [],
-      "failedRouteIds": [
-        "tyn-foc-20270123"
-      ],
-      "complete": false
-    },
     {
       "id": "run-1f3f6c65c95c",
       "at": "2026-12-26T00:01:31Z",
@@ -2700,6 +2687,19 @@
     {
       "id": "run-23d582b541fa",
       "at": "2026-12-27T23:31:10Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-c1f46ff43e20",
+      "at": "2026-12-27T23:45:49Z",
       "source": "fliggy_flyai",
       "activeRouteCount": 1,
       "successCount": 1,
