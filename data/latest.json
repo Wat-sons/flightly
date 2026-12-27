@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-27T12:01:46Z",
+  "lastSuccessfulAt": "2026-12-27T12:07:29Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -48,13 +48,13 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-27T07:16:14Z",
-      "currentPrice": 621.0,
+      "observedAt": "2026-12-27T12:07:29Z",
+      "currentPrice": 620.0,
       "flightId": "9C7237:SJW-FOC:2027-01-30 16:55:00",
       "offers": [
         {
           "flightId": "9C7237:SJW-FOC:2027-01-30 16:55:00",
-          "price": 621.0,
+          "price": 620.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         },
