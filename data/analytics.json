@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-28T19:16:03Z",
+  "lastSuccessfulAt": "2026-12-28T19:45:57Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -86,19 +86,19 @@
       "routeId": "wuh-foc-20270206",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 500.0,
-      "currentFlightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
+      "currentPrice": 860.0,
+      "currentFlightId": "MU7757:WUH-FOC:2027-02-06 09:50:00",
       "previousPrice": 500.0,
-      "previousAt": "2026-12-28T15:01:34Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
+      "previousAt": "2026-12-28T17:31:31Z",
+      "changeAmount": 360.0,
+      "changePercent": 72.0,
       "lowestPrice": 498.0,
       "lowestAt": "2026-12-26T15:01:28Z",
-      "highestPrice": 530.0,
-      "highestAt": "2026-12-17T14:49:25Z",
-      "averagePrice": 513.51,
-      "sampleCount": 53,
-      "lastSampleAt": "2026-12-28T17:31:31Z",
+      "highestPrice": 860.0,
+      "highestAt": "2026-12-28T19:45:57Z",
+      "averagePrice": 519.93,
+      "sampleCount": 54,
+      "lastSampleAt": "2026-12-28T19:45:57Z",
       "targetPrice": null,
       "belowTarget": false
     }
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-3f7616532c24",
-      "at": "2026-12-26T19:46:18Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 0,
-      "failureCount": 1,
-      "successRouteIds": [],
-      "failedRouteIds": [
-        "wuh-foc-20270206"
-      ],
-      "complete": false
-    },
     {
       "id": "run-0a4505911eaf",
       "at": "2026-12-26T20:01:30Z",
@@ -2709,6 +2696,19 @@
         "tyn-foc-20270123"
       ],
       "complete": false
+    },
+    {
+      "id": "run-e12cca4433d9",
+      "at": "2026-12-28T19:45:57Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "wuh-foc-20270206"
+      ],
+      "failedRouteIds": [],
+      "complete": true
     }
   ]
 }
