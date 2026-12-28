@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-28T06:46:20Z",
+  "lastSuccessfulAt": "2026-12-28T07:01:28Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -46,19 +46,19 @@
       "routeId": "tyn-foc-20270123",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 549.0,
+      "currentPrice": 550.0,
       "currentFlightId": "FU6518:TYN-FOC:2027-01-23 18:55:00",
       "previousPrice": 549.0,
-      "previousAt": "2026-12-28T06:31:14Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
+      "previousAt": "2026-12-28T06:46:20Z",
+      "changeAmount": 1.0,
+      "changePercent": 0.18,
       "lowestPrice": 548.0,
       "lowestAt": "2026-12-17T12:34:58Z",
       "highestPrice": 560.0,
       "highestAt": "2026-12-17T14:29:21Z",
-      "averagePrice": 557.28,
-      "sampleCount": 392,
-      "lastSampleAt": "2026-12-28T06:46:20Z",
+      "averagePrice": 557.26,
+      "sampleCount": 393,
+      "lastSampleAt": "2026-12-28T07:01:28Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-c28c02e34cbd",
-      "at": "2026-12-26T07:01:29Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "tyn-foc-20270123"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-b587c0894503",
       "at": "2026-12-26T07:15:54Z",
@@ -2700,6 +2687,19 @@
     {
       "id": "run-d5260013de28",
       "at": "2026-12-28T06:46:20Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-11f7b119a21c",
+      "at": "2026-12-28T07:01:28Z",
       "source": "fliggy_flyai",
       "activeRouteCount": 1,
       "successCount": 1,
