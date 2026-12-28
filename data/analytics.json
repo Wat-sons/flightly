@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-28T21:45:55Z",
+  "lastSuccessfulAt": "2026-12-28T22:16:13Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -86,19 +86,19 @@
       "routeId": "wuh-foc-20270206",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 860.0,
-      "currentFlightId": "MU7757:WUH-FOC:2027-02-06 09:50:00",
-      "previousPrice": 500.0,
-      "previousAt": "2026-12-28T17:31:31Z",
-      "changeAmount": 360.0,
-      "changePercent": 72.0,
+      "currentPrice": 500.0,
+      "currentFlightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
+      "previousPrice": 860.0,
+      "previousAt": "2026-12-28T19:45:57Z",
+      "changeAmount": -360.0,
+      "changePercent": -41.86,
       "lowestPrice": 498.0,
       "lowestAt": "2026-12-26T15:01:28Z",
       "highestPrice": 860.0,
       "highestAt": "2026-12-28T19:45:57Z",
-      "averagePrice": 519.93,
-      "sampleCount": 54,
-      "lastSampleAt": "2026-12-28T19:45:57Z",
+      "averagePrice": 519.56,
+      "sampleCount": 55,
+      "lastSampleAt": "2026-12-28T22:16:13Z",
       "targetPrice": null,
       "belowTarget": false
     }
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-ec1d20dd5644",
-      "at": "2026-12-26T22:15:51Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 0,
-      "failureCount": 1,
-      "successRouteIds": [],
-      "failedRouteIds": [
-        "wuh-foc-20270206"
-      ],
-      "complete": false
-    },
     {
       "id": "run-b42ce3ca02bb",
       "at": "2026-12-26T22:31:14Z",
@@ -2709,6 +2696,19 @@
         "tyn-foc-20270123"
       ],
       "complete": false
+    },
+    {
+      "id": "run-c46325304db3",
+      "at": "2026-12-28T22:16:13Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "wuh-foc-20270206"
+      ],
+      "failedRouteIds": [],
+      "complete": true
     }
   ]
 }
