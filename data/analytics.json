@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-29T04:15:53Z",
+  "lastSuccessfulAt": "2026-12-29T04:31:19Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -46,19 +46,19 @@
       "routeId": "tyn-foc-20270123",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 550.0,
+      "currentPrice": 549.0,
       "currentFlightId": "FU6518:TYN-FOC:2027-01-23 18:55:00",
       "previousPrice": 550.0,
-      "previousAt": "2026-12-29T03:45:56Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
+      "previousAt": "2026-12-29T04:15:53Z",
+      "changeAmount": -1.0,
+      "changePercent": -0.18,
       "lowestPrice": 548.0,
       "lowestAt": "2026-12-17T12:34:58Z",
       "highestPrice": 560.0,
       "highestAt": "2026-12-17T14:29:21Z",
-      "averagePrice": 556.68,
-      "sampleCount": 427,
-      "lastSampleAt": "2026-12-29T04:15:53Z",
+      "averagePrice": 556.66,
+      "sampleCount": 428,
+      "lastSampleAt": "2026-12-29T04:31:19Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-f30cc8e13808",
-      "at": "2026-12-27T04:31:11Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "tyn-foc-20270123"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-b100b8a0c169",
       "at": "2026-12-27T04:46:20Z",
@@ -2700,6 +2687,19 @@
     {
       "id": "run-dcbd26e5bf6d",
       "at": "2026-12-29T04:15:53Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-99a5ec520b9f",
+      "at": "2026-12-29T04:31:19Z",
       "source": "fliggy_flyai",
       "activeRouteCount": 1,
       "successCount": 1,
