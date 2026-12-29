@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-29T08:16:07Z",
+  "lastSuccessfulAt": "2026-12-29T08:31:32Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -46,19 +46,19 @@
       "routeId": "tyn-foc-20270123",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 580.0,
-      "currentFlightId": "FU6518:TYN-FOC:2027-01-23 18:55:00",
+      "currentPrice": 579.0,
+      "currentFlightId": "MF8122:TYN-FOC:2027-01-23 20:15:00",
       "previousPrice": 580.0,
-      "previousAt": "2026-12-29T07:31:17Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
+      "previousAt": "2026-12-29T08:01:56Z",
+      "changeAmount": -1.0,
+      "changePercent": -0.17,
       "lowestPrice": 548.0,
       "lowestAt": "2026-12-17T12:34:58Z",
       "highestPrice": 580.0,
       "highestAt": "2026-12-29T07:31:17Z",
-      "averagePrice": 556.66,
-      "sampleCount": 437,
-      "lastSampleAt": "2026-12-29T08:01:56Z",
+      "averagePrice": 556.71,
+      "sampleCount": 438,
+      "lastSampleAt": "2026-12-29T08:31:32Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-d2fb14f03d13",
-      "at": "2026-12-27T08:31:35Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "tyn-foc-20270123"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-af8e3482bedd",
       "at": "2026-12-27T08:45:57Z",
@@ -2706,6 +2693,19 @@
       "failureCount": 0,
       "successRouteIds": [
         "tyn-xmn-20270130"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-fa1069baff62",
+      "at": "2026-12-29T08:31:32Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-foc-20270123"
       ],
       "failedRouteIds": [],
       "complete": true
