@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-30T18:07:28Z",
+  "lastSuccessfulAt": "2026-12-30T18:16:21Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -171,7 +171,7 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-30T16:01:30Z",
+      "observedAt": "2026-12-30T18:16:21Z",
       "currentPrice": 880.0,
       "flightId": "NS3263:SJW-XMN:2027-02-06 07:30:00",
       "offers": [
