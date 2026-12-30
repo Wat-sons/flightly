@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-30T05:15:54Z",
+  "lastSuccessfulAt": "2026-12-30T05:31:19Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -86,19 +86,19 @@
       "routeId": "wuh-foc-20270206",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 499.0,
+      "currentPrice": 498.0,
       "currentFlightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
-      "previousPrice": 498.0,
-      "previousAt": "2026-12-29T17:31:21Z",
-      "changeAmount": 1.0,
-      "changePercent": 0.2,
+      "previousPrice": 499.0,
+      "previousAt": "2026-12-30T03:01:26Z",
+      "changeAmount": -1.0,
+      "changePercent": -0.2,
       "lowestPrice": 498.0,
       "lowestAt": "2026-12-26T15:01:28Z",
       "highestPrice": 860.0,
       "highestAt": "2026-12-28T19:45:57Z",
-      "averagePrice": 517.03,
-      "sampleCount": 63,
-      "lastSampleAt": "2026-12-30T03:01:26Z",
+      "averagePrice": 516.73,
+      "sampleCount": 64,
+      "lastSampleAt": "2026-12-30T05:31:19Z",
       "targetPrice": null,
       "belowTarget": false
     }
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-9f1232fb28bd",
-      "at": "2026-12-28T05:31:13Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "wuh-foc-20270206"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-0ee8a0562db6",
       "at": "2026-12-28T05:45:55Z",
@@ -2706,6 +2693,19 @@
       "failureCount": 0,
       "successRouteIds": [
         "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-0145b8603aba",
+      "at": "2026-12-30T05:31:19Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "wuh-foc-20270206"
       ],
       "failedRouteIds": [],
       "complete": true
