@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2026-12-31T08:46:02Z",
+  "lastSuccessfulAt": "2026-12-31T09:01:25Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2026-12-31T08:31:15Z",
+      "observedAt": "2026-12-31T09:01:25Z",
       "currentPrice": 543.0,
       "flightId": "MF8122:TYN-FOC:2027-01-23 20:15:00",
       "offers": [
