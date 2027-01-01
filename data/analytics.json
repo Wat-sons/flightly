@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2027-01-01T10:15:49Z",
+  "lastSuccessfulAt": "2027-01-01T10:45:47Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -66,19 +66,19 @@
       "routeId": "tyn-xmn-20270130",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 760.0,
-      "currentFlightId": "G54055:TYN-XMN:2027-01-30 16:15:00",
-      "previousPrice": 743.0,
-      "previousAt": "2027-01-01T06:01:22Z",
-      "changeAmount": 17.0,
-      "changePercent": 2.29,
+      "currentPrice": 744.0,
+      "currentFlightId": "MF8154:TYN-XMN:2027-01-30 20:10:00",
+      "previousPrice": 760.0,
+      "previousAt": "2027-01-01T08:16:10Z",
+      "changeAmount": -16.0,
+      "changePercent": -2.11,
       "lowestPrice": 649.0,
       "lowestAt": "2026-12-20T05:31:13Z",
       "highestPrice": 760.0,
       "highestAt": "2027-01-01T08:16:10Z",
-      "averagePrice": 711.74,
-      "sampleCount": 104,
-      "lastSampleAt": "2027-01-01T08:16:10Z",
+      "averagePrice": 712.05,
+      "sampleCount": 105,
+      "lastSampleAt": "2027-01-01T10:45:47Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-89b7b56053aa",
-      "at": "2026-12-30T10:46:00Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "tyn-xmn-20270130"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-cb9e9e024d20",
       "at": "2026-12-30T11:01:30Z",
@@ -2709,6 +2696,19 @@
         "tyn-foc-20270123"
       ],
       "complete": false
+    },
+    {
+      "id": "run-ac660adba8b1",
+      "at": "2027-01-01T10:45:47Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-xmn-20270130"
+      ],
+      "failedRouteIds": [],
+      "complete": true
     }
   ]
 }
