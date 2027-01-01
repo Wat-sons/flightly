@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2027-01-01T17:45:50Z",
+  "lastSuccessfulAt": "2027-01-01T18:01:21Z",
   "routes": [
     {
       "routeId": "tyn-foc-20270123",
@@ -130,13 +130,13 @@
       "status": "observed",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "observedAt": "2027-01-01T15:31:09Z",
-      "currentPrice": 744.0,
+      "observedAt": "2027-01-01T18:01:21Z",
+      "currentPrice": 749.0,
       "flightId": "MF8154:TYN-XMN:2027-01-30 20:10:00",
       "offers": [
         {
           "flightId": "MF8154:TYN-XMN:2027-01-30 20:10:00",
-          "price": 744.0,
+          "price": 749.0,
           "currency": "CNY",
           "source": "fliggy_flyai"
         },
