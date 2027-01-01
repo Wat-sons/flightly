@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2027-01-01T08:01:23Z",
+  "lastSuccessfulAt": "2027-01-01T08:16:10Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -66,19 +66,19 @@
       "routeId": "tyn-xmn-20270130",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 743.0,
-      "currentFlightId": "MF8154:TYN-XMN:2027-01-30 20:10:00",
+      "currentPrice": 760.0,
+      "currentFlightId": "G54055:TYN-XMN:2027-01-30 16:15:00",
       "previousPrice": 743.0,
-      "previousAt": "2027-01-01T03:31:04Z",
-      "changeAmount": 0.0,
-      "changePercent": 0.0,
+      "previousAt": "2027-01-01T06:01:22Z",
+      "changeAmount": 17.0,
+      "changePercent": 2.29,
       "lowestPrice": 649.0,
       "lowestAt": "2026-12-20T05:31:13Z",
-      "highestPrice": 750.0,
-      "highestAt": "2026-12-27T06:01:31Z",
-      "averagePrice": 711.27,
-      "sampleCount": 103,
-      "lastSampleAt": "2027-01-01T06:01:22Z",
+      "highestPrice": 760.0,
+      "highestAt": "2027-01-01T08:16:10Z",
+      "averagePrice": 711.74,
+      "sampleCount": 104,
+      "lastSampleAt": "2027-01-01T08:16:10Z",
       "targetPrice": null,
       "belowTarget": false
     },
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-44403e7e48c8",
-      "at": "2026-12-30T08:15:53Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "tyn-xmn-20270130"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-80d5af0b4542",
       "at": "2026-12-30T08:31:15Z",
@@ -2706,6 +2693,19 @@
       "failureCount": 0,
       "successRouteIds": [
         "tyn-foc-20270123"
+      ],
+      "failedRouteIds": [],
+      "complete": true
+    },
+    {
+      "id": "run-f0a1ce941493",
+      "at": "2027-01-01T08:16:10Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "tyn-xmn-20270130"
       ],
       "failedRouteIds": [],
       "complete": true
