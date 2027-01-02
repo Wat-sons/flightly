@@ -30,12 +30,12 @@ const RANGES: Array<{ key: RangeKey; days: number | null }> = [
 ];
 
 const SERIES_COLORS = [
-  "#F17F45",
-  "#4C9FD8",
-  "#F6D58B",
-  "#8FC8E8",
-  "#7BB8A0",
-  "#E9B38C",
+  "#FF6B7A",
+  "#A78BFA",
+  "#5BC8F5",
+  "#F2C14E",
+  "#6EE7B7",
+  "#FF9A8B",
 ];
 
 interface ChartRow {
@@ -233,7 +233,7 @@ export function RouteComparisonChart({
 
   return (
     <section
-      className="comparison-chart ink-surface overflow-hidden rounded-[30px] border border-white/10 text-white"
+      className="comparison-chart ink-surface reze-cut relative overflow-hidden border border-white/12 text-white"
       aria-label={t("Route comparison for {count} routes", {
         count: comparisonRoutes.length,
       })}
@@ -247,7 +247,7 @@ export function RouteComparisonChart({
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <h3 className="font-hero text-[27px] font-bold leading-none tracking-[0.01em]">
+            <h3 className="font-hero text-[34px] font-normal leading-none tracking-[0.015em]">
               {t("All routes")}
             </h3>
             <span className="font-mono text-[9px] text-white/40">
@@ -259,7 +259,7 @@ export function RouteComparisonChart({
           </p>
         </div>
         <div
-          className="flex w-fit items-center gap-0.5 rounded-full border border-white/15 p-0.5"
+          className="flex w-fit items-center gap-0.5 rounded-sm border border-white/15 p-0.5"
           role="group"
           aria-label={t("History range")}
         >
@@ -269,9 +269,9 @@ export function RouteComparisonChart({
               type="button"
               aria-pressed={range === option.key}
               onClick={() => setRange(option.key)}
-              className={`focus-ring-dark rounded-full px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
+              className={`focus-ring-dark rounded-sm px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
                 range === option.key
-                  ? "bg-highlight text-ink"
+                  ? "bg-highlight text-[#0b0c12]"
                   : "text-white/50 hover:text-white"
               }`}
             >
@@ -290,9 +290,9 @@ export function RouteComparisonChart({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelectRoute(item.view.id)}
-              className={`focus-ring-dark flex min-w-0 items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+              className={`focus-ring-dark flex min-w-0 items-start justify-between gap-2 rounded-sm border px-3 py-2.5 text-left transition-colors ${
                 selected
-                  ? "border-white/25 bg-white/[0.08]"
+                  ? "border-coral/70 bg-coral/15"
                   : "border-white/10 bg-white/[0.025] hover:border-white/25"
               }`}
             >
@@ -406,7 +406,7 @@ export function RouteComparisonChart({
                         comparisonRoutes.length <= 8
                           ? {
                               r: selected ? 2.7 : 1.9,
-                              fill: "#17283F",
+                              fill: "#0B0D15",
                               stroke: item.color,
                               strokeWidth: 1.1,
                             }
@@ -415,7 +415,7 @@ export function RouteComparisonChart({
                       activeDot={{
                         r: 4,
                         fill: item.color,
-                        stroke: "#FFFDF8",
+                        stroke: "#F4F1EA",
                         strokeWidth: 1.2,
                       }}
                       isAnimationActive={false}

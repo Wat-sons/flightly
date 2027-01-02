@@ -21,7 +21,7 @@ import type {
 } from "../types";
 import { AtlasDrawer } from "../components/AtlasDrawer";
 import { AtlasMap } from "../components/AtlasMap";
-import { JournalHero } from "../components/JournalHero";
+import { RezeHero } from "../components/RezeHero";
 import { PriceChart } from "../components/PriceChart";
 import { RouteComparisonChart } from "../components/RouteComparisonChart";
 import { RouteDossier } from "../components/RouteDossier";
@@ -105,7 +105,7 @@ export function OverviewPage({
       data-reveal-mode={revealMode}
       style={pageRevealVars(revealMode)}
     >
-      <JournalHero
+      <RezeHero
         views={views}
         selectedRoute={selectedRoute}
         summary={summary}
@@ -127,8 +127,8 @@ export function OverviewPage({
                   <span className="mx-1.5 text-ink/20">/</span>
                   {t("{count} ACTIVE", { count: summary.activeCount })}
                 </span>
-                <span className="postmark bg-paper/80 px-2.5 py-1">
-                  OBSERVED ONLY
+                <span className="postmark bg-[#0b0d15] px-2.5 py-1">
+                  REZE / OBSERVED ONLY
                 </span>
               </div>
             }
@@ -168,7 +168,7 @@ export function OverviewPage({
               </div>
               <a
                 href={navHref("routes")}
-                className="focus-ring inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-coral"
+                className="focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
               >
                 {t("Open Route Studio")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -202,7 +202,7 @@ export function OverviewPage({
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
                     {step.index}
                   </p>
-                  <h3 className="mt-4 font-hero text-[21px] leading-tight text-ink">
+                  <h3 className="mt-4 font-hero text-[24px] leading-tight tracking-[0.01em] text-ink">
                     {step.title}
                   </h3>
                   <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/65">
@@ -227,7 +227,7 @@ export function OverviewPage({
                     </span>
                     <a
                       href={navHref("routes")}
-                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
+                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink transition-colors hover:text-coral"
                     >
                       {t("Manage routes")}
                       <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
@@ -267,7 +267,7 @@ export function OverviewPage({
                   action={
                     <a
                       href={navHref("analytics")}
-                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-coral"
+                      className="focus-ring inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink transition-colors hover:text-coral"
                     >
                       {t("Full analysis")}
                       <ArrowRight className="h-3 w-3" strokeWidth={1.6} />

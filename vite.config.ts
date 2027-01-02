@@ -11,7 +11,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
-const JOURNAL_PUBLIC = resolve(ROOT, "public");
+const REZE_PUBLIC = resolve(ROOT, "public");
 
 const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
@@ -27,23 +27,23 @@ const MIME: Record<string, string> = {
 
 /**
  * The data/ directory is Vite's publicDir (the collector writes there and the
- * site reads routes.json / latest.json from the root). The AERIAL JOURNAL art
- * lives in a conventional public/ folder, so serve it in dev and copy it into
- * dist after the build.
+ * site reads routes.json / latest.json from the root). The FLIGHTLY × REZE
+ * art lives in a conventional public/reze folder, so serve it in dev and copy
+ * it into dist after the build.
  */
-function journalPublicDir(): Plugin {
+function rezePublicDir(): Plugin {
   return {
-    name: "flightly-journal-public",
+    name: "flightly-reze-public",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        if (!request.url || !request.url.startsWith("/anime/")) {
+        if (!request.url || !request.url.startsWith("/reze/")) {
           next();
           return;
         }
         const requestPath = decodeURIComponent(request.url.split("?")[0]);
-        const filePath = resolve(JOURNAL_PUBLIC, `.${requestPath}`);
+        const filePath = resolve(REZE_PUBLIC, `.${requestPath}`);
         if (
-          !filePath.startsWith(JOURNAL_PUBLIC) ||
+          !filePath.startsWith(REZE_PUBLIC) ||
           !existsSync(filePath) ||
           statSync(filePath).isDirectory()
         ) {
@@ -59,38 +59,38 @@ function journalPublicDir(): Plugin {
       });
     },
     closeBundle() {
-      if (existsSync(JOURNAL_PUBLIC)) {
-        cpSync(JOURNAL_PUBLIC, resolve(ROOT, "dist"), { recursive: true });
+      if (existsSync(REZE_PUBLIC)) {
+        cpSync(REZE_PUBLIC, resolve(ROOT, "dist"), { recursive: true });
       }
     },
   };
 }
 
 /**
- * Inline AERO's waiting illustration into the boot stage so the first paint
+ * Inline Reze's loading illustration into the boot stage so the first paint
  * already contains her — no extra image request before the loader appears.
- * The mature key visual is a WebP; it is embedded as a data URI at build time.
+ * The key visual is a WebP; it is embedded as a data URI at build time.
  */
-function inlineAeroBootArt(): Plugin {
+function inlineRezeBootArt(): Plugin {
   return {
-    name: "flightly-aero-boot-inline",
+    name: "flightly-reze-boot-inline",
     transformIndexHtml(html) {
-      if (!html.includes("<!--AERO_BOOT_INLINE-->")) {
+      if (!html.includes("<!--REZE_BOOT_INLINE-->")) {
         return html;
       }
-      const asset = resolve(JOURNAL_PUBLIC, "anime/aero/waiting.webp");
+      const asset = resolve(REZE_PUBLIC, "reze/characters/reze-loading.webp");
       if (!existsSync(asset)) {
         return html;
       }
       const base64 = readFileSync(asset).toString("base64");
-      const img = `<img class="boot-aero-img" src="data:image/webp;base64,${base64}" alt="" width="640" height="640" decoding="sync" fetchpriority="high" />`;
-      return html.replace("<!--AERO_BOOT_INLINE-->", img);
+      const img = `<img class="boot-reze-img" src="data:image/webp;base64,${base64}" alt="" width="1024" height="576" decoding="sync" fetchpriority="high" />`;
+      return html.replace("<!--REZE_BOOT_INLINE-->", img);
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), journalPublicDir(), inlineAeroBootArt()],
+  plugins: [react(), rezePublicDir(), inlineRezeBootArt()],
   base: "./",
   // The repository's data/ directory is the static public data root. The site
   // reads routes.json, latest.json, analytics.json and history/*.jsonl from it.

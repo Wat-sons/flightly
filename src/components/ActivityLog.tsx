@@ -131,13 +131,14 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
   const visible = limit ? events.slice(0, limit) : events;
   return (
     <section
-      className="journal-paper rounded-[26px]"
+      className="journal-paper reze-cut relative overflow-hidden"
       aria-label={t("COLLECTION JOURNAL")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
+      <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-coral via-violet to-transparent" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
-          <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
+          <h3 className="font-hero text-[24px] font-normal leading-none tracking-[0.02em] text-ink">
             {t("COLLECTION JOURNAL")}
           </h3>
         </div>
@@ -165,7 +166,7 @@ export function ActivityLog({ events, limit }: ActivityLogProps) {
           {visible.map((event) => (
             <li
               key={event.id}
-              className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-t border-ink/10 px-5 py-4 first:border-t-0"
+              className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-t border-dashed border-white/10 px-5 py-4 first:border-t-0"
             >
               <div className="font-mono leading-none">
                 <p className="text-[11px] text-ink">

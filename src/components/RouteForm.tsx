@@ -80,7 +80,7 @@ function Field({
 }
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-ink/15 bg-white px-3 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-secondary/45 focus:border-coral";
+  "h-11 w-full rounded-sm border border-white/20 bg-[#0b0d15] px-3 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-secondary/45 focus:border-coral";
 
 export function RouteForm({
   open,
@@ -256,16 +256,16 @@ export function RouteForm({
               <span className="font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-secondary">
                 {t("TRIP TYPE *")}
               </span>
-              <div className="mt-2 inline-flex rounded-full border border-ink/15 bg-white p-1">
+              <div className="mt-2 inline-flex rounded-sm border border-white/20 bg-[#0b0d15] p-1">
                 {(["one_way", "round_trip"] as const).map((type) => (
                   <button
                     key={type}
                     type="button"
                     aria-pressed={form.tripType === type}
                     onClick={() => handleTripType(type)}
-                    className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
+                    className={`focus-ring rounded-sm px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
                       form.tripType === type
-                        ? "bg-ink text-white"
+                        ? "bg-coral text-white"
                         : "text-secondary hover:text-ink"
                     }`}
                   >
@@ -380,12 +380,12 @@ export function RouteForm({
                 />
               </Field>
             </div>
-            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-ink/10 bg-white/65 px-4 py-3">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-sm border border-white/10 bg-white/[0.03] px-4 py-3">
               <input
                 type="checkbox"
                 checked={form.enabled}
                 onChange={(event) => update("enabled", event.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#D9652F]"
+              className="mt-0.5 h-4 w-4 accent-[#E23A4E]"
               />
               <span>
                 <span className="block font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-ink">
@@ -401,17 +401,17 @@ export function RouteForm({
           </section>
         </div>
 
-        <div className="sticky bottom-0 mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-ink/10 bg-paper/95 px-5 py-3 sm:px-6">
+        <div className="sticky bottom-0 mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-white/10 bg-[#0d0f18]/95 px-5 py-3 sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="focus-ring rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-secondary transition-colors hover:border-ink hover:text-ink"
+            className="focus-ring rounded-sm border border-white/20 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-secondary transition-colors hover:border-coral hover:text-ink"
           >
             {t("CANCEL")}
           </button>
           <button
             type="submit"
-            className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+            className="focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
             {t("ADD TO WORKING COPY")}

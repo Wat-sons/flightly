@@ -447,10 +447,10 @@ const zh: Record<string, string> = {
   "History could not be read": "无法读取历史记录",
 };
 
-// AERIAL interface copy. Kept separate from the original TERMINAL deck so the
+// REZE EDITION interface copy. Kept separate from the original TERMINAL deck so the
 // map-first language can evolve without disturbing legacy dictionary entries.
-const aerialZh: Record<string, string> = {
-  "FLIGHTLY AERIAL home": "FLIGHTLY AERIAL JOURNAL 首页",
+const rezeZh: Record<string, string> = {
+  "FLIGHTLY REZE home": "FLIGHTLY × REZE 首页",
   "LAST UPDATED": "最近更新",
   "DRAWING YOUR ATLAS": "正在绘制图集",
   "Connecting to fare data.": "正在连接票价数据。",
@@ -463,7 +463,7 @@ const aerialZh: Record<string, string> = {
   "FLIGHTLY reads static JSON and JSONL files from this site. One of the required files was missing, unavailable, or malformed.":
     "FLIGHTLY 从本地读取静态 JSON 与 JSONL 文件。某个必需文件缺失、不可用或格式错误。",
 
-  "AERIAL / CONTROL ROOM": "AERIAL JOURNAL / 控制室",
+  "REZE / CONTROL ROOM": "REZE / 控制室",
   "DATA FEED": "数据源",
   "Refresh feed": "刷新数据源",
   "Refreshing re-reads the static data files. It does not start a collector run.":
@@ -543,7 +543,7 @@ const aerialZh: Record<string, string> = {
   "Airport coordinate data unavailable. Routes remain listed below.":
     "机场坐标数据不可用。航线仍列在下方。",
 
-  "AERIAL ANALYTICS": "AERIAL 分析",
+  "REZE ANALYTICS": "REZE 分析",
   "Price Intelligence": "价格分析",
   "Observed fares over time, with the target line in view. Built only from stored observations.":
     "按时间查看观测票价，并把目标价放在视野里。只使用已存储的观测。",
@@ -621,8 +621,7 @@ const aerialZh: Record<string, string> = {
   "{count} RECORD": "记录 {count} 条",
   "{count} RECORDS": "记录 {count} 条",
 
-  // AERIAL JOURNAL — Anime Aviation edition
-  "AERIAL JOURNAL": "空中旅行手札",
+  // FLIGHTLY × REZE — cinematic night edition
   "VOL. 01 · SKY NOTES": "第 01 卷 · 云上手记",
   "Every departure,": "让每一次出发，",
   "a better fare.": "都遇见更好的价格。",
@@ -630,22 +629,22 @@ const aerialZh: Record<string, string> = {
   "FLIGHTLY keeps a quiet, observed record of the fares you are watching. Real scheduled scans only — no forecasts, no invented prices, no booking.":
     "FLIGHTLY 安静地记录你关注的每一条航线与每一次真实观测。没有预测，没有虚构票价，也不提供订票。",
   "EXPLORE ROUTES": "探索航线",
-  "READ PRICE NOTES": "阅读票价手札",
+  "READ PRICE NOTES": "阅读价格分析",
   "VIEW LIVE ATLAS": "查看实时航线图集",
   "Every route keeps its own observed fare history.":
     "每条航线都保留自己真实的观测票价轨迹。",
   "Switch routes, open the dossier, or read the full fare trace.":
     "切换航线、打开航线档案，或查看完整票价轨迹。",
-  "AERO'S NOTE": "领航员手记",
-  "AERO'S READ": "领航员读价",
-  "AERO, the FLIGHTLY sky navigator": "AERO，FLIGHTLY 的空之领航员",
-  "AERO / SKY NAVIGATOR": "AERO / 空之领航员",
+  "REZE'S NOTE": "蕾塞手记",
+  "REZE'S READ": "蕾塞读价",
+  "REZE, the FLIGHTLY sky navigator": "蕾塞，FLIGHTLY 的空之领航员",
+  "REZE / SKY NAVIGATOR": "蕾塞 / 空之领航员",
   "SKY NAVIGATOR": "空之领航员",
-  "AERO is opening the atlas…": "AERO 正在展开图集…",
+  "REZE is opening the atlas…": "蕾塞正在展开图集…",
   "Reading real routes, observations and airport notes.":
     "正在读取真实航线、观测记录与机场手记。",
-  "AERO is reading the fare notes.": "AERO 正在读票价手札。",
-  "AERO is sorting your route journal.": "AERO 正在整理航线手账。",
+  "REZE is reading the fare notes.": "蕾塞正在读票价手札。",
+  "REZE is sorting your route journal.": "蕾塞正在整理航线手账。",
   "This page is still blank — waiting for the first boarding pass.":
     "这一页还空着，等第一张登机牌。",
   "LIVE ATLAS": "实时航线图集",
@@ -667,41 +666,105 @@ const aerialZh: Record<string, string> = {
   "LOWEST OBSERVED": "当前最低",
   "ROUTE WATCH": "航线守候",
   "THE FIRST BOARDING PASS": "第一张登机牌",
-  "AERO's read: {route} last printed {price}, {change} vs the previous observation.":
-    "AERO 读价：{route} 最近观测 {price}，较上次 {change}。",
-  "AERO's read: {route} has {count} observations on file; latest {price}.":
-    "AERO 读价：{route} 已记录 {count} 次观测，最新 {price}。",
-  "AERO's read: {route} has one observation on file; latest {price}.":
-    "AERO 读价：{route} 已记录 1 次观测，最新 {price}。",
-  "AERO's read: {route} latest {price}, {change} vs previous; range {low} – {high}.":
-    "AERO 读价：{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
-  "AERO's read: {route} latest {price}; range {low} – {high} across {count} observations.":
-    "AERO 读价：{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
-  "AERO's read: {route} is waiting for its first successful scan.":
-    "AERO 读价：{route} 还在等第一次成功扫描。",
+  "REZE's read: {route} last printed {price}, {change} vs the previous observation.":
+    "蕾塞读价：{route} 最近观测 {price}，较上次 {change}。",
+  "REZE's read: {route} has {count} observations on file; latest {price}.":
+    "蕾塞读价：{route} 已记录 {count} 次观测，最新 {price}。",
+  "REZE's read: {route} has one observation on file; latest {price}.":
+    "蕾塞读价：{route} 已记录 1 次观测，最新 {price}。",
+  "REZE's read: {route} latest {price}, {change} vs previous; range {low} – {high}.":
+    "蕾塞读价：{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
+  "REZE's read: {route} latest {price}; range {low} – {high} across {count} observations.":
+    "蕾塞读价：{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
+  "REZE's read: {route} is waiting for its first successful scan.":
+    "蕾塞读价：{route} 还在等第一次成功扫描。",
   "No trend yet — one successful scan is on file.":
     "暂时只有 1 次成功观测，还不足以形成趋势。",
   "The journal only records what was actually observed.":
     "手札只记录已经真实发生的观测。",
-  "AERO is checking the route journal.": "AERO 正在检查这份航线手账。",
+  "REZE is checking the route journal.": "蕾塞正在检查这份航线手账。",
   "The fare pages are still blank.": "票价手札还是空白的。",
-  "AERO is waiting for the next real scan.": "AERO 正在等下一次真实扫描。",
+  "REZE is waiting for the next real scan.": "蕾塞正在等下一次真实扫描。",
   "Your first boarding pass is waiting.": "你的第一张登机牌正在等你。",
   "Add a route or import routes.json to begin the journal.":
     "添加一条航线，或导入 routes.json，开始这本手札。",
   "No routes are on the desk yet.": "桌上还没有航线。",
   "Add an airport pair, or import routes.json to start this journal.":
     "添加一组机场，或导入 routes.json，开始这本手札。",
-  "AERO is ready when you are.": "你准备好了，AERO 就出发。",
-  "AERO's reading": "AERO 的读价",
+  "REZE is ready when you are.": "你准备好了，蕾塞就出发。",
+  "REZE's reading": "蕾塞的读价",
   "Reading the latest observed fares — not a forecast.":
     "读的是最近一次真实观测，不是预测。",
   "The route cards, targets and local working copy are real. Nothing is live until exported and committed.":
     "航线卡片、目标价与本地工作副本都是真实配置；导出并提交前不会生效。",
-  "WATCHED BY AERO": "AERO 正在守候",
+  "WATCHED BY REZE": "蕾塞正在守候",
   "FROM": "出发地",
   "TO": "目的地",
   "ORIGINAL CHARACTER": "原创角色",
+  // ── FLIGHTLY × REZE — REZE EDITION (Vol. 03) ───────────────────────
+  "REZE EDITION": "蕾塞版",
+  "REZE EDITION · REEL 01": "蕾塞版 · 第 01 卷",
+  "A GIRL, A FLIGHT, A DESTINATION.": "一个女孩，一段航程，一个目的地。",
+  "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.":
+    "票价像胶片一样被逐格记录。蕾塞替你看守航线，真实定时扫描把每一次观测留在夜色里的图集。没有预测，没有虚构票价，也不提供订票。",
+  "Original AI-assisted fan illustration — not official artwork":
+    "AI 辅助原创同人插画 —— 非官方美术",
+  "Reze, the FLIGHTLY sky navigator": "蕾塞，FLIGHTLY 的空之领航员",
+  "Reze at the night airport, an original fan illustration":
+    "夜色机场里的蕾塞，原创同人插画",
+  "Reze waiting at the night airport, an original fan illustration":
+    "夜色机场中等待的蕾塞，原创同人插画",
+  "Reze holding a flight dossier and boarding pass":
+    "蕾塞手拿航线档案与登机牌",
+  "Reze studying a glowing fare chart": "蕾塞正在研究发光票价图表",
+  "Reze reacting to a fare alert, an original fan illustration":
+    "蕾塞对票价提醒的反应，原创同人插画",
+  "Reze reads the stored curve. No forecast, no invented point — only what the scans recorded.":
+    "蕾塞读的是已存曲线。没有预测，没有虚构点，只有扫描真实记录下来的数据。",
+  "Every route is a file in Reze's night archive. She checks the papers; the collector checks the fares.":
+    "每条航线都是蕾塞夜航档案里的一份文件。她核对档案，采集器记录票价。",
+  "SELECTED ROUTE": "所选航线",
+  "HISTORY": "历史记录",
+  "OBSERVATION ARCHIVE": "观测档案",
+  "History, kept like ticket stubs.": "历史，像票根一样被收好。",
+  "Every observed fare and collector run below is a stored record. No synthetic rows are added.":
+    "下面的每一次观测票价与采集运行都是已存记录，没有合成行。",
+  "Every row is a stored observation or a real collector run.":
+    "每一行都是已存观测或真实采集记录。",
+  "PRICE ALERT": "票价预警",
+  "TARGET REACHED": "已触及目标",
+  "FARE DROPPED": "票价回落",
+  "FARE ROSE": "票价上扬",
+  "HOLDING STEADY": "价格持平",
+  "AWAITING A FRESH OBSERVATION": "等待下一次观测",
+  "The current observation is at or below your target.":
+    "当前观测价已达到或低于你的目标价。",
+  "The fare is down {change} vs the previous observation.":
+    "较上一次观测下降 {change}。",
+  "The fare is up {change} vs the previous observation.":
+    "较上一次观测上涨 {change}。",
+  "No change since the previous observation.": "与上一次观测持平。",
+  "Only one stored observation so far — not enough for a direction.":
+    "目前只有一次已存观测，尚不足以判断方向。",
+  "Target: {target} · current: {price}": "目标价 {target} · 当前 {price}",
+  "No target set yet.": "尚未设置目标价。",
+  "Set a target": "设置目标价",
+  "Reze's tip is a reading of stored data, not a prediction.":
+    "蕾塞的提醒只是读已存数据，不是预测。",
+  "Fan-made, non-commercial. Reze (Chainsaw Man) © Tatsuki Fujimoto / Shueisha. AI-assisted fan illustrations; no official artwork or logo is bundled.":
+    "非官方、非商业同人作品。蕾塞（《电锯人》）© 藤本树 / 集英社。插画为 AI 辅助原创同人图；本站不附带官方美术或 Logo。",
+  "{route} last printed {price}, {change} vs the previous observation.":
+    "{route} 最近观测 {price}，较上次 {change}。",
+  "{route} has one observation on file; latest {price}.":
+    "{route} 已记录 1 次观测，最新 {price}。",
+  "{route} has {count} observations on file; latest {price}.":
+    "{route} 已记录 {count} 次观测，最新 {price}。",
+  "{route} is waiting for its first successful scan.":
+    "{route} 还在等第一次成功扫描。",
+  "{route} latest {price}, {change} vs previous; range {low} – {high}.":
+    "{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
+  "{route} latest {price}; range {low} – {high} across {count} observations.":
+    "{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -744,14 +807,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     document.title =
       language === "zh"
-        ? "FLIGHTLY — AERIAL JOURNAL 空中旅行手札"
-        : "FLIGHTLY — AERIAL JOURNAL";
+        ? "FLIGHTLY × REZE — 空中旅行手札"
+        : "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.";
   }, [language]);
 
   const t = useCallback(
     (key: string, vars?: Vars) => {
       const template =
-        language === "zh" ? aerialZh[key] ?? zh[key] ?? key : key;
+        language === "zh" ? rezeZh[key] ?? zh[key] ?? key : key;
       return interpolate(template, vars);
     },
     [language],

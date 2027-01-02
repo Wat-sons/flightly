@@ -15,7 +15,6 @@ import {
   Upload,
 } from "lucide-react";
 import { useI18n } from "../i18n";
-import { assetUrl } from "../lib/assets";
 import {
   appendRoute,
   downloadRoutes,
@@ -25,10 +24,10 @@ import {
   updateTargetPrice,
 } from "../lib/configDraft";
 import type { RouteConfig, RouteView, SystemSummary } from "../types";
-import { AeroAssistant } from "../components/AeroAssistant";
 import { PageHeader } from "../components/PageHeader";
 import { RouteForm } from "../components/RouteForm";
 import { RouteRow } from "../components/RouteRow";
+import { rezeArt } from "../lib/rezeArt";
 
 interface RoutesPageProps {
   routes: RouteConfig[];
@@ -48,10 +47,10 @@ type Notice =
   | { kind: "error"; error: string; index?: number };
 
 const primaryButton =
-  "focus-ring inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-coral";
+  "focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white shadow-crimson transition-colors hover:bg-[#f04a5e]";
 
 const secondaryButton =
-  "focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral";
+  "focus-ring inline-flex items-center gap-2 rounded-sm border border-white/20 bg-white/[0.03] px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral";
 
 function Step({
   index,
@@ -67,7 +66,7 @@ function Step({
       <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
         {index}
       </p>
-      <h3 className="mt-3 font-hero text-[20px] leading-tight text-white">
+      <h3 className="mt-3 font-hero text-[24px] leading-tight tracking-[0.01em] text-white">
         {title}
       </h3>
       <p className="mt-2 text-[12px] leading-relaxed text-white/50">{children}</p>
@@ -180,32 +179,23 @@ export function RoutesPage({
 
   return (
     <>
+      <PageHeader
+        chapter="02"
+        eyebrow={t("ROUTE STUDIO")}
+        title={t("Tracked Routes")}
+        description={t(
+          "Build your atlas: add airport pairs, set targets, and keep a local working copy ready to export.",
+        )}
+        jp="彼女の航空手帳"
+        art={{
+          src: rezeArt("routes"),
+          alt: t("Reze holding a flight dossier and boarding pass"),
+          tag: "ROUTE ARCHIVE",
+          caption: t("Every route is a file in Reze's night archive. She checks the papers; the collector checks the fares."),
+        }}
+      />
       <div className="routes-page mx-auto max-w-[1480px] px-4 pb-14 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <PageHeader
-          eyebrow={t("ROUTE STUDIO")}
-          title={t("Tracked Routes")}
-          description={t(
-            "Build your atlas: add airport pairs, set targets, and keep a local working copy ready to export.",
-          )}
-          aside={
-            <AeroAssistant
-              state="searching"
-              eyebrow={t("ROUTE WATCH")}
-              title={t("AERO is sorting your route journal.")}
-              body={
-                <>
-                  {plural(routes.length, "{count} ROUTE", "{count} ROUTES")}
-                  <span className="mx-1.5 text-ink/20">/</span>
-                  {t("{count} ACTIVE", { count: activeCount })}
-                </>
-              }
-              className="w-full max-w-[430px]"
-              imageClassName="h-24 w-24 sm:h-28 sm:w-28"
-            />
-          }
-        />
-
-        <div className="mt-7 flex flex-col gap-4 border-b border-ink/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
             <span
               className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
@@ -306,19 +296,19 @@ export function RoutesPage({
 
         <div className="mt-7">
           {routes.length === 0 ? (
-            <div className="border-y border-ink/10 py-14">
+            <div className="border-y border-white/10 py-14">
               <div className="mx-auto max-w-md text-center">
                 <img
-                  src={assetUrl("anime/aero/empty.webp")}
-                  alt={t("AERO, the FLIGHTLY sky navigator")}
-                  className="mx-auto h-40 w-40 rounded-[32px] border border-ink/10 object-cover shadow-ticket"
+                  src={rezeArt("empty")}
+                  alt={t("Reze, the FLIGHTLY sky navigator")}
+                  className="reze-cut mx-auto h-40 w-40 border border-white/15 object-cover shadow-ticket"
                   loading="lazy"
                 />
                 <p className="eyebrow-coral mt-6">{t("EMPTY LEDGER")}</p>
                 <h2 className="mt-3 font-hero text-[32px] font-bold leading-tight text-ink">
                   {t("No routes in this working copy.")}
                 </h2>
-              <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-ink/65">
+              <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-secondary">
                   {t(
                     "Add an airport pair, or import an existing routes.json to begin building your atlas.",
                   )}
@@ -355,7 +345,7 @@ export function RoutesPage({
                   {t("Targets and monitoring can be edited in place.")}
                 </p>
               </div>
-              <div className="mt-4 border-y border-ink/10">
+              <div className="mt-4 border-y border-white/10">
                 {views.map((route, index) => (
                   <RouteRow
                     key={route.id}
@@ -375,12 +365,13 @@ export function RoutesPage({
 
         <section className="mt-10">
           <div className="ink-surface relative overflow-hidden rounded-[30px] border border-white/10 px-5 py-6 text-white sm:px-7 sm:py-7">
-            <img
-              src={assetUrl("anime/illustrations/airport/route-stamp.svg")}
-              alt=""
+            <div className="reze-dots pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden="true" />
+            <span
+              className="hero-wordmark pointer-events-none absolute -right-2 -top-6 select-none text-[180px] leading-none text-white/[0.045]"
               aria-hidden="true"
-              className="pointer-events-none absolute -right-8 -top-10 w-52 rotate-[-10deg] opacity-30"
-            />
+            >
+              03
+            </span>
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
                 <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-highlight">
@@ -420,7 +411,7 @@ export function RoutesPage({
               <button
                 type="button"
                 onClick={handleExport}
-                className="focus-ring-dark inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-coral hover:text-white"
+                className="focus-ring-dark inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t("Export routes.json")}

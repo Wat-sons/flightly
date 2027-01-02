@@ -2,7 +2,7 @@
   "name": "flightly",
   "private": true,
   "version": "1.0.0",
-  "description": "FLIGHTLY — AERIAL JOURNAL. Anime aviation travel journal and observed flight-fare atlas.",
+  "description": "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION. A dark cinematic anime fare journal and observed flight-fare atlas (Reze Edition).",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/manrope": "^5.3.2",

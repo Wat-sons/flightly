@@ -1,5 +1,5 @@
 /**
- * Resolve an AERIAL JOURNAL asset from the public/anime directory. The site
+ * Resolve a FLIGHTLY × REZE asset from the public/reze directory. The site
  * uses a relative Vite base so the same path works on GitHub Pages.
  */
 export function assetUrl(path: string): string {

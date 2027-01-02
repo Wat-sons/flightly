@@ -33,8 +33,10 @@ import { CityStamp } from "../components/CityStamp";
 import { ObservationLog } from "../components/ObservationLog";
 import { PriceChart } from "../components/PriceChart";
 import { AnimatedPrice } from "../components/AnimatedPrice";
+import { SectionHeading } from "../components/SectionHeading";
 import { SourceBadge } from "../components/SourceBadge";
 import { translateDataError } from "../i18n";
+import { rezeArt } from "../lib/rezeArt";
 
 interface RouteDetailPageProps {
   routeId: string | null;
@@ -77,7 +79,7 @@ export function RouteDetailPage({
         </a>
         <div className="mt-14 max-w-2xl">
           <p className="eyebrow-coral">{t("ROUTE NOT FOUND")}</p>
-          <h1 className="mt-3 font-hero text-[46px] font-bold leading-[1.04] tracking-[-0.01em] text-ink sm:text-[60px]">
+          <h1 className="mt-3 font-hero text-[48px] font-normal leading-[1.02] tracking-[0.015em] text-ink sm:text-[64px]">
             {t("This route is not on the map.")}
           </h1>
           <p className="mt-5 max-w-lg text-[13px] leading-relaxed text-ink/70">
@@ -89,14 +91,14 @@ export function RouteDetailPage({
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href={navHref("routes")}
-              className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+              className="focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
             >
               {t("Return to routes")}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
             </a>
             <a
               href={navHref("overview")}
-              className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring inline-flex items-center gap-2 rounded-sm border border-white/20 px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral"
             >
               {t("Back to atlas")}
             </a>
@@ -134,10 +136,21 @@ export function RouteDetailPage({
   return (
     <>
       <section className="detail-hero relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-70"
-          aria-hidden="true"
-        >
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="hero-art absolute inset-y-0 right-0 hidden w-[56%] lg:block">
+            <img
+              src={rezeArt("routes")}
+              alt=""
+              className="h-full w-full object-cover object-[58%_24%] opacity-80"
+              loading="eager"
+              decoding="async"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#07080d] via-[#07080d]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-transparent to-[#07080d]/30" />
+            <div className="reze-scan absolute inset-0 opacity-25" />
+          </div>
+          <div className="reze-dots absolute inset-0 opacity-[0.12]" />
+          <div className="reze-rule absolute inset-x-0 top-0" />
           <svg
             viewBox="0 0 1400 560"
             className="absolute left-1/2 top-0 h-full w-[1400px] max-w-none -translate-x-1/2"
@@ -146,8 +159,8 @@ export function RouteDetailPage({
           >
             <g
               className="detail-grid-lines"
-              stroke="#17283F"
-              strokeOpacity="0.06"
+              stroke="#F4F1EA"
+              strokeOpacity="0.08"
               strokeWidth="1"
             >
               <path d="M 0 110 H 1400" />
@@ -162,8 +175,8 @@ export function RouteDetailPage({
             </g>
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
-              stroke="#F17F45"
-              strokeOpacity="0.22"
+              stroke="#E23A4E"
+              strokeOpacity="0.35"
               strokeWidth="2"
               strokeLinecap="round"
               pathLength={1}
@@ -171,8 +184,8 @@ export function RouteDetailPage({
             />
             <path
               d="M 110 510 C 390 150, 1010 130, 1300 410"
-              stroke="#69B3C2"
-              strokeOpacity="0.16"
+              stroke="#8B5CF6"
+              strokeOpacity="0.28"
               strokeWidth="1"
               strokeDasharray="4 10"
               strokeLinecap="round"
@@ -198,7 +211,7 @@ export function RouteDetailPage({
               />
               <a
                 href={navHref("overview")}
-                className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-sm border border-white/20 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
               >
                 {t("View on atlas")}
                 <ArrowRight className="h-3 w-3" strokeWidth={1.6} />
@@ -206,29 +219,47 @@ export function RouteDetailPage({
             </div>
           </div>
 
+          <div className="relative mt-6 lg:hidden">
+            <div className="reze-cut relative overflow-hidden border border-white/15 bg-[#0b0d15] shadow-lift">
+              <img
+                src={rezeArt("routes")}
+                alt={t("Reze holding a flight dossier and boarding pass")}
+                className="block aspect-[16/10] w-full object-cover object-[58%_24%]"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d] via-transparent to-transparent" />
+              <div className="reze-scan pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 border border-coral/50 bg-[#07080d]/75 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-ink backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-coral" />
+                REZE / ROUTE DOSSIER
+              </span>
+            </div>
+          </div>
+
           <div className="mt-8 grid gap-8 xl:grid-cols-12 xl:items-end">
-            <div className="xl:col-span-7">
+            <div className="xl:col-span-8">
               <div className="flex flex-wrap items-center gap-3">
                 <CityStamp code={route.origin} size={48} />
                 <CityStamp code={route.destination} size={48} />
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
+                <p className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] text-coral">
                   {route.label || route.id}
                 </p>
               </div>
               <h1
-                className="mt-4 font-hero text-[54px] font-bold leading-none tracking-[-0.01em] text-ink sm:text-[72px] lg:text-[84px]"
+                className="mt-4 font-hero text-[62px] font-normal leading-[0.86] tracking-[0.015em] text-ink sm:text-[86px] lg:text-[104px]"
                 aria-label={t("Route detail {origin} to {destination}", {
                   origin: route.origin,
                   destination: route.destination,
                 })}
               >
                 <span>{route.origin}</span>
-                <span className="mx-3 font-mono text-[0.55em] font-normal text-coral">
+                <span className="mx-3 font-mono text-[0.42em] font-normal text-coral">
                   →
                 </span>
                 <span>{route.destination}</span>
               </h1>
-            <p className="mt-4 font-display text-[17px] text-ink/65 sm:text-[20px]">
+            <p className="mt-4 font-display text-[15px] font-medium text-secondary sm:text-[17px]">
                 {origin ? airportCity(origin, language) : route.origin}
                 <span className="mx-3 text-ink/20">→</span>
                 {destination
@@ -270,8 +301,9 @@ export function RouteDetailPage({
               ) : null}
             </div>
 
-            <div className="xl:col-span-5">
-              <div className="detail-price-card ink-surface rounded-[30px] border border-white/10 p-5 text-white sm:p-6">
+            <div className="xl:col-span-4">
+              <div className="detail-price-card ink-surface reze-cut relative overflow-hidden border border-white/12 p-5 text-white sm:p-6">
+                <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-coral via-violet to-transparent" aria-hidden="true" />
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
                     {priceLabel}
@@ -284,7 +316,7 @@ export function RouteDetailPage({
                   value={route.currentPrice}
                   currency={route.currency}
                   tone="dark"
-                  className="mt-3 font-mono text-[44px] font-medium leading-none tracking-[-0.04em] text-white sm:text-[52px]"
+                  className="mt-3 font-hero text-[54px] font-normal leading-none tracking-[0.01em] text-white sm:text-[62px]"
                 />
                 {route.currentPrice !== null && change !== null ? (
                   <p
@@ -351,7 +383,15 @@ export function RouteDetailPage({
           <PriceChart route={route} lastRun={summary.lastRun} />
         </div>
 
-        <div className="detail-logs-reveal mt-10 grid gap-8 pb-16 xl:grid-cols-12">
+        <div className="detail-logs-reveal mt-12" id="history">
+          <SectionHeading
+            index="04"
+            eyebrow={`${t("HISTORY")} · ${t("OBSERVATION ARCHIVE")}`}
+            title={t("History, kept like ticket stubs.")}
+            description={t("Every row is a stored observation or a real collector run.")}
+          />
+        </div>
+        <div className="detail-logs-reveal mt-6 grid gap-8 pb-16 xl:grid-cols-12">
           <div className="xl:col-span-7">
             <ObservationLog route={route} />
           </div>

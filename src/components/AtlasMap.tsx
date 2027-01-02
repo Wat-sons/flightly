@@ -29,7 +29,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import type { FeatureCollection, Polygon } from "geojson";
 import world from "../data/world-countries-110m.json";
 import { useI18n } from "../i18n";
-import { assetUrl } from "../lib/assets";
+import { rezeArt } from "../lib/rezeArt";
 import {
   airportByCode,
   airportCity,
@@ -64,14 +64,14 @@ const COUNTRIES = feature(
 const GRATICULE = geoGraticule10();
 
 const COLORS = {
-  ink: "#17283F",
-  teal: "#5A9DAE",
-  coral: "#DD7A67",
-  secondary: "#7C8FA5",
-  highlight: "#F6D58B",
+  ink: "#F4F1EA",
+  teal: "#5BC8F5",
+  coral: "#FF6B7A",
+  secondary: "#98A1B8",
+  highlight: "#F2C14E",
   white: "#FFFFFF",
-  paper: "#FFFDF8",
-  line: "#D8E4EC",
+  paper: "#0B0D15",
+  line: "#2A3145",
 };
 
 const PLANE_PATH =
@@ -1509,10 +1509,10 @@ export function AtlasMap({
                   chipAnimate ? "atlas-fare-chip-motion" : ""
                 } ${
                   selected
-                    ? "border-ink bg-ink text-white"
+                    ? "border-coral bg-coral text-white shadow-crimson"
                     : paused
-                      ? "border-ink/10 bg-paper/80 text-secondary"
-                      : "border-ink/10 bg-paper/95 text-ink hover:border-coral"
+                      ? "border-white/10 bg-[#0b0d15]/75 text-secondary"
+                      : "border-white/15 bg-[#0b0d15]/90 text-ink hover:border-coral"
                 }`}
                 style={{
                   left: chip.left,
@@ -1555,11 +1555,11 @@ export function AtlasMap({
 
       {/* Top-left atlas plate. */}
       <div className="pointer-events-none absolute left-5 top-5 z-30 sm:left-7 sm:top-6">
-        <p className="font-hero text-[24px] font-bold leading-none tracking-[0.02em] text-ink sm:text-[28px]">
+        <p className="font-hero text-[34px] font-normal leading-none tracking-[0.02em] text-ink sm:text-[38px]">
           {t("FLIGHT ATLAS")}
         </p>
-        <p className="mt-1 font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-coral">
-          AERIAL JOURNAL
+        <p className="mt-1 font-mono text-[8px] font-medium uppercase tracking-[0.22em] text-coral">
+          REZE / NIGHT ATLAS
         </p>
         <p className="mt-2 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-secondary sm:block">
           {t("YOUR PERSONAL ROUTE NETWORK")}
@@ -1571,7 +1571,7 @@ export function AtlasMap({
               onClick={() => zoomAt(1.35, size.width / 2, size.height / 2)}
               aria-label={t("Zoom in")}
               title={t("Zoom in (Ctrl + wheel)")}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1581,7 +1581,7 @@ export function AtlasMap({
               aria-label={t("Zoom out")}
               title={t("Zoom out (Ctrl + wheel)")}
               disabled={zoomedOut}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-white/20 disabled:hover:text-ink"
             >
               <Minus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1591,7 +1591,7 @@ export function AtlasMap({
               aria-label={t("Reset map view")}
               title={t("Reset map view")}
               disabled={viewAtDefault}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-white/20 disabled:hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1608,7 +1608,7 @@ export function AtlasMap({
                   ? t("Motion is reduced by your system. Play the entrance anyway.")
                   : t("Replay entrance animation")
               }
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-paper/85 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1671,10 +1671,10 @@ export function AtlasMap({
           />
           <div className="fade-enter relative max-w-[470px] text-center">
             <img
-              src={assetUrl("anime/aero/empty.webp")}
+              src={rezeArt("empty")}
               alt=""
               aria-hidden="true"
-              className="mx-auto mb-5 h-32 w-32 rounded-[28px] border border-ink/10 object-cover shadow-ticket sm:h-36 sm:w-36"
+              className="reze-cut mx-auto mb-5 h-32 w-32 border border-white/15 object-cover shadow-ticket sm:h-36 sm:w-36"
               loading="lazy"
             />
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-coral">
@@ -1691,7 +1691,7 @@ export function AtlasMap({
             <button
               type="button"
               onClick={onStartAddRoute}
-              className="focus-ring pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[12px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+              className="focus-ring pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-sm bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
               {t("Add Your First Route")}
@@ -1843,7 +1843,7 @@ export function AtlasMap({
             fill="none"
           >
             <circle cx="24" cy="24" r="21" stroke="currentColor" strokeOpacity="0.16" />
-            <path d="M24 9 L28 25 L24 22 L20 25 Z" fill="#D9652F" />
+              <path d="M24 9 L28 25 L24 22 L20 25 Z" fill="#E23A4E" />
             <path d="M24 39 L20 23 L24 26 L28 23 Z" fill="currentColor" fillOpacity="0.22" />
             <text
               x="24"

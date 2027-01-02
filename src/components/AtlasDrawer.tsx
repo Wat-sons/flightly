@@ -128,7 +128,7 @@ export function AtlasDrawer({
       }`}
     >
       <div
-        className="drawer-backdrop-enter absolute inset-0 bg-ink/35 backdrop-blur-[1px]"
+        className="drawer-backdrop-enter absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={requestClose}
         aria-hidden="true"
       />
@@ -138,7 +138,7 @@ export function AtlasDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         className={`drawer-panel-enter relative z-10 flex h-full w-full flex-col border-l ${
-          dark ? "border-white/10 bg-ink text-white" : "border-ink/10 bg-paper text-ink"
+          dark ? "border-white/12 bg-[#0a0c14] text-white" : "border-white/12 bg-[#10121b] text-ink"
         } ${WIDTH[size]}`}
       >
         <div
@@ -156,7 +156,7 @@ export function AtlasDrawer({
             </p>
             <h2
               id={titleId}
-              className="mt-1.5 font-hero text-[25px] font-bold leading-tight tracking-[0.01em]"
+              className="mt-1.5 font-hero text-[28px] font-normal leading-tight tracking-[0.015em]"
             >
               {title}
             </h2>
@@ -166,7 +166,7 @@ export function AtlasDrawer({
             type="button"
             onClick={requestClose}
             aria-label={t("Close {title}", { title })}
-            className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border transition-colors ${
               dark
                 ? "border-white/15 text-white/70 hover:border-coral hover:text-coral"
                 : "border-ink/15 text-secondary hover:border-coral hover:text-coral"

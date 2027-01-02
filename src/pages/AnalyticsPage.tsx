@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
-import { assetUrl } from "../lib/assets";
 import {
   formatMoney,
   formatPercent,
@@ -14,14 +13,17 @@ import type {
   SystemSummary,
 } from "../types";
 import { ActivityLog } from "../components/ActivityLog";
-import { AeroAssistant } from "../components/AeroAssistant";
+import { PriceAlertBanner } from "../components/PriceAlertBanner";
+import { RezeAssistant } from "../components/RezeAssistant";
 import { CityStamp } from "../components/CityStamp";
 import { ObservationLog } from "../components/ObservationLog";
 import { PageHeader } from "../components/PageHeader";
 import { PriceChart } from "../components/PriceChart";
 import { RouteComparisonChart } from "../components/RouteComparisonChart";
+import { SectionHeading } from "../components/SectionHeading";
 import { SourceBadge } from "../components/SourceBadge";
 import { translateDataError, useI18n } from "../i18n";
+import { rezeArt } from "../lib/rezeArt";
 
 interface AnalyticsPageProps {
   views: RouteView[];
@@ -56,7 +58,7 @@ export function AnalyticsPage({
     );
   }, [activity, route]);
 
-  let aeroRead = t("The fare pages are still blank.");
+  let rezeRead = t("The fare pages are still blank.");
   if (route) {
     const routeName = `${route.origin} → ${route.destination}`;
     if (route.currentPrice !== null) {
@@ -69,8 +71,8 @@ export function AnalyticsPage({
         : null;
       const change = route.analytics?.changeAmount ?? null;
       if (low && high && change !== null) {
-        aeroRead = t(
-          "AERO's read: {route} latest {price}, {change} vs previous; range {low} – {high}.",
+        rezeRead = t(
+          "{route} latest {price}, {change} vs previous; range {low} – {high}.",
           {
             route: routeName,
             price: latest,
@@ -80,8 +82,8 @@ export function AnalyticsPage({
           },
         );
       } else if (low && high) {
-        aeroRead = t(
-          "AERO's read: {route} latest {price}; range {low} – {high} across {count} observations.",
+        rezeRead = t(
+          "{route} latest {price}; range {low} – {high} across {count} observations.",
           {
             route: routeName,
             price: latest,
@@ -91,26 +93,34 @@ export function AnalyticsPage({
           },
         );
       } else {
-        aeroRead = t(
-          "AERO's read: {route} has one observation on file; latest {price}.",
+        rezeRead = t(
+          "{route} has one observation on file; latest {price}.",
           { route: routeName, price: latest },
         );
       }
     } else {
-      aeroRead = t("AERO's read: {route} is waiting for its first successful scan.", {
+      rezeRead = t("{route} is waiting for its first successful scan.", {
         route: routeName,
       });
     }
   }
 
   return (
-    <div className="analytics-page mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+    <>
       <PageHeader
-        eyebrow={t("AERIAL ANALYTICS")}
+        chapter="03"
+        eyebrow={t("REZE ANALYTICS")}
         title={t("Price Intelligence")}
         description={t(
           "Observed fares over time, with the target line in view. Built only from stored observations.",
         )}
+        jp="運命の運賃"
+        art={{
+          src: rezeArt("analytics"),
+          alt: t("Reze studying a glowing fare chart"),
+          tag: "FARE ANALYSIS",
+          caption: t("Reze reads the stored curve. No forecast, no invented point — only what the scans recorded."),
+        }}
       >
         <SourceBadge
           kind={summary.feedKind}
@@ -118,28 +128,29 @@ export function AnalyticsPage({
           detail={summary.feedDetail}
         />
       </PageHeader>
+      <div className="analytics-page mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
 
       {!route ? (
-        <section className="border-b border-ink/10 py-16">
+        <section className="border-b border-white/10 py-16">
           <div className="mx-auto max-w-xl text-center">
             <img
-              src={assetUrl("anime/aero/empty.webp")}
-              alt={t("AERO, the FLIGHTLY sky navigator")}
-              className="mx-auto h-44 w-44 rounded-[36px] border border-ink/10 object-cover shadow-ticket"
+              src={rezeArt("empty")}
+              alt={t("Reze, the FLIGHTLY sky navigator")}
+              className="reze-cut mx-auto h-44 w-44 border border-white/15 object-cover shadow-ticket"
               loading="lazy"
             />
             <p className="eyebrow-coral mt-8">{t("NO OBSERVED FARES YET")}</p>
             <h2 className="mt-3 font-hero text-[34px] font-bold leading-[1.08] text-ink sm:text-[42px]">
               {t("The trace starts with the first scan.")}
             </h2>
-            <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-ink/70">
+            <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-secondary">
               {t(
                 "Once a monitored route completes a collection, its observed fares appear here. No synthetic series are generated.",
               )}
             </p>
             <a
               href={navHref("routes")}
-              className="focus-ring mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-ink"
+              className="focus-ring mt-7 inline-flex items-center gap-2 rounded-sm bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
             >
               {t("Open Route Studio")}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -161,10 +172,10 @@ export function AnalyticsPage({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectRoute(candidate.id)}
-                  className={`focus-ring flex shrink-0 items-center gap-2.5 rounded-[16px] border px-3.5 py-2.5 text-left transition-colors ${
+                  className={`focus-ring flex shrink-0 items-center gap-2.5 rounded-sm border px-3.5 py-2.5 text-left transition-colors ${
                     active
-                      ? "border-ink bg-ink text-white shadow-ticket"
-                      : "border-ink/12 bg-paper/60 text-ink hover:border-coral"
+                      ? "border-coral bg-coral text-white shadow-crimson"
+                      : "border-white/12 bg-white/[0.03] text-ink hover:border-coral"
                   }`}
                 >
                   <CityStamp code={candidate.origin} size={26} />
@@ -174,7 +185,7 @@ export function AnalyticsPage({
                     </span>
                     <span
                       className={`mt-1 block font-mono text-[9px] ${
-                        active ? "text-white/55" : "text-secondary"
+                        active ? "text-white/70" : "text-secondary"
                       }`}
                     >
                       {formatMoney(candidate.currentPrice, candidate.currency)}
@@ -191,7 +202,7 @@ export function AnalyticsPage({
                 <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <CityStamp code={route.origin} size={42} />
-                  <h2 className="font-hero text-[38px] font-bold leading-none tracking-[-0.01em] text-ink sm:text-[48px]">
+                  <h2 className="font-hero text-[46px] font-normal leading-none tracking-[0.015em] text-ink sm:text-[58px]">
                     {route.origin} <span className="text-coral">→</span>{" "}
                     {route.destination}
                   </h2>
@@ -207,20 +218,20 @@ export function AnalyticsPage({
               </div>
               <a
                 href={routeHref(route.id)}
-                className="focus-ring mt-4 inline-flex w-fit items-center gap-2 self-start rounded-full border border-ink/15 bg-paper/55 px-4 py-2.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral"
+                className="focus-ring mt-4 inline-flex w-fit items-center gap-2 self-start rounded-sm border border-white/20 bg-white/[0.03] px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral"
               >
                 {t("Open full route")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
               </a>
             </div>
             <div className="lg:col-span-5 xl:col-span-4">
-              <AeroAssistant
+              <RezeAssistant
                 state="analyzing"
-                eyebrow={t("AERO'S READ")}
-                title={t("AERO is reading the fare notes.")}
+                eyebrow={t("REZE'S READ")}
+                title={t("REZE is reading the fare notes.")}
                 body={
                   <>
-                    {aeroRead}
+                    {rezeRead}
                     <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.08em] text-ink/40">
                       {t("Reading the latest observed fares — not a forecast.")}
                     </span>
@@ -244,6 +255,8 @@ export function AnalyticsPage({
             <PriceChart route={route} lastRun={summary.lastRun} />
           </div>
 
+          <PriceAlertBanner route={route} />
+
           {views.some((candidate) => candidate.history.length > 0) ? (
             <div className="mt-6">
               <RouteComparisonChart
@@ -254,7 +267,17 @@ export function AnalyticsPage({
             </div>
           ) : null}
 
-          <div className="mt-10 grid gap-8 xl:grid-cols-12">
+          <div className="mt-12" id="history">
+            <SectionHeading
+              index="04"
+              eyebrow={`${t("HISTORY")} · ${t("OBSERVATION ARCHIVE")}`}
+              title={t("History, kept like ticket stubs.")}
+              description={t(
+                "Every observed fare and collector run below is a stored record. No synthetic rows are added.",
+              )}
+            />
+          </div>
+          <div className="mt-6 grid gap-8 xl:grid-cols-12">
             <div className="xl:col-span-7">
               <ObservationLog route={route} />
             </div>
@@ -264,6 +287,7 @@ export function AnalyticsPage({
           </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

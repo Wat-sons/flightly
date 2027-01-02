@@ -1,126 +1,87 @@
-# AERIAL 视觉验收记录
+# FLIGHTLY × REZE — visual & functional QA
 
-验证时间：2026-12-17（Asia/Shanghai）
-环境：Chrome Headless（`--headless=new`，1440 / 1024 / 900 / 768 / 700 / 640 / 390×844 / 320×844），本地静态服务加载最终构建产物。
-语言：默认中文；另验证了英文切换。
-数据：状态 A 为 0 航线；状态 B 为仓库当前数据（5 条航线、5 条当前 FlyAI 真实观测，均为 2026-12-17 22:49 采集）；状态 C 为本地临时 5 航线夹具；跨区域为本地临时 3 航线夹具。
+Environment: Windows, built site served with `vite preview` at `http://127.0.0.1:8798/`, headless Chrome 159 via CDP (`--headless=new --remote-debugging-port=9243`), 1440×900 / 390×844 / 320×800 / 768×800 viewports. All screenshots are from the built site (zh-CN unless noted), captured 2 Jan 2027. Data snapshot: 5 routes / 364 observations / 200 runs (134 complete) / latest 2026-12-24 19:31 CST / targets null / all changes 0.0%.
 
-> 2026-12-18 新增动效专项验收：Route Activation、航线切换、页面转场、抽屉、价格变化、后台轮询、加载失败、手机端与 reduced-motion 见 [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md)。
->
-> 2026-12-18 价格分析补充多航线对比：Overview 与 Analytics 都会在选中航线详情下方展示同一时间轴上的全部航线多线图，图例可切换选中航线。截图：[comparison-overview.png](screenshots/comparison-overview.png)、[comparison-analytics.png](screenshots/comparison-analytics.png)、[comparison-mobile.png](screenshots/comparison-mobile.png)。
->
-> 2026-12-18 动画审计修复：Boot 舞台移入 `index.html`（首字节可见）、地图 `pending`/`idle` 生命周期、返回节点动画、reduced-motion 覆盖与更新提醒。根因、前后数据与线上验收见 [`ANIMATION_AUDIT.md`](ANIMATION_AUDIT.md)；Boot 新截图：[motion-boot.png](screenshots/motion-boot.png)、[motion-boot-mobile.png](screenshots/motion-boot-mobile.png)。
->
-> 2026-12-21 **AERIAL JOURNAL V2 / Anime Aviation**：新增原创领航员 AERO 五状态、Hero 舷窗日落 + 真实登机牌、手札式航线列表、Analytics 分析助手、城市印章与 AERO Boot。视觉规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)，角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)。V2 截图：[Overview](screenshots/overview-journal.png)、[Atlas](screenshots/overview-journal-atlas.png)、[Routes](screenshots/routes-journal.png)、[Analytics](screenshots/analytics-journal.png)、[Mobile](screenshots/mobile-journal.png)、[Boot](screenshots/boot-journal.png)、[Boot mobile](screenshots/boot-journal-mobile.png)、[AERO sheet](screenshots/aero-character-sheet.png)。
->
-> 2026-12-24 **Vol. 02.1 / 角色一致性修复**：用户反馈加载角色偏成熟、与主页画风不一致。已删除独立侧脸母版，五个状态（含 Boot waiting）改为同一张 `welcome-master.webp` 裁切；AERO 定位为二十岁出头、清爽有朝气的年轻领航员。截图与本轮构建一并重采（文件名同上）。
->
-> 2026-12-22 **AERO Vol. 02 / Anime Aviation 重构**：根据用户两张参考图调整构图与气质。AERO 改为深栗棕长发、暖琥珀眼、白色耳机、白/海军蓝飞行夹克的成年领航员；Hero 改为超大 FLIGHTLY / AERIAL JOURNAL 字标 + 粗体中文主标题 + 右侧机场舷窗主视觉 + 白色真实航线信息条；整体从粉珊瑚/暖纸转为天空蓝/云白/海军蓝/暖橙，移除衬线标题与卡通糖水元素。截图已按最终构建重新采集（文件名同上）；角色设定见 [`AERO_CHARACTER.md`](AERO_CHARACTER.md)，规范见 [`AERIAL_JOURNAL_V2.md`](AERIAL_JOURNAL_V2.md)。
+> **Vision note:** character candidates were screened with a VLM / image captioner during art selection. A later attempt to have the free Qwen2-VL space critique UI screenshots hit its quota (repeated `event: error`), so UI layout/readability was verified with DOM geometry, computed styles, overflow scripts, interaction scripts and screenshots, not with an automated aesthetic critic. A human eyeball pass on `docs/screenshots/` is recommended.
 
-> **所有状态 C 和跨区域夹具都只是设计验收数据，不是仓库数据。** 状态 C 的 5 条航线、121 条历史观测、目标价和采集失败，以及跨太平洋 / 欧洲—美国 / 全球夹具均为本地生成，用于验证地图、图表、日志和失败状态；夹具和价格没有进入 `data/`，也不会被采集器引用。仓库当前有 5 条 enabled 航线（TYN→FOC、SJW→FOC、WUH→FOC、TYN→XMN、SJW→XMN）；状态 B 截图使用这 5 条航线的真实 FlyAI 观测。
+## 1. Screenshots delivered
 
-## 截图
-
-### 状态 B — 当前仓库状态（5 条航线，5 条 FlyAI 真实观测）
-
-![Overview state B](screenshots/overview-state-b.png)
-
-![Overview state B English](screenshots/overview-state-b-en.png)
-
-![Overview state B secondary route](screenshots/overview-state-b-secondary.png)
-
-![Overview state B mobile](screenshots/overview-state-b-mobile.png)
-
-![Overview state B route detail](screenshots/overview-state-b-detail.png)
-
-![Routes state B](screenshots/routes-state-b.png)
-
-![Analytics state B](screenshots/analytics-state-b.png)
-
-### 状态 A — 0 条航线
-
-![Overview state A](screenshots/overview-state-a.png)
-
-![Overview state A mobile](screenshots/overview-state-a-mobile.png)
-
-### 状态 C — 本地 5 航线夹具
-
-![Overview state C fixture](screenshots/overview-state-c-fixture.png)
-
-![Overview state C fixture mobile](screenshots/overview-state-c-fixture-mobile.png)
-
-![Analytics state C fixture](screenshots/analytics-state-c-fixture.png)
-
-### 跨区域地图验收
-
-夹具包含：
-
-- **跨太平洋**：TYN → FOC、TYN → SFO、NRT → LAX
-- **欧洲—美国**：LHR → JFK、JFK → LAX、FRA → FCO
-- **全球多洲**：TYN → FOC、LHR → JFK、SYD → SCL
-
-![Cross-Pacific fixture](screenshots/overview-cross-pacific-fixture.png)
-
-![Europe-US fixture](screenshots/overview-europe-us-fixture.png)
-
-![World fixture](screenshots/overview-world-fixture.png)
-
-## 验收项与结果
-
-| 项目 | 结果 |
+| File | View |
 | --- | --- |
-| 真实 FlyAI 观测（状态 B） | 5 条航线全部采到真实报价：TYN→FOC ¥560（HU7623，1/23）、SJW→FOC ¥610（9C7237，1/30）、WUH→FOC ¥530（EU1964，2/6）、TYN→XMN ¥650（G54055，1/30）、SJW→XMN ¥970（NS3263，2/6）；`latest.json`、各 `history/<routeId>.jsonl`、`analytics.json` 均写入 `fliggy_flyai`；查询使用完整机场名，避免 FOC 被解析为 JJN；概览 HUD 显示“生产环境数据源”，详情页、图表、日志显示“飞猪 FLYAI”/“Fliggy FlyAI”；无 404、无控制台错误 |
-| 地图首屏高度 | 1440px 下 660px；768px 下 600px；手机端 540px |
-| 地图投影 | 有航线时计算覆盖所有机场的最小经度弧并旋转投影；跨太平洋航线在太平洋中心显示；欧洲—美国可自动居中；经度跨度 >180° 或纬度跨度 >140° 时回退世界视图 |
-| 跨区域测试 | 跨太平洋、欧洲—美国、全球多洲夹具在 1440 / 1024 / 900 / 768 / 700 / 640 下均渲染正确；标签、票价气泡、地图控件和图例之间无重叠 |
-| 地图控件 | 左上角 `+ / − / 重置` 在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 下可见且不压住标签；空状态隐藏控件；缩小在 1× 时禁用，重置在默认视图时禁用 |
-| 拖动平移 | 鼠标拖动使标签按拖动方向移动；实际 pointer 点击 `+` 和重置被正确识别；far-pan 后离屏标签和气泡消失，重置恢复 |
-| 缩放 | `+` 按钮、`Ctrl + 滚轮` 均可缩放；窄屏用按钮缩放 |
-| 重置 | 视图回到自动 fit；按钮在默认视图时禁用 |
-| 移动端拖动 | 390 / 320 下触摸拖动可平移地图，页面 `scrollY` 保持不变；地图内不显示票价气泡，只显示三字码标签 |
-| 地图控件与 HUD | 状态 B 5 航线在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 实测：控件、标题、HUD、图例均未互相覆盖；390 / 320 下 HUD 移到标题与控件下方，英文标题不再压住 HUD |
-| 标签与票价气泡碰撞 | 状态 B 5 航线在 1440 / 1024 / 900 / 768 / 700 / 640 / 390 实测无标签重叠；320 地图只显示选中航线的端点标签，无重叠。航线超过 3 条时地图只常显选中航线的票价气泡，避免同区域 5 条航线把气泡堆成一列；状态 C 和跨区域夹具保留原有碰撞检测记录 |
-| 紧凑地图模式 | 地图宽度 < 640px：隐藏票价气泡，标签只显示三字码；地图宽度 < 330px 时只显示选中航线的端点标签；390 / 320 实测无标签重叠、无越界 |
-| 航线 / 节点 / 箭头 | 状态 C 与跨区域夹具的弧线、方向箭头、机场节点、城市标签和票价气泡均渲染 |
-| 失败状态 | 夹具中 NRT → ICN 最近采集失败：地图警示图标、图例、列表状态、Hover 卡、档案和 Collection Journal 均显示 |
-| 暂停状态 | 夹具中 SIN → HKG 为 paused：地图灰色虚线、图例、列表和详情一致 |
-| 空状态 | 0 航线时世界地图完整可见，控件隐藏，CTA 可进入 Route Studio 并自动打开新增表单 |
-| 横向溢出 | 1440 / 1024 / 900 / 768 / 700 / 640 / 390 / 320 均无页面级横向溢出 |
-| 导航 | 1440 / 1024 导航居中不压 brand；768 收起为第二行；390 / 320 brand + 语言 + 设置可容纳 |
-| 英文模式 | 标签页标题、HUD、列表、图表、Settings、错误屏均切换；地图控件文案为 `Zoom in / Zoom out / Reset map view / Drag to explore`；机场标签和城市名切英文；详情页来源标签显示 `FLIGGY FLYAI`；用户填写的航线 label 保持原样 |
-| Hover | 悬停票价气泡出现航线预览卡；点击气泡打开航线档案抽屉；点击地图航线命中区同样打开档案 |
-| 抽屉 | 焦点循环、ESC、滚动锁可用；档案展示当前价、目标、历史低、均价、出行日期和来源 |
-| 行交互 | 目标价编辑保存；暂停 / 恢复；删除确认；Settings 重置后恢复仓库配置 |
-| 导入 | 非法 JSON →「导入失败：文件不是有效的 JSON。」；缺字段条目 →「第 1 项：部分字段缺失或类型无效。」；合法导入保存到 `localStorage` 草稿 |
-| 导出 | 浏览器下载 `routes.json` 并显示「提交到 config/routes.json 后下一次采集才生效」提示 |
-| Settings 刷新 | 只重新读取静态文件；面板明确说明不会启动采集任务 |
-| 404 | 未知航线 ID 显示「这条航线已不在地图上。」并保留返回入口 |
-| 错误屏 | 移除 `latest.json` 后显示 **ATLAS OFFLINE**、具体错误和重试入口；中英文切换正常；恢复文件后可重试 |
-| 图表 | 状态 C 下 Recharts 渲染 7D / 30D / 90D / ALL，有当前价、目标参考线和统计；空数据状态不渲染合成曲线 |
-| 日志 | 状态 C 下 Price Observation Log 121 条；Collection Journal 展示价格更新、目标穿越、部分采集事件 |
+| `overview-reze-desktop.png` | Overview 1440×900 viewport (hero masthead + Reze art + paper boarding pass) |
+| `overview-reze-full.png` | Overview full page (hero → atlas → route rows → comparison → footer) |
+| `overview-reze-mobile.png` | Overview 390×844 first viewport |
+| `routes-reze-desktop.png` / `routes-reze-full.png` / `routes-reze-mobile.png` | Route Studio header with Reze, working copy strip, ticket rows, three-step publish card |
+| `analytics-reze-desktop.png` | Price Intelligence header + selected route + Reze reading card |
+| `analytics-reze-alert.png` | Scrolled to the real PriceAlertBanner (flat / no target snapshot) + comparison chart |
+| `analytics-reze-history.png` | Scrolled to History chapter + archive logs |
+| `analytics-reze-mobile.png` | Price Intelligence 390×844 first viewport |
+| `detail-reze-desktop.png` / `detail-reze-mobile.png` | Route dossier TYN→FOC |
+| `boot-reze-desktop.png` / `boot-reze-mobile.png` | Static first-byte Boot stage (JS bundle blocked so it stays visible) |
+| `error-reze-desktop.png` | First-load failure state with `reze-loading` art and retry |
+| `reze-character-sheet.png` | Six-state contact sheet generated by `prepare-reze-art.py` |
 
-## 视觉迭代记录
+## 2. Layout & overflow results
 
-1. **地图 fit 修正**：首轮截图显示航线被缩在世界地图右侧，TYN / FOC 两个节点只相隔几十像素。定位为 `geoNaturalEarth1.fitExtent` 的 GeoJSON 多边形绕向问题；改为 d3-geo 期望的绕向后，航线图正确放大并居中。
-2. **票价气泡重叠**：状态 C 下 KIX → TPE 与 HKG → NRT 的气泡位置几乎重合。加入屏幕空间碰撞规避，并保留选中航线的基础位置；后续又把机场标签纳入避让。
-3. **窄屏标签**：390 / 320 下出现标签互相覆盖、标签被地图边缘裁切。改为地图宽度 < 640px 时只显示三字码、隐藏气泡，并把标签限制在地图边界内。
-4. **失败状态**：状态 C 的采集失败最初只体现在列表中；后续补上地图警示图标、图例、Hover 卡和详情状态。
-5. **对比度**：正文描述从 Secondary 灰蓝（浅色底约 3.4:1）调整为 Ink 70%（约 4.8:1），保留 Secondary 用于微标签；地图城市标签同步加深。
-6. **信息层级**：空状态与 1 航线状态下去掉了重复的「暂无观测」标签，改为「当前观测 — / 等待首次采集」，避免同一状态重复三次。
-7. **跨区域与跨太平洋**：原来的 `min/max` 经度包围盒会把跨太平洋航线拉到欧洲/大西洋一侧，或直接退回世界视图导致弧线绕远路。改为最小经度弧、投影旋转与 >=180° 世界回退；用跨太平洋 / 欧洲—美国 / 全球夹具验收。
-8. **拖动与缩放**：加入基于投影的视图状态（`k / tx / ty`）、拖拽平移、`+ / −` 按钮、`Ctrl + 滚轮` 和重置；控件放在左上角标题下方，地图自动 fit 仍是默认状态。
-9. **视图约束**：平移限制在世界范围内；缩放 1×–6×；路线集合或尺寸变化时重置视图；far-pan / zoom 后离屏标签与票价气泡自动隐藏，避免堆到边缘。
-10. **真实数据源**：接入飞猪 FlyAI 后，状态 B 从等待首采变为 1 条真实观测；概览显示生产环境数据源，详情页、图表、价格日志和采集日志统一显示 `飞猪 FLYAI`，并重新拍摄状态 B 中文、英文、手机和详情截图。
-11. **FOC 完整机场名查询**：只用 `FOC` 代码时接口返回附近 JJN；改为本地机场目录完整机场名后，TYN→FOC 稳定返回 4 条 FOC 报价，并修正了此前“FOC 无票源”的误判。
-12. **多航线气泡拥挤**：5 条航线同区域时，票价气泡被碰撞算法排成一列并压住航线。航线 > 3 条时只常显选中航线的气泡；其余票价保留在列表、Hover 卡和详情中；状态 B 新增英文、次航线、Routes 和 Analytics 截图。
-13. **移动端标题与 HUD**：390 英文下 `FLIGHT ATLAS` 与 `ACTIVE ROUTES` 重叠，320 下 TYN / SJW 标签重叠。手机端 HUD 下移到控件下方；地图宽度 < 330px 时只保留选中航线端点标签；390 / 320 重新测量无重叠。
+| Check | Result |
+| --- | --- |
+| Overview 1440 | `scrollWidth 1440 = clientWidth 1440`; page 4597 px; header 65; hero 917; ticket 1376×214 at y 715–929 inside hero; map 1376×660; 5 route rows ~120 px; footer 427. No broken images. |
+| Overview 390 | `scrollWidth 390 = 390`; header 110 (two-row nav); hero 1344; mobile Reze card 356×200; ticket 358×476; page ~6.6k; no horizontal scroll. |
+| Overview 320 | `scrollWidth 320 = 320`; ticket 288×494; title `FLIGHTLY / × REZE` fits 320; no overflow. |
+| Overview 768 | `scrollWidth 768 = 768`; 5 rows, 1 visible Reze image; page 6505. |
+| Routes 1440 | `1440 = 1440`; 5 route rows; 1 file input; header art desktop; page 1966 (before the PageHeader min-height tweak); no broken images. |
+| Routes 390 / 320 / 768 | widths equal viewport (390/320/768); rows 5; one mobile Reze image; page 3758 (390) / 4038 (320) / 3580 (768) |
+| Analytics 1440 | `1440 = 1440`; page 3489; header art 835×294 before min-height; selected-route card, price chart, alert image 318×199, comparison, history; Reze Assistant 112×112 crop loaded. |
+| Analytics 390 / 320 / 768 | widths equal viewport; 3 visible Reze images (header art, assistant crop, alert); page 5252 (390) / 5566 (320) / 4960 (768) |
+| Route detail 1440 | `1440 = 1440`; page 2387; hero art 806×368; h1 907×89; logs + chart; no overflow. |
+| Route detail 390 | `390 = 390`; page 3499; mobile Reze card visible; no overflow. |
+| 404 (`#/routes/nope`) | `1440 = 1440`; h1 "这条航线已不在地图上。"; real explanation + return CTAs; no crash. |
+| Error state | Blocking/removing `dist/routes.json`: Boot hidden instantly, ErrorScreen text + `reze-loading` image + retry; restored file and normal load returns. |
+| Boot 1440 | shell 900 fits viewport exactly; footer bottom 866; title 621×203; Reze frame 573×412 (art 551×345, `naturalWidth 1024`); 15 running animations (ambience/reveal). |
+| Boot 390 | After mobile spacing pass: shell 844; copy 405, frame 336×262 at y 524–786, visual ends 802 before footer; fits 844 without scroll; 13 animations; inline Reze image loaded 1024. |
+| Global | 320/390/768/1024/1440 no document-level horizontal scroll. Decorative pseudo/SVG overflow is clipped by section `overflow-hidden`. |
 
-## 已知说明
+**Notes from geometry:** the first draft had a 250 px PageHeader (a 835×250 crop of Reze art). The header now enforces `lg:min-h-[400px]` with centered content so the art reads as a deliberate landscape still. The first Boot mobile pass was 928 px tall in an 844 viewport; mobile paddings/gaps and the frame width were reduced to fit. The first hero had a 794 px FLIGHTLY at 150 px; at 1440 it now uses 138 px plus a longer art mask fade so the headline sits on clean night before the art becomes opaque. All three were fixed before the final screenshots.
 
-- 状态 B 截图使用 2026-12-17 22:49 的 5 条真实 FlyAI 观测；历史文件已存在，不再出现 404。
-- 状态 C 和跨区域截图仅用于设计验收；仓库里没有这些夹具航线或历史。
-- 5 条航线中只有 TYN→FOC 有多次样本（第一次 548、随后 560），其余四条是本轮首次观测；因此当前只有 TYN→FOC 的折线显示多个点。
-- 飞猪 FlyAI 的价格字段是 `ticketPrice`，属于展示价；最终支付价、税费和优惠以飞猪结算页为准。默认只查直达/经停，当前只支持 1 名乘客和 CNY。
-- 地图支持拖动、按钮缩放、`Ctrl + 滚轮` 和重置，不支持双指捏合。
-- 手机端地图内拖动会平移地图并占用页面滚动；上下滚动页面需从地图外开始。
-- 地图没有在线瓦片或实时交通，跨日期变更线长航线以屏幕空间弧线呈现，不计算真实航路。
+## 3. Real-data / interaction checks (headless Chrome)
+
+| Test | Result |
+| --- | --- |
+| Overview: select route 2 (SJW→FOC) | ticket switches to SJW→FOC, CN¥650.00, 2026.12.24 17:45, 石家庄→福州, MONITORING; selected row count 1; `aria-pressed=true` |
+| Overview: open route dossier from row | `role=dialog` opens: title "SJW → FOC", real label/target/last/historic low/average "共 19 次观测"; close button labelled "关闭 SJW → FOC"; closes cleanly |
+| Settings drawer | opens "系统设置", shows 中文/EN, 动效, 数据源 生产, active 05, last success 19:31, working copy 5 routes; "REZE / 控制室" eyebrow; closes |
+| Routes: add form | opens "添加航线" with ID/label/origin/destination/departure/passengers/currency/target/checkbox fields, trip toggle, cancel/add buttons; cancel closes; no console errors |
+| Analytics: select WUH | heading changes to "WUH → FOC"; alert `data-alert-kind=flat`; text: 价格持平 / 与上一次观测持平 / 当前观测 CN¥500.00 / 尚未设置目标价 / 设置目标价; Reze reading "WUH → FOC 最新 CN¥500.00，较上次 0.0%；区间 CN¥500.00 – CN¥530.00"; chart aria updates |
+| PriceAlertBanner honesty | snapshot has targets `null`, `changeAmount 0.0` → flat + "No target set" link, not a fabricated target hit; `target/down/up/waiting` logic branches exist in `PriceAlertBanner.tsx` for when the data has them |
+| Language toggle (top nav) | EN: title "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.", nav OVERVIEW/ROUTES/ANALYTICS, "Tracked Routes", "Publishing takes three steps.", ticket English labels; width still 1440/390; toggle back returns zh-CN |
+| Reduced motion (`REDUCED=1`, 1440) | `matchMedia` true; `html.boot-reduced`; Boot hidden after data; `document.getAnimations()` running = **0**; map `data-motion="idle"`; 5 rows; ticket opacity 1; scrollW 1440 |
+| Reduced Boot (`BOOT_ONLY=1 REDUCED=1`, 390) | `htmlClass=boot-reduced`; 0 running animations; inline image naturalWidth 1024; layout same; static "减少动态效果" chip |
+| Boot normal | desktop running animations 15; mobile 13; inline image loaded; shell fits viewport; Boot class `boot-hidden` after load; `visibility hidden`, opacity 0 |
+| Broken images | none in final page states (naturalWidth > 0 for all; lazy images below fold may report `complete=false` until scrolled — they still load) |
+| Console | no runtime exceptions in tested pages; earlier 404s were from previewing at the wrong base path (`/flightly/` on a root preview), fixed by using preview root |
+
+## 4. Visual checks (what was actually verified vs. not)
+
+**Verified**
+- Palette is dark: average screenshot luminance is dominated by near-black; exactly one large light surface (ivory boarding pass) in the hero. Halftone/grain present (CSS fixed overlays, low opacity). Crimson/violet/cold-blue accents appear in typography, rules, art.
+- Hero composition: FLIGHTLY/× REZE on left, Reze art bleeding from right (mirrored); ticket is in flow below; mobile stacks title → copy → CTA → Reze card → ticket. ASCII luminance previews of the final screenshots confirm the layout structure (dark left copy field, right-side art mass, bright ticket band, Boot title left / framed Reze right).
+- Ticket text is dark ink on ivory; all other text is light on dark or `white/45+` hints; chart values are white/amber/cold-blue. No light-on-light text after remapping `bg-ink`/`bg-white` usages.
+- Reze art subjects were captioned: hero purple hair/white blouse/black bow/night skyline; routes white blouse/choker/serious/windowed hall; analytics purple hair/white sleeveless top/choker/city glow; alert purple hair/white blouse/black bow/choker; loading purple hair/choker/white blouse/big windows; empty purple hair/black top/choker/seated/windowed room. (See `REZE_CHARACTER.md` §3 for limitations.)
+- Header art on Routes/Analytics is a deliberate >400 px landscape band; mobile art card 16:9; detail has a mobile Reze card (was missing in first pass).
+- Reze in the alert banner is compact 318×199; "!!" badge and `REZE / PRICE WATCH` labels cover the art's lower edge; the old service corner mark was cropped in processing.
+
+**Not done / limitations**
+- No human aesthetic sign-off or full VLM UI critique (quota). The final visual judgement should consider: hero art softness at large sizes, whether 138 px FLIGHTLY crowds the art on 1280–1440, anime-art fidelity (especially alert expression / empty outfit), and the single light ticket's visual weight.
+- No live price-tick or tab-hidden motion test this round; data changes are 0.0 % and no scheduler is running. Code paths preserved and previously audited.
+- No Safari/Firefox visual pass; CSS uses clip-path/mask-image and `overflow-x: clip` (modern browsers expected).
+- No screen-reader session; semantic/focus/aria attributes were inspected in DOM/source.
+- No formal contrast-ratio computation for every gradient-backed label; high-risk light-on-light pairs from the old theme were located by class scan and fixed.
+
+## 5. Commands / artifacts for re-running QA
+
+QA harnesses lived in `.tmp/qa/` (ignored, removed before hand-off):
+
+- `cdp.mjs shot <name> <width> <height> <path> [full|view] [waitMs] [scrollY]` — boots a headless target, waits, evaluates overflow/boot/broken images, screenshots to `.tmp/qa/<name>.png`; env `BOOT_ONLY=1`, `REDUCED=1`, `BLOCK_DATA=1`.
+- `cdp.mjs eval <width> <height> <path> @expr.js [waitMs]` — runs interaction/audit expressions (used for all results above).
+
+Final screenshots are in [`docs/screenshots/`](screenshots/). Re-run `python scripts/prepare-reze-art.py` to regenerate the art + character sheet; `npm run build` to regenerate dist; `python -m unittest discover -s tests -v` for data/collector tests.

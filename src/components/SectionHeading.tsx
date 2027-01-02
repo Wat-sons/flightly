@@ -11,6 +11,10 @@ interface SectionHeadingProps {
   className?: string;
 }
 
+/**
+ * Manga-chapter heading: a tall Bebas index, a crimson rule and an editorial
+ * title. Replaces the earlier pastel journal heading.
+ */
 export function SectionHeading({
   index,
   eyebrow,
@@ -26,14 +30,14 @@ export function SectionHeading({
     <div
       id={id}
       className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b pb-5 ${
-        dark ? "border-white/10" : "border-ink/10"
+        dark ? "border-white/10" : "border-white/12"
       } ${className}`}
     >
-      <div className="flex min-w-0 items-start gap-4">
+      <div className="flex min-w-0 items-start gap-3 sm:gap-5">
         {index ? (
           <span
-            className={`mt-1 font-hero text-[38px] font-extrabold leading-none tracking-[-0.04em] sm:text-[46px] ${
-              dark ? "text-highlight/70" : "text-coral/70"
+            className={`font-hero text-[54px] leading-[0.8] tracking-[0.01em] sm:text-[68px] ${
+              dark ? "text-highlight/75" : "text-coral"
             }`}
             aria-hidden="true"
           >
@@ -42,14 +46,14 @@ export function SectionHeading({
         ) : null}
         <div className="min-w-0">
           <p
-            className={`font-mono text-[9px] font-medium uppercase tracking-[0.2em] ${
+            className={`font-mono text-[8px] font-medium uppercase tracking-[0.24em] ${
               dark ? "text-highlight/80" : "text-coral"
             }`}
           >
             {eyebrow}
           </p>
           <h2
-            className={`mt-1.5 font-hero text-[28px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[36px] ${
+            className={`mt-1 font-hero text-[34px] font-normal leading-[1.04] tracking-[0.015em] sm:text-[46px] ${
               dark ? "text-white" : "text-ink"
             }`}
           >
@@ -57,8 +61,8 @@ export function SectionHeading({
           </h2>
           {description ? (
             <p
-              className={`mt-2 max-w-xl text-[12px] leading-relaxed ${
-                dark ? "text-white/55" : "text-ink/65"
+              className={`mt-1.5 max-w-xl text-[12px] leading-relaxed ${
+                dark ? "text-white/55" : "text-secondary"
               }`}
             >
               {description}
