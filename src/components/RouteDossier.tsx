@@ -109,10 +109,11 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
               {priceLabel}
             </p>
             <AnimatedPrice
+              key={route.id}
               value={route.currentPrice}
               currency={route.currency}
               tone="dark"
-              className="mt-2 font-mono text-[40px] font-medium leading-none tracking-[-0.04em] text-white"
+              className="mt-2 font-hero text-[48px] font-normal leading-none tracking-[0.01em] text-white"
             />
           </div>
           <span className="mt-1 font-mono text-[9px] text-white/40">

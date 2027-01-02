@@ -6,7 +6,7 @@ This edition keeps the previous motion audit's invariants (static Boot, honest l
 
 1. **One idea per entrance.** Headline → tagline → lead → CTAs → meta rise in sequence; the key visual wipes in once; the ticket rises last. No looping "floating mascot".
 2. **Loops are ambience only.** Scan band, scanline crawl, REC blink, loader dots, trail dash, radar sweep (in the Reze Assistant badge), slow drift on map atmosphere. They never gate data and never imply progress percentages.
-3. **Real changes only.** `AnimatedPrice` animates only when a real value differs from the previous real value; the first render is static. Page transitions never hide data for long.
+3. **Real changes only.** `AnimatedPrice` animates only when a real value differs from the previous real value; the first render is static. Price readouts in the hero ticket, PriceChart, RouteDossier and RouteDetail are keyed by route id, so **switching routes snaps to the new route's real fare** instead of rolling one route's price into another; a same-route real value update still rolls over 480 ms. Page transitions never hide data for long.
 4. **Reduced motion is a complete alternative**, not a dimmer. Under `prefers-reduced-motion: reduce` (and no explicit user override) everything lands on its final state immediately; Boot shows a static title card with a "reduced motion" chip.
 5. **No interaction depends on an animation finishing.** Delays are cosmetic; all buttons work immediately.
 

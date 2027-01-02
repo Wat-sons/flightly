@@ -15,7 +15,7 @@ This document is the Phase 1 audit + Phase 2/3 delivery record. For character/AI
 
 **Prior visual state (Vol. 02.1 "AERO / AERIAL JOURNAL").** Sky-blue/white ground, Manrope-heavy headings, warm orange/coral accents, an original AI mascot (AERO) in five expressions, pastel city stamps, cloud/sun SVG illustrations, a light paper ticket strip, dark navy chart islands. It was coherent but read as a sweet daytime travel journal rather than the requested dark *Chainsaw Man* / *Jujutsu Kaisen* movie mood. It also had to retire AERO completely.
 
-**Data snapshot at build time (2 Jan 2027).** 5 routes · 364 stored observations (TYN→FOC 228; SJW→FOC 19; WUH→FOC 27; TYN→XMN 45; SJW→XMN 45) · 200 recent runs, 134 complete · latest successful observation 2026-12-24 19:31 CST · source 飞猪 FlyAI · **all five target prices are `null`** · all five latest changes are `0.0%` · `alerts.events` is empty. The site must show that honestly: no fake target-hit, no invented trend.
+**Data snapshot at build time (2 Jan 2027, after rebasing the latest collected commits).** 5 routes · 985 stored observations (TYN→FOC 606; SJW→FOC 70; WUH→FOC 94; TYN→XMN 114; SJW→XMN 101) · 200 recent runs, 151 complete · latest successful observation 2027-01-02 20:45 CST · source 飞猪 FlyAI · latest prices TYN→FOC CN¥534.00, SJW→FOC CN¥580.00, WUH→FOC CN¥446.00, TYN→XMN CN¥744.00, SJW→XMN CN¥875.00 · **all five target prices are `null`** · all five latest changes are `0.0%` · `alerts.events` is empty. The site shows that honestly: no fake target-hit, no invented trend. (The data keeps growing via collector commits; the UI reads it live — the counts above are only the documentation snapshot.)
 
 **Constraints honoured.**
 - No fabricated prices, trends, alerts, percentages or "AI chat" behavior.
@@ -81,7 +81,7 @@ This document is the Phase 1 audit + Phase 2/3 delivery record. For character/AI
 | Feed notices / update notice | FeedNotice for non-production; UpdateNotice polls entry asset | Preserved; notice colours adapted to dark. UpdateNotice still 5-min polling + visibility check + cache-busting reload | `FeedNotice`, `UpdateNotice` |
 | Boot | Static first-byte AERO stage, file reads, no % | Static first-byte Reze stage with the same language/motion head script, file ledger, no %, hidden-pause, cross-fade hide | `index.html`, `bootSplash.ts`, `vite.config.ts` |
 
-**What is deliberately unchanged:** collector schedules/source, JSON schemas, 51 Python tests, routes, hash router, map engine, Recharts data transforms, local draft/import/export rules, update/refresh polling, 134/200 success history, and all prices/dates (current values include TYN→FOC CN¥560 on 2026-12-24 19:31; WUH→FOC CN¥500; SJW→FOC CN¥650; TYN→XMN CN¥749; SJW→XMN CN¥880).
+**What is deliberately unchanged:** collector schedules/source, JSON schemas, 51 Python tests, routes, hash router, map engine, Recharts data transforms, local draft/import/export rules, update/refresh polling, the 151/200 success history, and all stored prices/dates. Prices are not hard-coded in UI code; they come from `data/*` (see the live snapshot above).
 
 ---
 

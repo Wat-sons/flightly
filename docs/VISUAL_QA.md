@@ -1,6 +1,6 @@
 # FLIGHTLY × REZE — visual & functional QA
 
-Environment: Windows, built site served with `vite preview` at `http://127.0.0.1:8798/`, headless Chrome 159 via CDP (`--headless=new --remote-debugging-port=9243`), 1440×900 / 390×844 / 320×800 / 768×800 viewports. All screenshots are from the built site (zh-CN unless noted), captured 2 Jan 2027. Data snapshot: 5 routes / 364 observations / 200 runs (134 complete) / latest 2026-12-24 19:31 CST / targets null / all changes 0.0%.
+Environment: Windows, built site served with `vite preview` at `http://127.0.0.1:8798/`, headless Chrome 159 via CDP (`--headless=new --remote-debugging-port=9243`), 1440×900 / 390×844 / 320×800 / 768×800 viewports. All screenshots are from the built site (zh-CN unless noted), captured 2 Jan 2027. Data snapshot: 5 routes / 985 observations / 200 runs (151 complete) / latest 2027-01-02 20:45 CST / targets null / all changes 0.0%. The data was refreshed from the collector commits and the UI reads it live; numeric checks below were re-run against the refreshed snapshot.
 
 > **Vision note:** character candidates were screened with a VLM / image captioner during art selection. A later attempt to have the free Qwen2-VL space critique UI screenshots hit its quota (repeated `event: error`), so UI layout/readability was verified with DOM geometry, computed styles, overflow scripts, interaction scripts and screenshots, not with an automated aesthetic critic. A human eyeball pass on `docs/screenshots/` is recommended.
 
@@ -47,11 +47,12 @@ Environment: Windows, built site served with `vite preview` at `http://127.0.0.1
 
 | Test | Result |
 | --- | --- |
-| Overview: select route 2 (SJW→FOC) | ticket switches to SJW→FOC, CN¥650.00, 2026.12.24 17:45, 石家庄→福州, MONITORING; selected row count 1; `aria-pressed=true` |
+| Overview: select route 2 (SJW→FOC) | ticket switches to SJW→FOC, CN¥580.00, 2027.01.02 20:07, 石家庄→福州, MONITORING; selected row count 1; `aria-pressed=true` |
+| Overview: route-switch price | `AnimatedPrice` is keyed by route id in the hero ticket, PriceChart, RouteDossier and RouteDetail, so switching routes shows the new route's real price immediately instead of rolling one route's fare into another. Re-test after fix: at +60 ms ticket = CN¥580.00 (aria CN¥580.00), no intermediate value. Same-route real value updates still roll (480 ms) |
 | Overview: open route dossier from row | `role=dialog` opens: title "SJW → FOC", real label/target/last/historic low/average "共 19 次观测"; close button labelled "关闭 SJW → FOC"; closes cleanly |
-| Settings drawer | opens "系统设置", shows 中文/EN, 动效, 数据源 生产, active 05, last success 19:31, working copy 5 routes; "REZE / 控制室" eyebrow; closes |
+| Settings drawer | opens "系统设置", shows 中文/EN, 动效, 数据源 生产, active 05, last success 20:45, working copy 5 routes; "REZE / 控制室" eyebrow; closes |
 | Routes: add form | opens "添加航线" with ID/label/origin/destination/departure/passengers/currency/target/checkbox fields, trip toggle, cancel/add buttons; cancel closes; no console errors |
-| Analytics: select WUH | heading changes to "WUH → FOC"; alert `data-alert-kind=flat`; text: 价格持平 / 与上一次观测持平 / 当前观测 CN¥500.00 / 尚未设置目标价 / 设置目标价; Reze reading "WUH → FOC 最新 CN¥500.00，较上次 0.0%；区间 CN¥500.00 – CN¥530.00"; chart aria updates |
+| Analytics: select WUH | heading changes to "WUH → FOC"; alert `data-alert-kind=flat`; text: 价格持平 / 与上一次观测持平 / 当前观测 CN¥446.00 / 尚未设置目标价 / 设置目标价; Reze reading "WUH → FOC 最新 CN¥446.00，较上次 0.0%；区间 CN¥446.00 – CN¥860.00"; chart aria updates |
 | PriceAlertBanner honesty | snapshot has targets `null`, `changeAmount 0.0` → flat + "No target set" link, not a fabricated target hit; `target/down/up/waiting` logic branches exist in `PriceAlertBanner.tsx` for when the data has them |
 | Language toggle (top nav) | EN: title "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.", nav OVERVIEW/ROUTES/ANALYTICS, "Tracked Routes", "Publishing takes three steps.", ticket English labels; width still 1440/390; toggle back returns zh-CN |
 | Reduced motion (`REDUCED=1`, 1440) | `matchMedia` true; `html.boot-reduced`; Boot hidden after data; `document.getAnimations()` running = **0**; map `data-motion="idle"`; 5 rows; ticket opacity 1; scrollW 1440 |

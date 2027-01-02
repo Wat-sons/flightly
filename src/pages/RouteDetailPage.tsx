@@ -313,6 +313,7 @@ export function RouteDetailPage({
                   </span>
                 </div>
                 <AnimatedPrice
+                  key={route.id}
                   value={route.currentPrice}
                   currency={route.currency}
                   tone="dark"

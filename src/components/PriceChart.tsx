@@ -252,6 +252,7 @@ export function PriceChart({
           value={
             route.currentPrice !== null ? (
               <AnimatedPrice
+                key={route.id}
                 value={route.currentPrice}
                 currency={route.currency}
                 tone="dark"

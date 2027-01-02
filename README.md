@@ -18,7 +18,7 @@
 - **Not** a booking engine. Observed fares are not live bookable quotes. Every price, date, trend, range, target state and history row comes from `data/`; nothing is estimated, simulated, or back-filled.
 - **Not** affiliated with or endorsed by the rights holders of *Chainsaw Man*. AERO is retired; no AERO/LILA string or asset remains in the shipped site.
 
-At the time of this build the stored data is: **5 routes · 364 observations** (TYN→FOC 228; SJW→FOC 19; WUH→FOC 27; TYN→XMN 45; SJW→XMN 45) · **200 recent runs, 134 complete** · latest success **2026-12-24 19:31 CST** · source 飞猪 FlyAI. **No target prices are set**, every latest change is **0.0%**, and `alerts.events` is empty. The UI states that honestly.
+At the time of this build the stored data is: **5 routes · 985 observations** (TYN→FOC 606; SJW→FOC 70; WUH→FOC 94; TYN→XMN 114; SJW→XMN 101) · **200 recent runs, 151 complete** · latest success **2027-01-02 20:45 CST** · source 飞猪 FlyAI. Latest observations: TYN→FOC CN¥534.00, SJW→FOC CN¥580.00, WUH→FOC CN¥446.00, TYN→XMN CN¥744.00, SJW→XMN CN¥875.00. **No target prices are set**, every latest change is **0.0%**, and `alerts.events` is empty. The UI states that honestly and reads these values live from `data/`.
 
 ## Routes & pages
 

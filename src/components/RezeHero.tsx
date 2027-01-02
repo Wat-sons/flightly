@@ -346,6 +346,7 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
                     {t("LATEST OBSERVATION")}
                   </p>
                   <AnimatedPrice
+                    key={featured.id}
                     value={featured.currentPrice}
                     currency={featured.currency}
                     className="mt-1 block font-hero text-[42px] leading-none tracking-[0.01em] text-crimson sm:text-[46px]"
