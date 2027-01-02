@@ -34,7 +34,7 @@ function NavLinks({ location }: { location: AppLocation }) {
           >
             <span
               className={`text-[8px] transition-colors ${
-                active ? "text-coral" : "text-secondary/50 group-hover:text-coral"
+                active ? "text-coral" : "text-secondary/55 group-hover:text-coral"
               }`}
               aria-hidden="true"
             >
@@ -52,7 +52,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
   const { language, t, toggleLanguage } = useI18n();
   const lastSync = summary.lastSuccessfulAt;
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07080d]/90 text-ink backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-[#f8f3ea]/90 text-ink backdrop-blur-xl">
       <span
         className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-coral via-violet to-transparent"
         aria-hidden="true"
@@ -67,15 +67,15 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
             <BrandMark className="h-9 w-9 shrink-0" />
             <span className="min-w-0 leading-none">
               <span className="flex items-baseline gap-1.5">
-                <span className="font-hero text-[25px] leading-none tracking-[0.03em] text-ink sm:text-[28px]">
+                <span className="font-hero text-[29px] font-semibold leading-none tracking-[-0.01em] text-ink sm:text-[32px]">
                   FLIGHTLY
                 </span>
-                <span className="font-hero text-[20px] leading-none tracking-[0.03em] text-coral sm:text-[22px]">
+                <span className="font-hero text-[23px] font-semibold italic leading-none tracking-[-0.01em] text-coral sm:text-[25px]">
                   × REZE
                 </span>
               </span>
-              <span className="mt-1 hidden font-mono text-[7px] font-medium uppercase tracking-[0.2em] text-secondary/80 md:block">
-                REZE EDITION · NIGHT FLIGHT JOURNAL
+              <span className="mt-1.5 hidden font-mono text-[7px] font-medium uppercase tracking-[0.22em] text-secondary/85 md:block">
+                REZE NIGHT FLIGHT · FILM JOURNAL
               </span>
             </span>
           </a>
@@ -92,7 +92,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
               className="hidden text-right leading-none sm:block"
               title={lastSync ? formatTerminalDate(lastSync) : undefined}
             >
-              <span className="block font-mono text-[7px] uppercase tracking-[0.18em] text-secondary/70">
+              <span className="block font-mono text-[7px] uppercase tracking-[0.18em] text-secondary/80">
                 {t("LAST UPDATED")}
               </span>
               <span className="mt-1 block font-mono text-[10px] text-ink">
@@ -112,7 +112,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
               title={t(
                 language === "zh" ? "Switch to English" : "Switch to Chinese",
               )}
-              className="focus-ring flex h-8 min-w-[32px] items-center justify-center rounded-sm border border-white/15 bg-white/[0.03] px-2 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 min-w-[32px] items-center justify-center rounded-full border border-ink/15 bg-white/40 px-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:border-coral hover:text-coral"
             >
               {language === "zh" ? "EN" : "中"}
             </button>
@@ -121,7 +121,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
               onClick={onOpenSettings}
               aria-label={t("Open system settings")}
               title={t("System settings")}
-              className="focus-ring flex h-8 items-center gap-1.5 rounded-sm border border-white/15 bg-white/[0.03] px-2 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral sm:px-2.5"
+              className="focus-ring flex h-8 items-center gap-1.5 rounded-full border border-ink/15 bg-white/40 px-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-coral hover:text-coral sm:px-3"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden md:inline">{t("SETTINGS")}</span>
@@ -131,7 +131,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
 
         <nav
           aria-label={t("Primary mobile")}
-          className="flex items-center justify-center gap-6 border-t border-white/10 lg:hidden"
+          className="flex items-center justify-center gap-6 border-t border-ink/10 lg:hidden"
         >
           <NavLinks location={location} />
         </nav>

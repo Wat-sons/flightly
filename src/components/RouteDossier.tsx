@@ -69,11 +69,11 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <CityStamp code={route.origin} size={40} />
-            <span className="font-hero text-[48px] font-normal leading-none tracking-[0.015em] text-white">
+            <span className="font-hero text-[48px] font-semibold leading-none tracking-[0.015em] text-white">
               {route.origin}
             </span>
-            <span className="font-mono text-[15px] text-coral">→</span>
-            <span className="font-hero text-[48px] font-normal leading-none tracking-[0.015em] text-white">
+            <span className="font-mono text-[15px] text-[#f09a86]">→</span>
+            <span className="font-hero text-[48px] font-semibold leading-none tracking-[0.015em] text-white">
               {route.destination}
             </span>
             <CityStamp code={route.destination} size={40} />
@@ -90,11 +90,11 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               freshness === "current"
-                ? "bg-teal"
+                ? "bg-[#86c9ed]"
                 : freshness === "failed"
-                  ? "bg-coral"
+                  ? "bg-[#f09a86]"
                   : freshness === "awaiting"
-                    ? "bg-highlight"
+                    ? "bg-[#f0c36b]"
                     : "bg-white/35"
             }`}
           />
@@ -113,7 +113,7 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
               value={route.currentPrice}
               currency={route.currency}
               tone="dark"
-              className="mt-2 font-hero text-[48px] font-normal leading-none tracking-[0.01em] text-white"
+              className="mt-2 font-hero text-[48px] font-semibold leading-none tracking-[0.01em] text-white"
             />
           </div>
           <span className="mt-1 font-mono text-[9px] text-white/40">
@@ -125,9 +125,9 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
             key={`${route.id}:${route.currentPrice}:${change}`}
             className={`price-delta-in mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] ${
               movingDown
-                ? "text-down-soft"
+                ? "text-[#8fe0bd]"
                 : movingUp
-                  ? "text-up-soft"
+                  ? "text-[#ff9a9a]"
                   : "text-white/45"
             }`}
           >
@@ -151,7 +151,7 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
       <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 border-t border-white/10 pt-5">
         <div>
           <p className="label-light">{t("TARGET PRICE")}</p>
-          <p className="mt-2 font-mono text-[16px] leading-none text-highlight">
+          <p className="mt-2 font-mono text-[16px] leading-none text-[#F0C36B]">
             {route.targetPrice !== null
               ? formatMoney(route.targetPrice, route.currency)
               : "—"}
@@ -227,7 +227,7 @@ export function RouteDossier({ route, lastRun }: RouteDossierProps) {
         </div>
         <a
           href={routeHref(route.id)}
-          className="focus-ring-dark inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+          className="focus-ring-dark inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#b8424f]"
         >
           {t("OPEN FULL ROUTE")}
           <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />

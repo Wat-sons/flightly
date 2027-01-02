@@ -128,7 +128,7 @@ export function AtlasDrawer({
       }`}
     >
       <div
-        className="drawer-backdrop-enter absolute inset-0 bg-black/70 backdrop-blur-sm"
+      className="drawer-backdrop-enter absolute inset-0 bg-[#15172B]/60 backdrop-blur-sm"
         onClick={requestClose}
         aria-hidden="true"
       />
@@ -138,18 +138,18 @@ export function AtlasDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         className={`drawer-panel-enter relative z-10 flex h-full w-full flex-col border-l ${
-          dark ? "border-white/12 bg-[#0a0c14] text-white" : "border-white/12 bg-[#10121b] text-ink"
+        dark ? "border-white/12 bg-[#101223] text-white" : "border-ink/12 bg-[#fffdf8] text-ink"
         } ${WIDTH[size]}`}
       >
         <div
           className={`flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-6 ${
-            dark ? "border-white/10" : "border-ink/10"
+        dark ? "border-white/10" : "border-ink/10"
           }`}
         >
           <div className="min-w-0">
             <p
               className={`font-mono text-[9px] font-medium uppercase tracking-[0.18em] ${
-                dark ? "text-white/50" : "text-secondary"
+        dark ? "text-white/50" : "text-secondary"
               }`}
             >
               {eyebrow}
@@ -166,10 +166,10 @@ export function AtlasDrawer({
             type="button"
             onClick={requestClose}
             aria-label={t("Close {title}", { title })}
-            className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border transition-colors ${
+        className={`${dark ? "focus-ring-dark" : "focus-ring"} flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
               dark
-                ? "border-white/15 text-white/70 hover:border-coral hover:text-coral"
-                : "border-ink/15 text-secondary hover:border-coral hover:text-coral"
+            ? "border-white/15 text-white/70 hover:border-coral hover:text-coral"
+            : "border-ink/15 text-ink/60 hover:border-coral hover:text-coral"
             }`}
           >
             <X className="h-4 w-4" strokeWidth={1.5} />

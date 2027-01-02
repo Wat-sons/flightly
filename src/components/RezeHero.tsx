@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Plane } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plane } from "lucide-react";
 import { useI18n } from "../i18n";
 import { airportByCode, airportCity } from "../lib/airports";
 import {
@@ -14,7 +14,6 @@ import { quoteFreshness } from "../lib/routeStatus";
 import { useAirportCatalog } from "../lib/useAirportCatalog";
 import type { RouteView, SystemSummary } from "../types";
 import { AnimatedPrice } from "./AnimatedPrice";
-import { CityStamp } from "./CityStamp";
 
 interface RezeHeroProps {
   views: RouteView[];
@@ -23,10 +22,12 @@ interface RezeHeroProps {
 }
 
 /**
- * FLIGHTLY × REZE — homepage key visual.
- * Left: cinema-poster masthead (Bebas FLIGHTLY, × REZE, tagline, CTAs).
- * Right: Reze at the night airport, bleeding into the page.
- * Below: a paper boarding pass carrying REAL route data + Reze's reading.
+ * FLIGHTLY — REZE NIGHT FLIGHT (V2) homepage key visual.
+ *
+ * A summer film programme on warm paper: pastel clouds (BG-009) behind a
+ * bright, uncropped portrait of Reze by the sea (REZE-003), a restrained
+ * serif masthead, and the real data as a single twilight departure strip —
+ * not a giant white ticket, and not a dark ghosted cut-out.
  */
 export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
   const { language, t } = useI18n();
@@ -59,14 +60,14 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
         : freshness === "failed"
           ? t("LATEST SCAN FAILED")
           : t("MONITORING");
-  const statusDot =
+  const statusTone =
     freshness === "current"
-      ? "bg-teal"
+      ? "bg-[#8fe0bd]"
       : freshness === "failed"
-        ? "bg-coral"
+        ? "bg-[#f09a86]"
         : freshness === "awaiting"
-          ? "bg-highlight"
-          : "bg-secondary/60";
+          ? "bg-[#f0c36b]"
+          : "bg-white/40";
 
   const observedAt = featured?.latest?.observedAt ?? null;
   const change = featured?.analytics?.changeAmount ?? null;
@@ -105,110 +106,76 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
   const activeCount = summary.activeCount;
 
   return (
-    <section className="hero-sky relative overflow-hidden border-b border-white/10">
-      {/* Night-grain, outline gigantic REZE, and the key visual. */}
+    <section className="hero-sky relative overflow-hidden border-b border-ink/10">
+      {/* Sky plate: selected BG-009 pastel clouds, warm paper wash, FX-002 grain. */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="reze-dots absolute inset-0 opacity-[0.18]" />
-        <div className="absolute -left-24 top-0 h-[520px] w-[520px] rounded-full bg-violet/15 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/3 h-[320px] w-[420px] rounded-full bg-coral/10 blur-[110px]" />
-        <p className="hero-wordmark reze-stroke-text absolute -right-6 bottom-[26%] hidden select-none text-[300px] leading-none opacity-45 xl:block">
-          REZE
-        </p>
-        <svg
-          viewBox="0 0 1440 760"
-          className="absolute inset-0 hidden h-full w-full lg:block"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <path
-            d="M 70 660 C 230 560 330 360 540 286 C 700 230 870 200 1020 158"
-            stroke="#E23A4E"
-            strokeOpacity="0.35"
-            strokeWidth="1.4"
-            strokeDasharray="2 10"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 0 615 L 460 615"
-            stroke="#8B5CF6"
-            strokeOpacity="0.28"
-            strokeWidth="1"
-          />
-          {/* film registration brackets */}
-          <g stroke="#F4F1EA" strokeOpacity="0.22" strokeWidth="1.2">
-            <path d="M 26 74 V 42 H 58" />
-            <path d="M 1382 74 V 42 H 1350" />
-            <path d="M 26 726 V 758 H 58" />
-            <path d="M 1382 726 V 758 H 1350" />
-          </g>
-        </svg>
-      </div>
-
-      {/* Desktop key visual: bleeds from the right and melts into the night. */}
-      <div
-        className="hero-art reze-art-in pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[60%] lg:block xl:w-[58%]"
-        aria-hidden="true"
-      >
         <img
-          src={rezeArt("hero")}
+          src={rezeArt("clouds")}
           alt=""
-          className="h-full w-full object-cover object-[62%_24%]"
-          width={1024}
-          height={576}
+          className="absolute inset-0 h-full w-full object-cover object-[68%_32%] opacity-95"
           loading="eager"
           decoding="async"
         />
-        <div className="hero-art-wash absolute inset-0" />
-        <div className="reze-scan absolute inset-0 opacity-25" />
-        <div className="reze-scan-move absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-white/[0.06] to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#f8f4ec_0%,rgba(248,244,236,0.95)_28%,rgba(248,244,236,0.62)_52%,rgba(248,244,236,0.08)_82%,rgba(248,244,236,0.02)_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#f8f4ec]/85 via-[#f8f4ec]/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#f4efe5] via-[#f4efe5]/75 to-transparent" />
+        <div
+          className="absolute inset-0 opacity-45 mix-blend-multiply"
+          style={{ backgroundImage: `url(${rezeArt("grain")})`, backgroundSize: "620px auto" }}
+        />
       </div>
 
       <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-        <div className="relative z-10 grid gap-7 pb-7 pt-8 sm:gap-8 sm:pt-11 lg:min-h-[610px] lg:grid-cols-12 lg:items-center lg:gap-5 lg:pb-10 lg:pt-10 xl:min-h-[650px]">
-          <div className="lg:col-span-8 xl:col-span-7">
-            <div className="hero-rise hero-rise-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
-              <span className="reze-kicker">{t("REZE EDITION · REEL 01")}</span>
-              <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-secondary/70">
-                / {t("VOL. 01 · SKY NOTES")}
+        <div className="grid gap-8 pb-4 pt-7 sm:pt-9 lg:grid-cols-12 lg:items-end lg:gap-6 lg:pb-4 lg:pt-8">
+          {/* Copy column */}
+          <div className="min-w-0 lg:col-span-7 lg:pb-8">
+            <div className="hero-rise hero-rise-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="reze-kicker">{t("REZE NIGHT FLIGHT")}</span>
+              <span className="h-3 w-px bg-ink/15" aria-hidden="true" />
+              <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-secondary">
+                REEL 01 · {t("A SUMMER FILM IN FARES")}
               </span>
             </div>
 
-            <h1 className="hero-rise hero-rise-1 mt-4">
-              <span className="hero-wordmark block text-[84px] text-ink sm:text-[124px] lg:text-[124px] xl:text-[138px]">
+            <h1 className="hero-rise hero-rise-1 mt-3">
+              <span className="hero-wordmark block text-[74px] font-semibold leading-[0.82] text-ink sm:text-[98px] lg:text-[100px] xl:text-[114px]">
                 FLIGHTLY
               </span>
-              <span className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1 sm:mt-2">
-                <span className="hero-wordmark block text-[50px] leading-[0.85] text-coral sm:text-[70px] lg:text-[66px] xl:text-[80px]">
+              <span className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:mt-3">
+                <span className="hero-wordmark block text-[46px] font-semibold italic leading-[0.88] text-coral sm:text-[56px] lg:text-[52px] xl:text-[60px]">
                   × REZE
                 </span>
-                <span className="mb-1 hidden h-10 w-px bg-white/15 sm:block lg:mb-2 lg:h-12" aria-hidden="true" />
-                <span className="mb-1.5 hidden max-w-[260px] font-mono text-[8px] leading-[1.7] uppercase tracking-[0.2em] text-secondary sm:block">
-                  BOMB GIRL / SKY NAVIGATOR
+                <span className="font-mono text-[8px] uppercase leading-[1.8] tracking-[0.22em] text-secondary">
+                  NIGHT FLIGHT JOURNAL
                   <br />
-                  FLIGHTLY ARCHIVE — REZE EDITION
+                  THE SUMMER EDIT — 2027
                 </span>
               </span>
             </h1>
 
-            <p className="hero-rise hero-rise-3 mt-6 max-w-[480px] text-[13px] leading-[1.85] text-secondary">
-              {t(
-                "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.",
-              )}
-            </p>
+            <div className="hero-rise hero-rise-2 mt-5 max-w-[540px]">
+              <p className="font-hero text-[27px] font-semibold leading-[1.35] text-ink sm:text-[33px]">
+                {t("The clouds are still warm. The next flight is already waiting for her.")}
+              </p>
+              <p className="mt-2.5 max-w-[490px] text-[13px] leading-[1.85] text-ink-soft/80">
+                {t(
+                  "Sea air, passing clouds and a fare worth waiting for. Reze keeps watch over your routes while real scheduled scans record every observed price in this night-flight journal — no forecasts, no booking.",
+                )}
+              </p>
+            </div>
 
-            <div className="hero-rise hero-rise-4 mt-6 flex flex-wrap items-center gap-3">
+            <div className="hero-rise hero-rise-3 mt-5 flex flex-wrap items-center gap-3">
               <a
                 href={navHref("routes")}
-                className="focus-ring group inline-flex items-center gap-2.5 rounded-sm bg-coral px-6 py-3.5 font-hero text-[18px] leading-none tracking-[0.06em] text-white shadow-crimson transition-all hover:-translate-y-0.5 hover:bg-[#f04a5e]"
+                className="focus-ring group inline-flex items-center gap-2.5 rounded-full bg-coral px-6 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-crimson transition-all hover:-translate-y-0.5 hover:bg-[#b8424f]"
               >
                 <Plane className="h-4 w-4 -rotate-12 transition-transform group-hover:translate-x-0.5" strokeWidth={1.9} />
                 {t("EXPLORE ROUTES")}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.9} />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.9} />
               </a>
               <a
                 href={navHref("analytics")}
-                className="focus-ring inline-flex items-center gap-2 rounded-sm border border-white/25 bg-white/[0.04] px-5 py-3.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm transition-colors hover:border-violet-soft hover:text-violet-soft"
+                className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/20 bg-[#fffdf8]/70 px-5 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
               >
                 {t("READ PRICE NOTES")}
               </a>
@@ -224,136 +191,153 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
               </button>
             </div>
 
-            <div className="hero-rise hero-rise-5 mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[8px] uppercase tracking-[0.14em] text-secondary/80">
+            <div className="hero-rise hero-rise-4 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[8px] uppercase tracking-[0.14em] text-secondary/85">
               <span className="inline-flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
                 REZE / {t("SKY NAVIGATOR")}
               </span>
-              <span className="text-white/15">/</span>
-              <span>{t("Original AI-assisted fan illustration — not official artwork")}</span>
+              <span className="text-ink/15">/</span>
+              <span>{t("A personal, non-commercial fan film journal — unofficial")}</span>
             </div>
           </div>
 
-          {/* Right breathing space for the desktop cinema visual. */}
-          <div className="hidden lg:col-span-4 lg:block xl:col-span-5" aria-hidden="true">
-            <span className="absolute right-5 top-6 hidden items-center gap-2 font-mono text-[8px] uppercase tracking-[0.2em] text-ink/70 xl:inline-flex">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-coral" />
-              REEL 01 · 24 FPS
-            </span>
-            <span className="reze-vertical absolute right-7 top-[30%] hidden font-mono text-[10px] uppercase tracking-[0.42em] text-ink/45 xl:block">
-              REZE / レゼ — BOMB GIRL
-            </span>
-          </div>
-
-          {/* Mobile / tablet key visual. */}
-          <div className="hero-rise hero-rise-3 relative -mt-1 lg:hidden">
-            <div className="reze-cut relative overflow-hidden rounded-sm border border-white/15 bg-[#0b0d15] shadow-lift">
-              <img
-                src={rezeArt("hero")}
-                alt={t("Reze at the night airport, an original fan illustration")}
-                className="block aspect-[16/11] w-full object-cover object-[62%_24%]"
-                width={1024}
-                height={576}
-                loading="eager"
-                decoding="async"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-transparent to-transparent" aria-hidden="true" />
-              <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 border border-coral/50 bg-[#07080d]/75 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-ink backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                REZE / {t("SKY NAVIGATOR")}
+          {/* Film still column: REZE-003, bright & complete (5:7 = original aspect). */}
+          <div className="lg:col-span-5">
+            <div className="hero-rise hero-rise-3 relative mx-auto w-full max-w-[410px] lg:mr-0 lg:ml-auto">
+              <span
+                className="reze-vertical pointer-events-none absolute -left-7 top-8 hidden font-mono text-[9px] uppercase text-ink/40 xl:block"
+                aria-hidden="true"
+              >
+                夏の終わり、夜航。
+              </span>
+              <div className="film-frame relative rotate-[0.5deg]">
+                <div className="relative overflow-hidden rounded-[3px] bg-[#eadfd0]">
+                  <img
+                    src={rezeArt("hero")}
+                    alt={t("Reze by the sea with a red flower — official post-release visual")}
+                    className="block aspect-[5/7] w-full object-cover object-center"
+                    width={1000}
+                    height={1415}
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#16172a]/65 via-[#16172a]/15 to-transparent" />
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#1d1f33]/45 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#f09a86]" />
+                    REZE / レゼ
+                  </span>
+                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-white">
+                    <div>
+                      <p className="font-hero text-[34px] font-semibold italic leading-[0.9]">
+                        after the rain.
+                      </p>
+                      <p className="mt-1.5 font-mono text-[7px] uppercase tracking-[0.18em] text-white/75">
+                        {t("Official post-release visual · REZE-003")}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-white/15 px-2.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-white/80">
+                      © MAPPA
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-                <span className="font-hero text-[26px] leading-none text-ink">REZE</span>
-                <span className="text-right font-mono text-[7px] uppercase tracking-[0.16em] text-ink/60">
-                  FLIGHTLY × REZE
-                  <br />
-                  REZE EDITION
-                </span>
+              <div className="mt-3 flex items-center justify-between gap-3 px-1 font-mono text-[8px] uppercase tracking-[0.14em] text-secondary/80">
+                <span>{t("REZE / レゼ — on the record.")}</span>
+                <span className="text-ink/40">REEL 01 / 04</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Real-data boarding pass — the only data surface in the hero. */}
-        <div className="hero-rise hero-rise-5 relative z-20 pb-7">
+        {/* Twilight departure strip: real route data, one compact horizontal band. */}
+        <div className="hero-rise hero-rise-5 relative z-10 pb-7">
           {featured ? (
-            <article className="reze-ticket relative overflow-hidden bg-[#F4F1EA] text-[#0B0C12] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)]">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-black/15 px-4 py-2.5 font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-black/60 sm:px-6">
-                <span className="inline-flex items-center gap-2">
-                  <Plane className="h-3.5 w-3.5 -rotate-12 text-crimson" strokeWidth={1.8} />
-                  {t("BOARDING PASS")} · {t("REZE EDITION")}
+            <article className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#15172B] text-[#F6F1E7] shadow-lift">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-[0.16] mix-blend-soft-light"
+                style={{ backgroundImage: `url(${rezeArt("grain")})`, backgroundSize: "520px auto" }}
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full bg-coral/25 blur-3xl"
+                aria-hidden="true"
+              />
+              <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 px-4 py-2.5 font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-[#F6F1E7]/60 sm:px-6">
+                <span className="inline-flex items-center gap-2 text-[#F6F1E7]/85">
+                  <span className={`h-1.5 w-1.5 rounded-full ${statusTone}`} aria-hidden="true" />
+                  {t("NOW BOARDING")} · {t("OBSERVED FARES")}
                 </span>
-                <span className="flex items-center gap-3">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>{t("SELECTED ROUTE")}</span>
-                  <span className="text-black/25">/</span>
-                  <span>NO. 001</span>
+                  <span className="text-white/20">/</span>
+                  <span>REEL 01 · {t("LIVE FROM THE LEDGER")}</span>
                 </span>
               </div>
 
-              <div className="grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[1.25fr_0.8fr_0.9fr_auto] lg:items-center lg:gap-6">
+              <div className="relative grid gap-4 px-4 py-3.5 sm:px-6 sm:py-4 lg:grid-cols-[1.2fr_0.78fr_0.95fr_auto] lg:items-center lg:gap-6">
                 <div className="min-w-0">
-                  <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-black/45">
+                  <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-[#F6F1E7]/45">
                     {t("FROM")} / {t("TO")}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-hero text-[44px] leading-[0.85] tracking-[0.01em] text-[#0B0C12] sm:text-[54px]">
+                    <span className="font-hero text-[42px] font-semibold leading-[0.85] tracking-[0.01em] text-[#F6F1E7] sm:text-[48px]">
                       {featured.origin}
                     </span>
-                    <span className="font-mono text-[16px] text-crimson">→</span>
-                    <span className="font-hero text-[44px] leading-[0.85] tracking-[0.01em] text-[#0B0C12] sm:text-[54px]">
+                    <span className="font-hero text-[28px] italic leading-none text-[#F09A86]" aria-hidden="true">
+                      to
+                    </span>
+                    <span className="font-hero text-[42px] font-semibold leading-[0.85] tracking-[0.01em] text-[#F6F1E7] sm:text-[48px]">
                       {featured.destination}
                     </span>
-                    <CityStamp code={featured.destination} size={34} className="ml-1 hidden sm:inline-flex" />
                   </div>
-                  <p className="mt-2 truncate text-[12px] font-medium text-black/65">
+                  <p className="mt-2 truncate text-[12px] text-[#F6F1E7]/65">
                     {cityName(featured.origin)} → {cityName(featured.destination)}
-                    <span className="mx-2 text-black/20">/</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em]">
-                      {t("ONE WAY")}
+                    <span className="mx-2 text-white/20">/</span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.12em]">
+                      {t("ONE WAY")} · {featured.label || featured.id}
                     </span>
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 border-t border-dashed border-black/20 pt-3 lg:block lg:border-t-0 lg:border-l lg:border-l-black/15 lg:pl-6 lg:pt-0">
-                  <CalendarDays className="h-4 w-4 shrink-0 text-black/45 lg:hidden" strokeWidth={1.7} />
-                  <div>
-                    <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-black/45">
-                      {t("DEPARTS")}
-                    </p>
-                    <p className="mt-1.5 font-hero text-[30px] leading-none tracking-[0.01em] text-[#0B0C12]">
-                      {formatTerminalDate(featured.departureDate)}
-                    </p>
-                    <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-black/45">
-                      {featured.label || featured.id}
-                    </p>
-                  </div>
+                <div className="border-t border-dashed border-white/15 pt-3 lg:border-l lg:border-t-0 lg:border-l-white/12 lg:pl-6 lg:pt-0">
+                  <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-[#F6F1E7]/45">
+                    {t("DEPARTS")}
+                  </p>
+                  <p className="mt-1.5 font-hero text-[32px] font-semibold leading-none tracking-[0.01em] text-[#F6F1E7]">
+                    {formatTerminalDate(featured.departureDate)}
+                  </p>
+                  <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.1em] text-[#F6F1E7]/45">
+                    {featured.latest?.observedAt
+                      ? `${t("LAST OBSERVED")} ${formatTerminalTime(featured.latest.observedAt)}`
+                      : t("NO SUCCESSFUL OBSERVATION")}
+                  </p>
                 </div>
 
-                <div className="border-t border-dashed border-black/20 pt-3 lg:border-t-0 lg:border-l lg:border-l-black/15 lg:pl-6 lg:pt-0">
-                  <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-black/45">
+                <div className="border-t border-dashed border-white/15 pt-3 lg:border-l lg:border-t-0 lg:border-l-white/12 lg:pl-6 lg:pt-0">
+                  <p className="font-mono text-[8px] font-medium uppercase tracking-[0.2em] text-[#F6F1E7]/45">
                     {t("LATEST OBSERVATION")}
                   </p>
                   <AnimatedPrice
                     key={featured.id}
                     value={featured.currentPrice}
                     currency={featured.currency}
-                    className="mt-1 block font-hero text-[42px] leading-none tracking-[0.01em] text-crimson sm:text-[46px]"
+                    className="mt-1 block font-hero text-[46px] font-semibold leading-none tracking-[0.01em] text-[#F6C07C] sm:text-[50px]"
                   />
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[8px] uppercase tracking-[0.08em] text-black/50">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[8px] uppercase tracking-[0.08em] text-[#F6F1E7]/50">
                     <span>
                       {observedAt ? formatTerminalDateTime(observedAt) : t("NO SUCCESSFUL OBSERVATION")}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 rounded-full ${statusDot === "bg-teal" ? "bg-[#12856a]" : statusDot === "bg-coral" ? "bg-crimson" : "bg-[#b1831e]"}`} />
+                      <span className={`h-1.5 w-1.5 rounded-full ${statusTone}`} />
                       {statusLabel}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex border-t border-dashed border-black/20 pt-3 lg:border-t-0 lg:pt-0">
+                <div className="flex border-t border-dashed border-white/15 pt-3 lg:border-t-0 lg:pt-0">
                   <a
                     href={routeHref(featured.id)}
-                    className="focus-ring group inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#0B0C12] px-5 py-3 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-[#F4F1EA] transition-colors hover:bg-crimson sm:w-auto"
+                    className="focus-ring group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F6F1E7] px-5 py-3 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-[#15172B] transition-colors hover:bg-[#F09A86] sm:w-auto"
                   >
                     {t("VIEW ROUTE")}
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.8} />
@@ -361,35 +345,35 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 bg-[#0B0C12] px-4 py-3 text-[#F4F1EA] sm:px-6">
-                <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-white/75 sm:text-[12px]">
-                  <span className="mr-2 inline-flex items-center gap-1.5 font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-coral">
-                    <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
+              <div className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 px-4 py-2.5 sm:px-6">
+                <p className="min-w-0 flex-1 text-[11.5px] leading-relaxed text-[#F6F1E7]/75 sm:text-[12px]">
+                  <span className="mr-2 inline-flex items-center gap-1.5 font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-[#F09A86]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F09A86]" aria-hidden="true" />
                     {t("REZE'S READ")}
                   </span>
                   {read}
                 </p>
-                <span className="shrink-0 font-mono text-[7px] uppercase tracking-[0.14em] text-white/40 sm:text-[8px]">
+                <span className="shrink-0 font-mono text-[7px] uppercase tracking-[0.14em] text-[#F6F1E7]/35 sm:text-[8px]">
                   {t("OBSERVED FARES · NOT BOOKABLE")}
                 </span>
               </div>
             </article>
           ) : (
-            <article className="reze-cut relative overflow-hidden bg-[#F4F1EA] p-5 text-[#0B0C12] shadow-lift sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+            <article className="relative overflow-hidden rounded-[22px] bg-[#15172B] p-5 text-[#F6F1E7] shadow-lift sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
               <div>
-                <p className="font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-crimson">
-                  {t("REZE EDITION")} · {t("NO OBSERVED FARES YET")}
+                <p className="font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-[#F09A86]">
+                  {t("REZE NIGHT FLIGHT")} · {t("NO OBSERVED FARES YET")}
                 </p>
-                <p className="mt-1.5 font-hero text-[30px] leading-none text-[#0B0C12]">
+                <p className="mt-1.5 font-hero text-[32px] font-semibold leading-none">
                   {t("Your first boarding pass is waiting.")}
                 </p>
-                <p className="mt-2 text-[12px] leading-relaxed text-black/60">
+                <p className="mt-2 text-[12px] leading-relaxed text-[#F6F1E7]/65">
                   {t("Add a route or import routes.json to begin the journal.")}
                 </p>
               </div>
               <a
                 href={navHref("routes")}
-                className="focus-ring mt-4 inline-flex shrink-0 items-center gap-2 rounded-sm bg-[#0B0C12] px-5 py-3 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-[#F4F1EA] transition-colors hover:bg-crimson sm:mt-0"
+                className="focus-ring mt-4 inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F6F1E7] px-5 py-3 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-[#15172B] transition-colors hover:bg-[#F09A86] sm:mt-0"
               >
                 {t("EXPLORE ROUTES")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -397,12 +381,12 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
             </article>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 px-1 font-mono text-[8px] uppercase tracking-[0.12em] text-secondary/75">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 px-1 font-mono text-[8px] uppercase tracking-[0.12em] text-secondary/85">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
                 <span className="text-coral">{String(views.length).padStart(2, "0")}</span>{" "}
                 {t("LIVE ROUTES")}
-                <span className="mx-1.5 text-white/15">/</span>
+                <span className="mx-1.5 text-ink/20">/</span>
                 {t("{count} ACTIVE", { count: activeCount })}
               </span>
               <span className="hidden sm:inline">
@@ -413,7 +397,7 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
               </span>
               <span className="hidden md:inline">
                 {t("LOWEST OBSERVED")} ·{" "}
-                <span className="text-highlight">
+                <span className="text-gold-deep">
                   {lowest ? formatMoney(lowest.currentPrice, lowest.currency) : "—"}
                 </span>{" "}
                 {lowestLabel}

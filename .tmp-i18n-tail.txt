@@ -1,0 +1,105 @@
+﻿681:   "No trend yet — one successful scan is on file.":
+682:     "暂时只有 1 次成功观测，还不足以形成趋势。",
+683:   "The journal only records what was actually observed.":
+684:     "手札只记录已经真实发生的观测。",
+685:   "REZE is checking the route journal.": "蕾塞正在检查这份航线手账。",
+686:   "The fare pages are still blank.": "票价手札还是空白的。",
+687:   "REZE is waiting for the next real scan.": "蕾塞正在等下一次真实扫描。",
+688:   "Your first boarding pass is waiting.": "你的第一张登机牌正在等你。",
+689:   "Add a route or import routes.json to begin the journal.":
+690:     "添加一条航线，或导入 routes.json，开始这本手札。",
+691:   "No routes are on the desk yet.": "桌上还没有航线。",
+692:   "Add an airport pair, or import routes.json to start this journal.":
+693:     "添加一组机场，或导入 routes.json，开始这本手札。",
+694:   "REZE is ready when you are.": "你准备好了，蕾塞就出发。",
+695:   "REZE's reading": "蕾塞的读价",
+696:   "Reading the latest observed fares — not a forecast.":
+697:     "读的是最近一次真实观测，不是预测。",
+698:   "The route cards, targets and local working copy are real. Nothing is live until exported and committed.":
+699:     "航线卡片、目标价与本地工作副本都是真实配置；导出并提交前不会生效。",
+700:   "WATCHED BY REZE": "蕾塞正在守候",
+701:   "FROM": "出发地",
+702:   "TO": "目的地",
+703:   "ORIGINAL CHARACTER": "原创角色",
+704:   // ── FLIGHTLY × REZE — REZE EDITION (Vol. 03) ───────────────────────
+705:   "REZE EDITION": "蕾塞版",
+706:   "REZE EDITION · REEL 01": "蕾塞版 · 第 01 卷",
+707:   "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.":
+708:     "票价像胶片一样被逐格记录。蕾塞替你看守航线，真实定时扫描把每一次观测留在夜色里的图集。没有预测，没有虚构票价，也不提供订票。",
+709:   "Original AI-assisted fan illustration — not official artwork":
+710:     "AI 辅助原创同人插画 —— 非官方美术",
+711:   "Reze, the FLIGHTLY sky navigator": "蕾塞，FLIGHTLY 的空之领航员",
+712:   "Reze at the night airport, an original fan illustration":
+713:     "夜色机场里的蕾塞，原创同人插画",
+714:   "Reze waiting at the night airport, an original fan illustration":
+715:     "夜色机场中等待的蕾塞，原创同人插画",
+716:   "Reze holding a flight dossier and boarding pass":
+717:     "蕾塞手拿航线档案与登机牌",
+718:   "Reze studying a glowing fare chart": "蕾塞正在研究发光票价图表",
+719:   "Reze reacting to a fare alert, an original fan illustration":
+720:     "蕾塞对票价提醒的反应，原创同人插画",
+721:   "Reze reads the stored curve. No forecast, no invented point — only what the scans recorded.":
+722:     "蕾塞读的是已存曲线。没有预测，没有虚构点，只有扫描真实记录下来的数据。",
+723:   "Every route is a file in Reze's night archive. She checks the papers; the collector checks the fares.":
+724:     "每条航线都是蕾塞夜航档案里的一份文件。她核对档案，采集器记录票价。",
+725:   "SELECTED ROUTE": "所选航线",
+726:   "HISTORY": "历史记录",
+727:   "OBSERVATION ARCHIVE": "观测档案",
+728:   "History, kept like ticket stubs.": "历史，像票根一样被收好。",
+729:   "Every observed fare and collector run below is a stored record. No synthetic rows are added.":
+730:     "下面的每一次观测票价与采集运行都是已存记录，没有合成行。",
+731:   "Every row is a stored observation or a real collector run.":
+732:     "每一行都是已存观测或真实采集记录。",
+733:   "PRICE ALERT": "票价预警",
+734:   "TARGET REACHED": "已触及目标",
+735:   "FARE DROPPED": "票价回落",
+736:   "FARE ROSE": "票价上扬",
+737:   "HOLDING STEADY": "价格持平",
+738:   "AWAITING A FRESH OBSERVATION": "等待下一次观测",
+739:   "The current observation is at or below your target.":
+740:     "当前观测价已达到或低于你的目标价。",
+741:   "The fare is down {change} vs the previous observation.":
+742:     "较上一次观测下降 {change}。",
+743:   "The fare is up {change} vs the previous observation.":
+744:     "较上一次观测上涨 {change}。",
+745:   "No change since the previous observation.": "与上一次观测持平。",
+746:   "Only one stored observation so far — not enough for a direction.":
+747:     "目前只有一次已存观测，尚不足以判断方向。",
+748:   "Target: {target} · current: {price}": "目标价 {target} · 当前 {price}",
+749:   "No target set yet.": "尚未设置目标价。",
+750:   "Set a target": "设置目标价",
+751:   "Reze's tip is a reading of stored data, not a prediction.":
+752:     "蕾塞的提醒只是读已存数据，不是预测。",
+753:   "Fan-made, non-commercial. Reze (Chainsaw Man) © Tatsuki Fujimoto / Shueisha. AI-assisted fan illustrations; no official artwork or logo is bundled.":
+754:     "非官方、非商业同人作品。蕾塞（《电锯人》）© 藤本树 / 集英社。插画为 AI 辅助原创同人图；本站不附带官方美术或 Logo。",
+755:   "{route} last printed {price}, {change} vs the previous observation.":
+756:     "{route} 最近观测 {price}，较上次 {change}。",
+757:   "{route} has one observation on file; latest {price}.":
+758:     "{route} 已记录 1 次观测，最新 {price}。",
+759:   "{route} has {count} observations on file; latest {price}.":
+760:     "{route} 已记录 {count} 次观测，最新 {price}。",
+761:   "{route} is waiting for its first successful scan.":
+762:     "{route} 还在等第一次成功扫描。",
+763:   "{route} latest {price}, {change} vs previous; range {low} – {high}.":
+764:     "{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
+765:   "{route} latest {price}; range {low} – {high} across {count} observations.":
+766:     "{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
+767: };
+768: 
+769: const I18nContext = createContext<I18nValue | null>(null);
+770: 
+771: function interpolate(template: string, vars?: Vars): string {
+772:   if (!vars) {
+773:     return template;
+774:   }
+775:   return template.replace(/\{(\w+)\}/g, (match, key: string) => {
+776:     const value = vars[key];
+777:     return value === undefined ? match : String(value);
+778:   });
+779: }
+780: 
+781: function initialLanguage(): Language {
+782:   if (typeof window === "undefined") {
+783:     return "en";
+784:   }
+785:   try {

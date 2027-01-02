@@ -42,8 +42,12 @@ interface RouteRowProps {
 }
 
 const iconButton =
-  "focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/15 bg-white/[0.03] text-secondary transition-colors hover:border-coral hover:bg-white/[0.07] hover:text-coral";
+  "focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/12 bg-white/55 text-secondary transition-colors hover:border-coral hover:bg-[#fbeee9] hover:text-coral";
 
+/**
+ * V2 route card: a cream film-programme row with a serif route title, a rose
+ * archive seal and a large fare. No ticket-stub clipping, no dark strip.
+ */
 export function RouteRow({
   route,
   index,
@@ -96,7 +100,7 @@ export function RouteRow({
           : t("MONITORING");
   const stateDot =
     freshness === "current"
-      ? "bg-teal"
+      ? "bg-[#3a9a7c]"
       : freshness === "failed"
         ? "bg-coral"
         : freshness === "awaiting"
@@ -136,17 +140,17 @@ export function RouteRow({
 
   const routeTitle = (
     <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-      <span className="font-mono text-[9px] tracking-[0.08em] text-coral">
+      <span className="font-mono text-[9px] tracking-[0.1em] text-coral">
         {String(index).padStart(2, "0")}
       </span>
       <CityStamp code={route.origin} size={30} />
-      <span className="font-hero text-[30px] leading-none tracking-[0.02em] text-ink sm:text-[34px]">
+      <span className="font-hero text-[34px] font-semibold leading-none tracking-[0.015em] text-ink sm:text-[38px]">
         {route.origin}
       </span>
-      <span className="font-mono text-[14px] text-coral" aria-hidden="true">
-        →
+      <span className="font-hero text-[24px] italic leading-none text-coral" aria-hidden="true">
+        to
       </span>
-      <span className="font-hero text-[30px] leading-none tracking-[0.02em] text-ink sm:text-[34px]">
+      <span className="font-hero text-[34px] font-semibold leading-none tracking-[0.015em] text-ink sm:text-[38px]">
         {route.destination}
       </span>
       <CityStamp code={route.destination} size={30} />
@@ -176,10 +180,10 @@ export function RouteRow({
 
   return (
     <article
-      className={`route-row-reveal relative grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/10 px-2 py-5 transition-colors first:border-t-0 sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-2 ${
+      className={`route-row-reveal relative grid grid-cols-2 gap-x-4 gap-y-4 rounded-[18px] border px-4 py-5 backdrop-blur-sm transition-all sm:px-5 lg:grid-cols-12 lg:items-center lg:gap-2 ${
         selected
-          ? "bg-white/[0.05] before:absolute before:bottom-3 before:left-0 before:top-3 before:w-[3px] before:bg-coral before:content-['']"
-          : "hover:bg-white/[0.035]"
+          ? "border-coral/45 bg-[#fffaf5] shadow-ticket before:absolute before:bottom-5 before:left-0 before:top-5 before:w-[3px] before:rounded-full before:bg-coral before:content-['']"
+          : "border-ink/10 bg-[#fffdf8]/75 hover:border-ink/20 hover:bg-[#fffdf8]"
       } ${onSelect ? "cursor-pointer" : ""}`}
       style={
         motionIndex !== undefined
@@ -217,9 +221,9 @@ export function RouteRow({
             <span className={`h-1.5 w-1.5 rounded-full ${stateDot}`} aria-hidden="true" />
             {stateLabel}
           </span>
-          <span className="text-ink/20">/</span>
+          <span className="text-ink/15">/</span>
           <span>{formatTerminalDate(route.departureDate)}</span>
-          <span className="text-ink/20">/</span>
+          <span className="text-ink/15">/</span>
           <span>{t(tripLabel(route.tripType))}</span>
         </div>
       </div>
@@ -231,7 +235,7 @@ export function RouteRow({
             <AnimatedPrice
               value={route.currentPrice}
               currency={route.currency}
-              className="mt-1.5 font-hero text-[32px] font-normal leading-none tracking-[0.01em] text-ink"
+              className="mt-1.5 font-hero text-[40px] font-semibold leading-none tracking-[0.01em] text-ink sm:text-[44px]"
             />
             {change !== null ? (
               <p
@@ -258,7 +262,7 @@ export function RouteRow({
           </>
         ) : (
           <>
-            <p className="mt-1.5 font-mono text-[20px] leading-none text-secondary">
+            <p className="mt-1.5 font-hero text-[38px] leading-none text-secondary/60">
               —
             </p>
             <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.08em] text-secondary">
@@ -313,7 +317,7 @@ export function RouteRow({
                 }}
                 aria-label={t("Cancel target price edit")}
                 title={t("Cancel target price edit")}
-                className="focus-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-secondary hover:bg-white/5"
+                className="focus-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-ink/5"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.8} />
               </button>

@@ -47,10 +47,10 @@ type Notice =
   | { kind: "error"; error: string; index?: number };
 
 const primaryButton =
-  "focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white shadow-crimson transition-colors hover:bg-[#f04a5e]";
+  "focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white shadow-crimson transition-all hover:-translate-y-0.5 hover:bg-[#b8424f]";
 
 const secondaryButton =
-  "focus-ring inline-flex items-center gap-2 rounded-sm border border-white/20 bg-white/[0.03] px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral";
+  "focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/55 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:bg-[#fffdf8] hover:text-coral";
 
 function Step({
   index,
@@ -66,7 +66,7 @@ function Step({
       <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-coral">
         {index}
       </p>
-      <h3 className="mt-3 font-hero text-[24px] leading-tight tracking-[0.01em] text-white">
+      <h3 className="mt-3 font-hero text-[26px] font-semibold leading-tight tracking-[0.01em] text-white">
         {title}
       </h3>
       <p className="mt-2 text-[12px] leading-relaxed text-white/50">{children}</p>
@@ -188,14 +188,15 @@ export function RoutesPage({
         )}
         jp="彼女の航空手帳"
         art={{
-          src: rezeArt("routes"),
-          alt: t("Reze holding a flight dossier and boarding pass"),
+          src: rezeArt("route"),
+          alt: t("Reze in a daytime side pose, from a fan illustration by @winterrlark"),
           tag: "ROUTE ARCHIVE",
           caption: t("Every route is a file in Reze's night archive. She checks the papers; the collector checks the fares."),
+          credit: "REZE-205 · @winterrlark",
         }}
       />
       <div className="routes-page mx-auto max-w-[1480px] px-4 pb-14 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <div className="flex flex-col gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-b border-ink/10 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
             <span
               className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
@@ -296,16 +297,16 @@ export function RoutesPage({
 
         <div className="mt-7">
           {routes.length === 0 ? (
-            <div className="border-y border-white/10 py-14">
+            <div className="border-y border-ink/10 py-14">
               <div className="mx-auto max-w-md text-center">
                 <img
-                  src={rezeArt("empty")}
+                  src={rezeArt("route")}
                   alt={t("Reze, the FLIGHTLY sky navigator")}
-                  className="reze-cut mx-auto h-40 w-40 border border-white/15 object-cover shadow-ticket"
+                  className="mx-auto h-44 w-36 rounded-[16px] border border-ink/10 object-cover object-top shadow-ticket"
                   loading="lazy"
                 />
                 <p className="eyebrow-coral mt-6">{t("EMPTY LEDGER")}</p>
-                <h2 className="mt-3 font-hero text-[32px] font-bold leading-tight text-ink">
+                <h2 className="mt-3 font-hero text-[32px] font-semibold leading-tight text-ink">
                   {t("No routes in this working copy.")}
                 </h2>
               <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-secondary">
@@ -345,7 +346,7 @@ export function RoutesPage({
                   {t("Targets and monitoring can be edited in place.")}
                 </p>
               </div>
-              <div className="mt-4 border-y border-white/10">
+              <div className="mt-4 space-y-3">
                 {views.map((route, index) => (
                   <RouteRow
                     key={route.id}
@@ -411,7 +412,7 @@ export function RoutesPage({
               <button
                 type="button"
                 onClick={handleExport}
-                className="focus-ring-dark inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+              className="focus-ring-dark inline-flex items-center gap-2 rounded-full bg-[#F6F1E7] px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#15172B] transition-colors hover:bg-[#F09A86]"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t("Export routes.json")}

@@ -2,7 +2,7 @@
   "name": "flightly",
   "private": true,
   "version": "1.0.0",
-  "description": "FLIGHTLY × REZE — Reze Edition. A dark cinematic anime fare journal and observed flight-fare atlas.",
+  "description": "FLIGHTLY × REZE — REZE NIGHT FLIGHT. A summer-film fare journal and observed flight-fare atlas.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/manrope": "^5.3.2",

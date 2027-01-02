@@ -12,8 +12,8 @@ interface SectionHeadingProps {
 }
 
 /**
- * Manga-chapter heading: a tall Bebas index, a crimson rule and an editorial
- * title. Replaces the earlier pastel journal heading.
+ * Editorial chapter heading for V2: italic serif index, small mono kicker,
+ * a film-programme title and a quiet ink rule.
  */
 export function SectionHeading({
   index,
@@ -30,14 +30,14 @@ export function SectionHeading({
     <div
       id={id}
       className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b pb-5 ${
-        dark ? "border-white/10" : "border-white/12"
+        dark ? "border-white/15" : "border-ink/12"
       } ${className}`}
     >
       <div className="flex min-w-0 items-start gap-3 sm:gap-5">
         {index ? (
           <span
-            className={`font-hero text-[54px] leading-[0.8] tracking-[0.01em] sm:text-[68px] ${
-              dark ? "text-highlight/75" : "text-coral"
+            className={`font-hero text-[52px] font-semibold italic leading-[0.8] tracking-[-0.01em] sm:text-[62px] ${
+              dark ? "text-[#f09a86]" : "text-coral/80"
             }`}
             aria-hidden="true"
           >
@@ -47,13 +47,13 @@ export function SectionHeading({
         <div className="min-w-0">
           <p
             className={`font-mono text-[8px] font-medium uppercase tracking-[0.24em] ${
-              dark ? "text-highlight/80" : "text-coral"
+              dark ? "text-[#f0c36b]" : "text-coral"
             }`}
           >
             {eyebrow}
           </p>
           <h2
-            className={`mt-1 font-hero text-[34px] font-normal leading-[1.04] tracking-[0.015em] sm:text-[46px] ${
+            className={`mt-1.5 font-hero text-[36px] font-semibold leading-[1.04] tracking-[-0.01em] sm:text-[46px] ${
               dark ? "text-white" : "text-ink"
             }`}
           >
@@ -61,7 +61,7 @@ export function SectionHeading({
           </h2>
           {description ? (
             <p
-              className={`mt-1.5 max-w-xl text-[12px] leading-relaxed ${
+              className={`mt-1.5 max-w-xl text-[12px] leading-[1.85] ${
                 dark ? "text-white/55" : "text-secondary"
               }`}
             >

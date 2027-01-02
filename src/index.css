@@ -4,25 +4,26 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
-    --atlas-grid: rgba(244, 241, 234, 0.08);
+    --atlas-grid: rgba(29, 31, 51, 0.08);
     --ease-atlas: cubic-bezier(0.22, 0.72, 0.2, 1);
     --ease-route: cubic-bezier(0.32, 0.06, 0.16, 1);
-    --paper: #11131c;
-    --ink: #f4f1ea;
-    --sky: #0d1522;
-    --crimson: #e23a4e;
-    --violet: #8b5cf6;
-    --ice: #5bc8f5;
-    --amber: #f2c14e;
+    --paper: #fffdf8;
+    --ink: #1d1f33;
+    --sky: #dceaf4;
+    --rose: #cc4f5c;
+    --peach: #f09a86;
+    --lavender: #6c59a6;
+    --gold: #b8863b;
+    --night: #15172b;
   }
 
   html {
     min-width: 320px;
     overflow-x: clip;
-    background-color: #05060b;
+    background-color: #f4efe5;
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
   }
@@ -32,63 +33,32 @@
     min-width: 320px;
     min-height: 100vh;
     overflow-x: clip;
-    background-color: #07080d;
+    background-color: #f4efe5;
     background-image:
-      radial-gradient(circle at 84% -8%, rgba(139, 92, 246, 0.22), transparent 40%),
-      radial-gradient(circle at 6% 18%, rgba(226, 58, 78, 0.12), transparent 38%),
-      radial-gradient(circle at 50% 118%, rgba(91, 200, 245, 0.1), transparent 46%),
-      linear-gradient(180deg, #07080d 0%, #080a12 42%, #05060b 100%);
+      radial-gradient(circle at 88% -6%, rgba(240, 154, 134, 0.24), transparent 38%),
+      radial-gradient(circle at 4% 12%, rgba(203, 192, 232, 0.22), transparent 36%),
+      radial-gradient(circle at 60% 115%, rgba(216, 232, 243, 0.55), transparent 46%),
+      linear-gradient(180deg, #f8f4ec 0%, #f4efe5 42%, #f0eadf 100%);
     background-attachment: fixed;
-    color: #f4f1ea;
-    font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1d1f33;
+    font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Manga halftone screen: a fine dot matrix over the night, barely there. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 89;
-    pointer-events: none;
-    opacity: 0.1;
-    mix-blend-mode: soft-light;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.55px, transparent 0.7px);
-    background-size: 4px 4px;
-  }
-
-  /* Film grain: keeps the dark surfaces from feeling like flat UI. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    pointer-events: none;
-    opacity: 0.05;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-  }
-
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
-  }
-
   ::selection {
-    background: #e23a4e;
-    color: #fff;
+    background: #f3c5c1;
+    color: #1d1f33;
   }
 
   * {
-    scrollbar-color: #3b4057 transparent;
+    scrollbar-color: #c9bfae transparent;
     scrollbar-width: thin;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
@@ -102,61 +72,66 @@
   }
 
   .label {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-secondary;
+    @apply font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-secondary;
   }
 
   .label-light {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-white/60;
+    @apply font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-white/60;
   }
 
   .label-dark {
-    @apply font-mono text-[9px] font-medium uppercase tracking-label text-secondary;
+    @apply font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-ink/60;
   }
 
   .numeric {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
 
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-night;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
   }
 
   .focus-ring-dark {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-night;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-[#f0c36b] focus-visible:ring-offset-2 focus-visible:ring-offset-night;
   }
 
   .ink-surface {
-    background-color: #0d0f18;
+    background-color: #15172b;
     background-image:
-      radial-gradient(circle at 92% -10%, rgba(226, 58, 78, 0.2), transparent 36%),
-      radial-gradient(circle at 2% 108%, rgba(139, 92, 246, 0.2), transparent 44%),
-      linear-gradient(145deg, #12141f 0%, #0c0e17 55%, #080a11 100%);
+      radial-gradient(circle at 92% -10%, rgba(240, 154, 134, 0.24), transparent 38%),
+      radial-gradient(circle at 0% 108%, rgba(108, 89, 166, 0.26), transparent 44%),
+      linear-gradient(145deg, #1d1f38 0%, #171930 55%, #111324 100%);
   }
 
   .map-ocean {
-    background-color: #0a1422;
+    background-color: #dce9f0;
     background-image:
-      radial-gradient(circle at 20% 6%, rgba(139, 92, 246, 0.14), transparent 36%),
-      radial-gradient(circle at 86% 88%, rgba(91, 200, 245, 0.1), transparent 42%),
-      linear-gradient(160deg, #0a1422 0%, #0d1a2b 48%, #07101c 100%);
+      radial-gradient(circle at 18% 6%, rgba(255, 253, 248, 0.75), transparent 36%),
+      radial-gradient(circle at 86% 88%, rgba(108, 89, 166, 0.08), transparent 42%),
+      linear-gradient(160deg, #d9e8f0 0%, #e9f2f6 48%, #d4e4ed 100%);
   }
 
   .map-land {
-    fill: #1b2030;
-    stroke: #2a3145;
+    fill: #f7f1e5;
+    stroke: #c7bba8;
     stroke-width: 0.7;
     vector-effect: non-scaling-stroke;
   }
 
   .map-graticule {
     fill: none;
-    stroke: rgba(244, 241, 234, 0.07);
+    stroke: rgba(29, 31, 51, 0.075);
     stroke-width: 0.65;
     vector-effect: non-scaling-stroke;
   }
 
   .map-label-shadow {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    text-shadow: 0 1px 0 rgba(255, 253, 248, 0.96);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .no-scrollbar {
@@ -164,53 +139,35 @@
     scrollbar-width: none;
   }
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  /* ── REZE NIGHT FLIGHT — V2 utilities ─────────────────────────────── */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0.075;
+    background-size: 620px auto;
+    background-repeat: repeat;
+    mix-blend-mode: multiply;
   }
 
-  /* ── REZE EDITION — cinematic/manga utilities ─────────────────────── */
-  .font-hero {
-    font-family: "Bebas Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  .paper-card {
+    background: #fffdf8;
+    border: 1px solid rgba(29, 31, 51, 0.1);
+    box-shadow: 0 26px 60px -42px rgba(44, 33, 30, 0.35);
   }
 
-  .reze-scan {
-    background-image: repeating-linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.05) 0px,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px,
-      transparent 4px
-    );
+  .film-frame {
+    position: relative;
+    padding: 8px;
+    background: #fffdf8;
+    border: 1px solid rgba(29, 31, 51, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 26px 60px -32px rgba(34, 27, 40, 0.42);
   }
 
-  .reze-dots {
-    background-image: radial-gradient(rgba(244, 241, 234, 0.22) 0.8px, transparent 1px);
-    background-size: 7px 7px;
-  }
-
-  .reze-panel {
-    background:
-      linear-gradient(155deg, rgba(24, 27, 40, 0.94) 0%, rgba(13, 15, 24, 0.96) 100%);
-    border: 1px solid rgba(244, 241, 234, 0.1);
-    box-shadow: 0 30px 70px -46px rgba(0, 0, 0, 0.95);
-  }
-
-  /* diagonal corner cut used on tickets, dossier strips and key panels */
-  .reze-cut {
-    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-  }
-
-  .reze-cut-sm {
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  }
-
-  .reze-cut-tl {
-    clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 16px);
-  }
-
-  .reze-rule {
-    height: 1px;
-    background-image: linear-gradient(90deg, rgba(226, 58, 78, 0.9), rgba(139, 92, 246, 0.45) 38%, rgba(244, 241, 234, 0.08) 100%);
+  .film-frame > img {
+    border-radius: 3px;
   }
 
   .reze-kicker {
@@ -219,111 +176,125 @@
 
   .reze-kicker::before {
     content: "";
-    width: 18px;
+    width: 20px;
     height: 2px;
-    background: #e23a4e;
+    background: #cc4f5c;
   }
 
   .reze-vertical {
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    letter-spacing: 0.32em;
+    letter-spacing: 0.34em;
   }
 
-  .reze-noise-mask {
-    mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
-  }
-
-  .reze-glow-text {
-    text-shadow: 0 0 40px rgba(139, 92, 246, 0.45), 0 0 90px rgba(226, 58, 78, 0.25);
+  .reze-rule {
+    height: 1px;
+    background-image: linear-gradient(90deg, rgba(204, 79, 92, 0.85), rgba(108, 89, 166, 0.4) 38%, rgba(29, 31, 51, 0.08) 100%);
   }
 
   .reze-stroke-text {
     color: transparent;
-    -webkit-text-stroke: 1px rgba(244, 241, 234, 0.22);
+    -webkit-text-stroke: 1px rgba(29, 31, 51, 0.16);
   }
 
   .reze-tape {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(226, 58, 78, 0.9) 0,
-      rgba(226, 58, 78, 0.9) 8px,
-      rgba(10, 10, 14, 0.95) 8px,
-      rgba(10, 10, 14, 0.95) 16px
+      rgba(204, 79, 92, 0.9) 0,
+      rgba(204, 79, 92, 0.9) 8px,
+      rgba(255, 253, 248, 0.95) 8px,
+      rgba(255, 253, 248, 0.95) 16px
     );
   }
 
-  .reze-checker {
-    background-image:
-      linear-gradient(45deg, rgba(244, 241, 234, 0.08) 25%, transparent 25%),
-      linear-gradient(-45deg, rgba(244, 241, 234, 0.08) 25%, transparent 25%);
-    background-size: 12px 12px;
+  .reze-dots {
+    background-image: radial-gradient(rgba(29, 31, 51, 0.2) 0.8px, transparent 1px);
+    background-size: 8px 8px;
   }
 
-  .reze-scan-move {
-    animation: reze-scan-move 8s linear infinite;
+  .reze-scan {
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgba(29, 31, 51, 0.035) 0,
+      rgba(29, 31, 51, 0.035) 1px,
+      transparent 1px,
+      transparent 5px
+    );
   }
 
-  .reze-flicker {
-    animation: reze-flicker 9s steps(1) infinite;
+  .reze-panel {
+    background: #fffdf8;
+    border: 1px solid rgba(29, 31, 51, 0.1);
+    box-shadow: 0 26px 60px -42px rgba(44, 33, 30, 0.35);
   }
 
-  .reze-line-in {
-    transform-origin: 0 50%;
-    animation: reze-line-in 600ms var(--ease-atlas) both;
+  /* V1 clip-path / glow helpers kept as harmless light-theme aliases in case
+     a small utility is still referenced. V2 icons use real spacing instead. */
+  .reze-cut,
+  .reze-cut-sm,
+  .reze-cut-tl {
+    border-radius: 16px;
   }
 
+  .reze-scan-move,
+  .reze-flicker,
+  .reze-line-in,
   .reze-art-in {
-    animation: reze-art-in 900ms var(--ease-atlas) 120ms both;
+    animation: none;
+  }
+
+  .soft-fade-top {
+    background: linear-gradient(180deg, rgba(244, 239, 229, 0.96) 0%, rgba(244, 239, 229, 0) 100%);
+  }
+
+  .soft-fade-bottom {
+    background: linear-gradient(180deg, rgba(244, 239, 229, 0) 0%, rgba(244, 239, 229, 0.96) 100%);
   }
 }
 
 @layer components {
   .route-path {
-    transition:
-      stroke 180ms ease,
-      stroke-width 180ms ease,
-      opacity 180ms ease;
+    transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
   }
 
   .fade-enter {
-    animation: fade-enter 220ms ease-out both;
+    animation: fade-enter 360ms ease both;
   }
 
   .update-notice {
-    animation: notice-in 360ms var(--ease-atlas) both;
+    animation: notice-in 420ms cubic-bezier(0.22, 0.72, 0.2, 1) both;
   }
 
   /* ---------------------------------------------------------------- */
-  /* FLIGHTLY × REZE — night papers, tickets, stamps, cinematic film.  */
+  /* REZE NIGHT FLIGHT — paper, film stills, archive cards.            */
   /* ---------------------------------------------------------------- */
 
   .journal-paper {
-    background-color: #10121b;
+    background-color: #fffdf8;
     background-image:
-      radial-gradient(circle at 8% 0%, rgba(139, 92, 246, 0.12), transparent 42%),
-      linear-gradient(155deg, #141622 0%, #0e1019 55%, #0a0c13 100%);
-    border: 1px solid rgba(244, 241, 234, 0.1);
-    box-shadow: 0 28px 64px -46px rgba(0, 0, 0, 0.9);
+      radial-gradient(circle at 8% 0%, rgba(240, 154, 134, 0.09), transparent 42%),
+      linear-gradient(155deg, #fffdf8 0%, #fbf7ef 60%, #f7f1e6 100%);
+    border: 1px solid rgba(29, 31, 51, 0.1);
+    box-shadow: 0 26px 60px -42px rgba(44, 33, 30, 0.35);
+    border-radius: 20px;
   }
 
   .ticket {
     position: relative;
-    background-color: #131521;
+    background-color: #fffdf8;
     background-image:
-      radial-gradient(circle at 88% 0%, rgba(226, 58, 78, 0.16), transparent 38%),
-      linear-gradient(155deg, #171a28 0%, #0e1019 100%);
-    border: 1px solid rgba(244, 241, 234, 0.14);
-    box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.95);
+      radial-gradient(circle at 88% 0%, rgba(240, 154, 134, 0.18), transparent 38%),
+      linear-gradient(155deg, #fffdf8 0%, #faf4ea 100%);
+    border: 1px solid rgba(29, 31, 51, 0.14);
+    box-shadow: 0 18px 44px -30px rgba(44, 33, 30, 0.35);
   }
 
   .ticket-perforation {
     height: 1px;
     background-image: repeating-linear-gradient(
       90deg,
-      rgba(244, 241, 234, 0.3) 0,
-      rgba(244, 241, 234, 0.3) 5px,
+      rgba(29, 31, 51, 0.26) 0,
+      rgba(29, 31, 51, 0.26) 5px,
       transparent 5px,
       transparent 10px
     );
@@ -335,16 +306,16 @@
     justify-content: center;
     min-width: 2.85rem;
     padding: 0.3rem 0.42rem;
-    border: 1.5px solid rgba(244, 241, 234, 0.46);
-    border-radius: 0.35rem;
-    background: rgba(244, 241, 234, 0.04);
-    box-shadow: inset 0 0 0 2px rgba(10, 10, 14, 0.8), inset 0 0 0 3px rgba(244, 241, 234, 0.12);
+    border: 1.5px solid rgba(204, 79, 92, 0.52);
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.8);
+    box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.9), inset 0 0 0 3px rgba(204, 79, 92, 0.12);
     font-family: "IBM Plex Mono", monospace;
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     line-height: 1;
-    color: #f4f1ea;
+    color: #1d1f33;
   }
 
   .airport-stamp-ghost {
@@ -356,66 +327,63 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid rgba(226, 58, 78, 0.65);
+    border: 1.5px solid rgba(204, 79, 92, 0.55);
     border-radius: 999px;
-    color: #ff8a9a;
+    color: #b5404c;
     font-family: "IBM Plex Mono", monospace;
     font-size: 7px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     transform: rotate(-6deg);
-    box-shadow: inset 0 0 0 2px rgba(10, 10, 14, 0.8), inset 0 0 0 3px rgba(226, 58, 78, 0.16);
+    box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.86), inset 0 0 0 3px rgba(204, 79, 92, 0.16);
   }
 
   .hero-sky {
-    background-color: #05060b;
+    background-color: #f6f0e5;
     background-image:
-      radial-gradient(circle at 80% 16%, rgba(139, 92, 246, 0.26), transparent 36%),
-      radial-gradient(circle at 96% 62%, rgba(226, 58, 78, 0.2), transparent 40%),
-      radial-gradient(ellipse at 8% 84%, rgba(91, 200, 245, 0.1), transparent 44%),
-      linear-gradient(118deg, #07080e 0%, #0a0b14 42%, #10101a 100%);
+      radial-gradient(circle at 86% 10%, rgba(240, 154, 134, 0.32), transparent 38%),
+      radial-gradient(circle at 8% 12%, rgba(203, 192, 232, 0.42), transparent 40%),
+      linear-gradient(180deg, #f7f2e9 0%, #f2e9df 58%, #f4efe5 100%);
   }
 
-  /* The key visual bleeds in from the right and dissolves into the night. */
   .hero-art {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.32) 15%, rgba(0, 0, 0, 0.86) 40%, #000 58%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.32) 15%, rgba(0, 0, 0, 0.86) 40%, #000 58%, #000 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 100%);
   }
 
   .hero-art-wash {
     background:
-      linear-gradient(90deg, #07080d 0%, rgba(7, 8, 13, 0.82) 10%, rgba(7, 8, 13, 0) 40%),
-      linear-gradient(180deg, rgba(7, 8, 13, 0) 64%, #07080d 100%),
-      radial-gradient(ellipse at 70% 40%, transparent 35%, rgba(7, 8, 13, 0.35) 100%);
+      linear-gradient(90deg, #f4efe5 0%, rgba(244, 239, 229, 0.6) 10%, rgba(244, 239, 229, 0) 40%),
+      linear-gradient(180deg, rgba(244, 239, 229, 0) 68%, #f4efe5 100%);
   }
 
   .hero-wordmark {
-    font-family: "Bebas Neue", "Noto Sans SC", sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.005em;
-    line-height: 0.82;
+    font-family: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 0.88;
   }
 
   .hero-clouds {
-    animation: cloud-drift 44s ease-in-out infinite alternate;
+    animation: cloud-drift 52s ease-in-out infinite alternate;
     will-change: transform;
   }
 
   .hero-clouds-slow {
-    animation: cloud-drift 64s ease-in-out infinite alternate-reverse;
+    animation: cloud-drift 72s ease-in-out infinite alternate-reverse;
     will-change: transform;
   }
 
   .hero-rise {
-    animation: hero-rise 760ms var(--ease-atlas) both;
+    animation: hero-rise 780ms var(--ease-atlas) both;
   }
 
   .hero-rise-1 {
-    animation-delay: 90ms;
+    animation-delay: 80ms;
   }
 
   .hero-rise-2 {
-    animation-delay: 170ms;
+    animation-delay: 160ms;
   }
 
   .hero-rise-3 {
@@ -431,12 +399,12 @@
   }
 
   .price-alert-in {
-    animation: hero-rise 640ms var(--ease-atlas) 220ms both;
+    animation: hero-rise 640ms var(--ease-atlas) 200ms both;
   }
 
   .sticker-in {
     animation: hero-rise 560ms var(--ease-atlas) both;
-    animation-delay: 260ms;
+    animation-delay: 240ms;
   }
 
   .radar-sweep {
@@ -449,22 +417,22 @@
   }
 
   .atlas-map {
-    background-color: #0a1422;
-    box-shadow: 0 40px 100px -60px rgba(0, 0, 0, 0.95);
+    background-color: #e7f0f4;
+    box-shadow: 0 34px 80px -58px rgba(44, 33, 30, 0.35);
   }
 
   .assistant-card {
-    background-color: #11131c;
+    background-color: #fffdf8;
     background-image:
-      radial-gradient(circle at 92% 4%, rgba(226, 58, 78, 0.16), transparent 36%),
-      radial-gradient(circle at 4% 100%, rgba(139, 92, 246, 0.18), transparent 46%),
-      linear-gradient(155deg, #161927 0%, #10121c 62%, #0b0d15 100%);
-    border: 1px solid rgba(244, 241, 234, 0.12);
-    box-shadow: 0 28px 64px -46px rgba(0, 0, 0, 0.95);
+      radial-gradient(circle at 94% 4%, rgba(240, 154, 134, 0.16), transparent 36%),
+      radial-gradient(circle at 2% 100%, rgba(203, 192, 232, 0.22), transparent 46%),
+      linear-gradient(155deg, #fffdf8 0%, #fbf6ed 62%, #f6efe3 100%);
+    border: 1px solid rgba(29, 31, 51, 0.11);
+    box-shadow: 0 28px 64px -46px rgba(44, 33, 30, 0.35);
   }
 
   .nav-underline {
-    background-image: linear-gradient(90deg, #e23a4e, #8b5cf6);
+    background-image: linear-gradient(90deg, #cc4f5c, #6c59a6);
     background-size: 0% 2px;
     background-position: 0 100%;
     background-repeat: no-repeat;
@@ -476,7 +444,6 @@
     background-size: 100% 2px;
   }
 
-  /* ---------------------------------------------------------------- */
   /* Page transitions: each surface has its own spatial direction.     */
   /* ---------------------------------------------------------------- */
 
@@ -691,17 +658,17 @@
   }
 
   .price-value[data-direction="down"] {
-    --price-flash: #4fd1a0;
+    --price-flash: #1f7f62;
     animation: price-flash 760ms var(--ease-atlas) both;
   }
 
   .price-value[data-direction="up"] {
-    --price-flash: #ff6b6b;
+    --price-flash: #c1494d;
     animation: price-flash 760ms var(--ease-atlas) both;
   }
 
   .price-value[data-tone="dark"][data-direction="down"] {
-    --price-flash: #7ce0ba;
+    --price-flash: #8fe0bd;
   }
 
   .price-value[data-tone="dark"][data-direction="up"] {
@@ -774,52 +741,44 @@
 @keyframes page-reveal-atlas {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    clip-path: inset(0 0 10% 0);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 
 @keyframes page-reveal-routes {
   from {
     opacity: 0;
-    transform: translateX(20px);
-    clip-path: inset(0 0 0 8%);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 
 @keyframes page-reveal-analytics {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.994);
-    clip-path: inset(6% 0 0 0);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 
 @keyframes page-reveal-detail {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.99);
-    clip-path: inset(0 0 8% 0);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 

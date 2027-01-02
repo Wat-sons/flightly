@@ -42,10 +42,10 @@ export function SourceBadge({
     <span
       title={t(detail)}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 font-mono text-[8px] font-medium uppercase tracking-[0.12em]",
+        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[8px] font-medium uppercase tracking-[0.12em]",
         tone === "dark"
           ? "border-white/15 bg-white/[0.04] text-white/80"
-          : "border-white/15 bg-white/[0.04] text-ink",
+          : "border-ink/12 bg-white/50 text-ink",
         className,
       )}
     >

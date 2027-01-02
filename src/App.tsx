@@ -15,6 +15,7 @@ import {
 import { loadAirportCatalog } from "./lib/airports";
 import { hideBootSplash, showBootSplash } from "./lib/bootSplash";
 import { navHref, parseHash } from "./lib/router";
+import { rezeArt } from "./lib/rezeArt";
 import type {
   AppLocation,
   MonitorData,
@@ -392,6 +393,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <div
+        className="grain-overlay"
+        style={{ backgroundImage: `url(${rezeArt("grain")})` }}
+        aria-hidden="true"
+      />
       <TopNav
         location={location}
         summary={summary}

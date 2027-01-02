@@ -5,15 +5,15 @@ interface CityStampProps {
 }
 
 /**
- * Night-docket airport stamp. Replaces the old pastel city postcards with a
- * typographic, passport-style seal so the data stays crisp on dark panels.
+ * V2 airport seal: a soft paper roundel with a rose dashed ring and ink
+ * airport code. Used in route rows and dossiers; unknown codes still work.
  */
-export function CityStamp({ code, size = 40, className = "" }: CityStampProps) {
+export function CityStamp({ code, size = 36, className = "" }: CityStampProps) {
   const normalized = code.toUpperCase();
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-flex shrink-0 select-none items-center justify-center rounded-full border border-dashed border-white/35 bg-[#0d0f18] font-mono font-medium leading-none tracking-[0.06em] text-ink shadow-[inset_0_0_0_2px_rgba(7,8,13,0.9),inset_0_0_0_3px_rgba(244,241,234,0.1)] ${className}`}
+      className={`relative inline-flex shrink-0 select-none items-center justify-center rounded-full border border-dashed border-coral/55 bg-[#fffdf8] font-mono font-medium leading-none tracking-[0.06em] text-ink shadow-[inset_0_0_0_2px_rgba(255,253,248,0.95),inset_0_0_0_3px_rgba(204,79,92,0.12)] ${className}`}
       style={{
         width: size,
         height: size,
@@ -21,7 +21,7 @@ export function CityStamp({ code, size = 40, className = "" }: CityStampProps) {
       }}
     >
       <span
-        className="pointer-events-none absolute inset-x-[18%] top-[18%] h-px bg-coral/70"
+        className="pointer-events-none absolute inset-x-[20%] top-[18%] h-px bg-coral/70"
         aria-hidden="true"
       />
       {normalized}

@@ -30,12 +30,12 @@ const RANGES: Array<{ key: RangeKey; days: number | null }> = [
 ];
 
 const SERIES_COLORS = [
-  "#FF6B7A",
-  "#A78BFA",
-  "#5BC8F5",
-  "#F2C14E",
-  "#6EE7B7",
-  "#FF9A8B",
+  "#F6A08C",
+  "#B7A5F0",
+  "#86C9ED",
+  "#F0C36B",
+  "#8FE0BD",
+  "#F5B5A6",
 ];
 
 interface ChartRow {
@@ -233,7 +233,7 @@ export function RouteComparisonChart({
 
   return (
     <section
-      className="comparison-chart ink-surface reze-cut relative overflow-hidden border border-white/12 text-white"
+      className="comparison-chart ink-surface relative overflow-hidden rounded-[24px] border border-white/10 text-white shadow-lift"
       aria-label={t("Route comparison for {count} routes", {
         count: comparisonRoutes.length,
       })}
@@ -241,13 +241,13 @@ export function RouteComparisonChart({
       <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F0C36B]" aria-hidden="true" />
             <span className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-white/50">
               {t("ROUTE COMPARISON")}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <h3 className="font-hero text-[34px] font-normal leading-none tracking-[0.015em]">
+            <h3 className="font-hero text-[36px] font-semibold leading-none tracking-[0.015em]">
               {t("All routes")}
             </h3>
             <span className="font-mono text-[9px] text-white/40">
@@ -259,7 +259,7 @@ export function RouteComparisonChart({
           </p>
         </div>
         <div
-          className="flex w-fit items-center gap-0.5 rounded-sm border border-white/15 p-0.5"
+          className="flex w-fit items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.04] p-1"
           role="group"
           aria-label={t("History range")}
         >
@@ -269,9 +269,9 @@ export function RouteComparisonChart({
               type="button"
               aria-pressed={range === option.key}
               onClick={() => setRange(option.key)}
-              className={`focus-ring-dark rounded-sm px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
+              className={`focus-ring-dark rounded-full px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] transition-colors ${
                 range === option.key
-                  ? "bg-highlight text-[#0b0c12]"
+                  ? "bg-[#F6F1E7] text-[#15172B]"
                   : "text-white/50 hover:text-white"
               }`}
             >
@@ -290,9 +290,9 @@ export function RouteComparisonChart({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelectRoute(item.view.id)}
-              className={`focus-ring-dark flex min-w-0 items-start justify-between gap-2 rounded-sm border px-3 py-2.5 text-left transition-colors ${
+              className={`focus-ring-dark flex min-w-0 items-start justify-between gap-2 rounded-[14px] border px-3 py-2.5 text-left transition-colors ${
                 selected
-                  ? "border-coral/70 bg-coral/15"
+                  ? "border-[#f09a86]/70 bg-[#f09a86]/15"
                   : "border-white/10 bg-white/[0.025] hover:border-white/25"
               }`}
             >
@@ -346,7 +346,7 @@ export function RouteComparisonChart({
               >
                 <CartesianGrid
                   vertical={false}
-                  stroke="rgba(255,255,255,0.08)"
+                  stroke="rgba(255,255,255,0.09)"
                   strokeDasharray="2 6"
                 />
                 <XAxis
@@ -359,7 +359,7 @@ export function RouteComparisonChart({
                   minTickGap={38}
                   tickMargin={9}
                   tick={{
-                    fill: "rgba(255,255,255,0.42)",
+                    fill: "rgba(255,255,255,0.48)",
                     fontSize: 9,
                     fontFamily: "IBM Plex Mono, monospace",
                   }}
@@ -375,7 +375,7 @@ export function RouteComparisonChart({
                   tickLine={false}
                   axisLine={false}
                   tick={{
-                    fill: "rgba(255,255,255,0.42)",
+                    fill: "rgba(255,255,255,0.48)",
                     fontSize: 9,
                     fontFamily: "IBM Plex Mono, monospace",
                   }}
@@ -406,7 +406,7 @@ export function RouteComparisonChart({
                         comparisonRoutes.length <= 8
                           ? {
                               r: selected ? 2.7 : 1.9,
-                              fill: "#0B0D15",
+                              fill: "#15172B",
                               stroke: item.color,
                               strokeWidth: 1.1,
                             }
@@ -415,7 +415,7 @@ export function RouteComparisonChart({
                       activeDot={{
                         r: 4,
                         fill: item.color,
-                        stroke: "#F4F1EA",
+                        stroke: "#FFFDF8",
                         strokeWidth: 1.2,
                       }}
                       isAnimationActive={false}

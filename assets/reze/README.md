@@ -1,68 +1,37 @@
-# FLIGHTLY × REZE — source art & provenance
+# Reze art sources — FLIGHTLY × REZE / REZE NIGHT FLIGHT (V2)
 
-This folder is the auditable trail for every Reze image that ships with the site.
+This folder holds the **six assets the site owner selected in Round 02** (2027-01-02), plus the tiny build script inputs that derive the web files in `public/reze/`.
 
-- **Character:** Reze (蕾塞) from *Chainsaw Man* — © Tatsuki Fujimoto / Shueisha.
-- **Status:** fan-made, non-commercial, original AI-assisted illustrations. The project is a personal fare-observing atlas and is not affiliated with or endorsed by the rights holders.
-- **No official artwork, manga panels, anime screenshots, logos, or third-party reference images were supplied to any model.** The only references used were written descriptions of Reze's published design (purple hair in a bun, green eyes, black choker with a ring, white sleeveless collared shirt with black ribbon, black shorts).
-- **AI disclosure:** all shipped character art was generated with the Pollinations image endpoint using `model=flux` on 2 January 2027 (Asia/Shanghai). An Animagine XL 4.0 experiment is kept as an alternate study only. Prompts, seeds and processing are recorded in [`prompts.json`](prompts.json).
+> **No AI-generated art is used in V2.** The user rejected the Round 01 Pollinations/Flux illustrations; those files are retired from production (they remain reachable in git history only). V2 uses the selected official visuals, credited fan illustrations, a Pexels photograph and one self-drawn film-grain texture.
 
-## Files
+## Selected assets
 
-```
-assets/reze/
-├── README.md
-├── prompts.json
-└── source/
-    ├── reze-main-pollinations.jpg              # hero key visual (seed 882211)
-    ├── reze-routes-pollinations.jpg            # route archive (seed 71111)
-    ├── reze-analytics-pollinations.jpg         # fare reading (seed 71112)
-    ├── reze-alert-pollinations.jpg             # price alert (seed 71113)
-    ├── reze-loading-pollinations.jpg           # Boot / offline (seed 61026)
-    ├── reze-empty-pollinations.jpg             # empty states (seed 71114)
-    ├── airport-night-pollinations.jpg          # spare background plate (seed 61028)
-    └── alternate-hero-animagine-xl-4.png       # alternate study, NOT shipped
-```
+| Round 02 ID | Role in V2 | Source | Creator / rights | Production file(s) |
+| --- | --- | --- | --- | --- |
+| **REZE-003** | Hero key visual; Boot stage; waiting state for price alerts | [Official post-release visual news](https://chainsawman.dog/news/251004_01/) · image: `https://chainsawman.dog/newsimages/2025/10/251004_01_01.jpg` | © MAPPA / 劇場版『チェンソーマン レゼ篇』; Reze © Tatsuki Fujimoto / Shueisha | `characters/reze-sea.webp` (1000×1415), `characters/reze-boot.webp` (760×1075, inline in Boot) |
+| **REZE-103** | Close-up / fare reading; Price Alert (target or drop); Reze's note | Fan illustration by **@kvwj9j** · [original X post](https://x.com/kvwj9j/status/2092819149642956854) | © @kvwj9j; Reze © Tatsuki Fujimoto / Shueisha | `characters/reze-smile.webp` (1200×1920) |
+| **REZE-205** | Route Studio opener; empty states; flat/holding alert; Reze's note in searching state | Fan illustration by **@winterrlark** · [original X post](https://x.com/winterrlark/status/2069185861518770201) | © @winterrlark; Reze © Tatsuki Fujimoto / Shueisha | `characters/reze-route.webp` (1240×1754) |
+| **REZE-302** | Film scene / Route Detail official poster; fare-up alert | [Official film site](https://chainsawman.dog/movie_reze/) · image: `https://chainsawman.dog/movie_reze/assets/img/top/kv_visual5.jpg` | © MAPPA / 劇場版『チェンソーマン レゼ篇』; Reze © Tatsuki Fujimoto / Shueisha | `characters/reze-poster.webp` (1400×1980) |
+| **BG-009** | Pastel sunset cloud plate: hero sky, footer, route detail wash, error screen | Photo by **wal_ 172619** on [Pexels](https://www.pexels.com/photo/vibrant-sunset-clouds-in-a-colorful-sky-37093638/) · CDN: `https://images.pexels.com/photos/37093638/pexels-photo-37093638.jpeg` | © wal_ 172619 · Pexels License | `backgrounds/reze-clouds.webp` (1800×2686) |
+| **FX-002** | Film grain + scratches, used as a soft overlay; not a colour grade | Self-drawn for FLIGHTLY (non-AI, Pillow-generated) — original design | FLIGHTLY project (original) | `effects/film-grain.webp` (900×600) |
 
-`source/` holds the unedited 1024×576 JPEGs (and the 1344×768 Animagine alternate). `scripts/prepare-reze-art.py` derives `public/reze/` from them.
+Raw originals are kept in [`assets/reze/source/`](source/). The web files are produced by [`scripts/prepare-reze-art.py`](../../scripts/prepare-reze-art.py).
 
-## What the build step does
+## Rights & use (read this before reusing)
 
-1. **Trim the generation-service corner mark.** The endpoint can still place a small mark at the bottom-right even with `nologo=true`; the bottom 44 px are cropped and the frame is resampled back to 1024×576. No third-party mark is intentionally shown in the UI.
-2. **Mirror the hero** so Reze sits on the right and the copy has a clear left column.
-3. **One night grade / LUT** — brightness 0.97, contrast 1.06, colour 0.94, then a 20 % violet-to-crimson gradient wash. This pulls the generator's teal/green casts into the FLIGHTLY × REZE palette (ink `#F4F1EA`, night `#05060B`, crimson `#E23A4E`, violet `#8B5CF6`, cold blue `#5BC8F5`, amber `#F2C14E`).
-4. **WebP** export at quality 86 (method 6).
-5. **Contact sheet** → `docs/screenshots/reze-character-sheet.png`.
-6. Copies **Bebas Neue** (`OFL-1.1`) from `node_modules/@fontsource/bebas-neue` to `public/reze/fonts/` for the static Boot title.
+- The owner chose these assets for **FLIGHTLY × REZE — a personal, non-commercial fan project**. On 2027-01-03 the owner confirmed: “问题不大，我不是商业使用，只是个人使用。因此是可以的”.
+- **No licence or permission has been obtained from Shueisha, MAPPA, @kvwj9j or @winterrlark.** The project credits each creator and links the original source. Nothing here implies endorsement.
+- Non-commercial fan use is **not the same thing** as a public-redistribution licence. If the site becomes commercial, is redistributed, or its public scope grows, permission from the rights holders/artists must be obtained first.
+- Do not remove the creators' text, credits or any watermark. Our pipeline only resizes and converts to WebP; it does not redraw, inpaint, recolour or erase anything from the artwork. Layouts crop only through responsive CSS, mostly with the images' original aspect ratios (5:7 / 5:8), so the art is shown whole.
+- Official visuals are B-level reference under the source audit; fan illustrations are C-level; Pexels and self-drawn FX are A-level. Full per-candidate records remain in `.local-research/reze-asset-board/` (local research only; ignored by git, not deployed).
+- © Tatsuki Fujimoto / Shueisha for Reze and *Chainsaw Man*. Official film visuals © MAPPA / 劇場版『チェンソーマン レゼ篇』. Fan illustrations © their respective artists.
 
-Run:
+## Processing policy
 
-```powershell
-python scripts/prepare-reze-art.py
-```
+`prepare-reze-art.py`:
+- reads only the six selected originals from `assets/reze/source/`;
+- resizes where needed (hero is kept at 1000×1415; poster at 1400×1980; clouds at 1800×2686; Boot still at 760×1075; grain at 900×600) and encodes WebP;
+- copies the Cormorant Garamond 600 woff2 for the static Boot stage;
+- renders `docs/screenshots/reze-character-sheet.png` for the provenance record.
 
-## Where each image is used
-
-| Delivery file | Source | Size | Used in |
-| --- | --- | --- | --- |
-| `public/reze/characters/reze-main.webp` | Pollinations Flux, seed 882211, mirrored | 1024×576 · ~21 KB | Homepage hero (`RezeHero`, desktop bleed + mobile card) |
-| `public/reze/characters/reze-routes.webp` | Pollinations Flux, seed 71111 | 1024×576 · ~16 KB | Route Studio header (`PageHeader`), Route Detail header & mobile card |
-| `public/reze/characters/reze-analytics.webp` | Pollinations Flux, seed 71112 | 1024×576 · ~15 KB | Price Intelligence header, `RezeAssistant state="analyzing"` |
-| `public/reze/characters/reze-alert.webp` | Pollinations Flux, seed 71113 | 1024×576 · ~18 KB | `PriceAlertBanner` (real target / change / flat states) |
-| `public/reze/characters/reze-loading.webp` | Pollinations Flux, seed 61026 | 1024×576 · ~18 KB | Static Boot stage (inlined as a WebP data URI), `ErrorScreen` |
-| `public/reze/characters/reze-empty.webp` | Pollinations Flux, seed 71114 | 1024×576 · ~18 KB | Overview map empty state, Route Studio empty state, Price Intelligence empty state, chart empty state |
-| `public/reze/backgrounds/airport-night.webp` | Pollinations Flux, seed 61028 | 1024×576 · ~24 KB | Reserved background plate (`rezeArt("airportNight")`); not placed in a page in this edition |
-| `public/reze/fonts/bebas-neue.woff2` | `@fontsource/bebas-neue` | 13 KB | Static Boot `.boot-title` |
-
-`src/lib/rezeArt.ts` is the single lookup table; components do not hard-code `/reze/...` paths. Boot inlining happens at build time in `vite.config.ts` (`inlineRezeBootArt`), replacing `<!--REZE_BOOT_INLINE-->`.
-
-## Known limitations (read before reusing)
-
-- **Fidelity is approximate.** Without a character LoRA or a reference-conditioning pipeline, the model renders *Reze-inspired* art. Purple hair/bun, choker, white collared shirt and black ribbon appear across states, but eye colour, hair detail, exact outfit, age read and expression vary. The **alert** still is more serious than the "surprised / playful" prompt asked for, and the **empty** frame reads as a quiet indoor/window scene rather than an unmistakable airport waiting area.
-- **The hero** was mirrored in processing (the model put Reze on the left despite the prompt).
-- **Style consistency is art-directed, not model-identical.** All six states share the same prompt family, model family, 3:2 frame, crop, grade and UI overlays; they are still separate generations, not a single master image.
-- **AI images are not canonical references.** Don't present them as official art, merchandise, or canon character sheets. Reze's rights remain with Tatsuki Fujimoto / Shueisha.
-- **No user reference images** were used in generation. Do not add fetched fan art or official scans to this folder without a recorded licence.
-- Native images are 1024×576; the hero is upscaled by the browser for large screens (object-fit: cover, dark overlays and film grain further hide softness). `reze-loading` is ~18 KB, so the inline Boot payload stays small.
-
-See `docs/REZE_CHARACTER.md` for the character/design brief and `docs/REZE_EDITION.md` for page-by-page art direction.
+It does **not** run any image generation, LoRA, style transfer, watermark removal or recolouring.

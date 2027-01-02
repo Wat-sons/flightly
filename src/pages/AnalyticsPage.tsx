@@ -116,10 +116,12 @@ export function AnalyticsPage({
         )}
         jp="運命の運賃"
         art={{
-          src: rezeArt("analytics"),
-          alt: t("Reze studying a glowing fare chart"),
+          src: rezeArt("smile"),
+          alt: t("Reze holding a flower and smiling, from a fan illustration by @kvwj9j"),
           tag: "FARE ANALYSIS",
           caption: t("Reze reads the stored curve. No forecast, no invented point — only what the scans recorded."),
+          credit: "REZE-103 · @kvwj9j",
+          aspectClass: "aspect-[5/8]",
         }}
       >
         <SourceBadge
@@ -131,16 +133,16 @@ export function AnalyticsPage({
       <div className="analytics-page mx-auto max-w-[1480px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
 
       {!route ? (
-        <section className="border-b border-white/10 py-16">
+        <section className="border-b border-ink/10 py-16">
           <div className="mx-auto max-w-xl text-center">
             <img
-              src={rezeArt("empty")}
+              src={rezeArt("smile")}
               alt={t("Reze, the FLIGHTLY sky navigator")}
-              className="reze-cut mx-auto h-44 w-44 border border-white/15 object-cover shadow-ticket"
+              className="mx-auto h-52 w-40 rounded-[16px] border border-ink/10 object-cover object-top shadow-ticket"
               loading="lazy"
             />
             <p className="eyebrow-coral mt-8">{t("NO OBSERVED FARES YET")}</p>
-            <h2 className="mt-3 font-hero text-[34px] font-bold leading-[1.08] text-ink sm:text-[42px]">
+            <h2 className="mt-3 font-hero text-[34px] font-semibold leading-[1.08] text-ink sm:text-[42px]">
               {t("The trace starts with the first scan.")}
             </h2>
             <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-secondary">
@@ -150,7 +152,7 @@ export function AnalyticsPage({
             </p>
             <a
               href={navHref("routes")}
-              className="focus-ring mt-7 inline-flex items-center gap-2 rounded-sm bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+              className="focus-ring mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#b8424f]"
             >
               {t("Open Route Studio")}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -172,10 +174,10 @@ export function AnalyticsPage({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectRoute(candidate.id)}
-                  className={`focus-ring flex shrink-0 items-center gap-2.5 rounded-sm border px-3.5 py-2.5 text-left transition-colors ${
+                  className={`focus-ring flex shrink-0 items-center gap-2.5 rounded-full border px-4 py-2.5 text-left transition-colors ${
                     active
                       ? "border-coral bg-coral text-white shadow-crimson"
-                      : "border-white/12 bg-white/[0.03] text-ink hover:border-coral"
+                      : "border-ink/12 bg-[#fffdf8]/70 text-ink hover:border-coral"
                   }`}
                 >
                   <CityStamp code={candidate.origin} size={26} />
@@ -202,7 +204,7 @@ export function AnalyticsPage({
                 <p className="eyebrow">{t("SELECTED CHANNEL")}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <CityStamp code={route.origin} size={42} />
-                  <h2 className="font-hero text-[46px] font-normal leading-none tracking-[0.015em] text-ink sm:text-[58px]">
+                  <h2 className="font-hero text-[46px] font-semibold leading-none tracking-[0.015em] text-ink sm:text-[58px]">
                     {route.origin} <span className="text-coral">→</span>{" "}
                     {route.destination}
                   </h2>
@@ -218,7 +220,7 @@ export function AnalyticsPage({
               </div>
               <a
                 href={routeHref(route.id)}
-                className="focus-ring mt-4 inline-flex w-fit items-center gap-2 self-start rounded-sm border border-white/20 bg-white/[0.03] px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral"
+                className="focus-ring mt-4 inline-flex w-fit items-center gap-2 self-start rounded-full border border-ink/15 bg-white/55 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral"
               >
                 {t("Open full route")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -271,7 +273,7 @@ export function AnalyticsPage({
             <SectionHeading
               index="04"
               eyebrow={`${t("HISTORY")} · ${t("OBSERVATION ARCHIVE")}`}
-              title={t("History, kept like ticket stubs.")}
+              title={t("History, kept like a roll of film.")}
               description={t(
                 "Every observed fare and collector run below is a stored record. No synthetic rows are added.",
               )}

@@ -1,128 +1,110 @@
-# FLIGHTLY × REZE — Reze Edition design & build report
+# FLIGHTLY × REZE — REZE NIGHT FLIGHT (V2) design & build report
 
-> Full visual redesign of FLIGHTLY as a dark, cinematic anime/manga fare journal, with **Reze (Chainsaw Man)** as the core character. All real data, collectors, routes, routing and deployment behavior are preserved.
+> **Reze Edition · Vol. 01 · V2 — rebuilt 2027-01-03**
+> A summer-film fare journal on warm paper, with **Reze (Chainsaw Man)** as the sky navigator. All real data, collectors, routing, settings, export and deployment behaviour are preserved.
 
-This document is the Phase 1 audit + Phase 2/3 delivery record. For character/AI provenance see [`REZE_CHARACTER.md`](REZE_CHARACTER.md) and [`assets/reze/README.md`](../assets/reze/README.md). Screenshots live in [`docs/screenshots/`](screenshots/).
-
----
-
-## 1. Phase 1 — read-only audit (what existed)
-
-**Stack.** React 18 + TypeScript + Vite 6 + Tailwind 3.4 + Recharts (area/line charts) + d3-geo/topojson (atlas) + Lucide icons. Static data is in `data/` (Vite `publicDir`): `routes.json`, `latest.json`, `analytics.json`, `history/{id}.jsonl`. Python collectors write those files; GitHub Actions `collect.yml` runs them and `deploy.yml` builds + publishes GitHub Pages.
-
-**Routes.** Hash router with four real views only: `#/overview`, `#/routes`, `#/routes/<routeId>`, `#/analytics`. There is **no independent History page and no independent Alert center**. History lives in two sections of the existing pages (`ObservationLog`, `ActivityLog`). Price-alert capability exists in the config/collector as `targetPrice` + `alerts`, and is surfaced in the UI as target lines and per-route target state.
-
-**Prior visual state (Vol. 02.1 "AERO / AERIAL JOURNAL").** Sky-blue/white ground, Manrope-heavy headings, warm orange/coral accents, an original AI mascot (AERO) in five expressions, pastel city stamps, cloud/sun SVG illustrations, a light paper ticket strip, dark navy chart islands. It was coherent but read as a sweet daytime travel journal rather than the requested dark *Chainsaw Man* / *Jujutsu Kaisen* movie mood. It also had to retire AERO completely.
-
-**Data snapshot at build time (2 Jan 2027, after rebasing the latest collected commits).** 5 routes · 986 stored observations (TYN→FOC 606; SJW→FOC 70; WUH→FOC 94; TYN→XMN 115; SJW→XMN 101) · 200 recent runs, 151 complete · latest successful observation 2027-01-02 21:01 CST · source 飞猪 FlyAI · latest prices TYN→FOC CN¥534.00, SJW→FOC CN¥580.00, WUH→FOC CN¥446.00, TYN→XMN CN¥744.00, SJW→XMN CN¥875.00 · **all five target prices are `null`** · all five latest changes are `0.0%` · `alerts.events` is empty. The site shows that honestly: no fake target-hit, no invented trend. (The data keeps growing via collector commits; the UI reads it live — the counts above are only the documentation snapshot.)
-
-**Constraints honoured.**
-- No fabricated prices, trends, alerts, percentages or "AI chat" behavior.
-- No new "History" or "Alerts" pseudo-page: the existing ObservationLog / ActivityLog and target-price / change data were elevated into archive and alert modules instead.
-- Character = Reze, not a new mascot; retire AERO/LILA everywhere.
-- Use only original AI-assisted fan illustrations / self-made graphics; no official artwork as public site material.
-- No changes to collector, data files, config, workflows or functional logic.
+This document records the Round 02 → V2 rebuild: what changed, which user-selected assets were used, and how it was verified. Companion records: [`REZE_CHARACTER.md`](REZE_CHARACTER.md) (character + rights), [`assets/reze/README.md`](../assets/reze/README.md) (art provenance), [`VISUAL_QA.md`](VISUAL_QA.md) (checks and screenshots), and `.local-research/reze-asset-board/` (Round 02 research + selection, kept local and ignored).
 
 ---
 
-## 2. Phase 2 — art direction
+## 1. What the owner asked for
 
-**One-line mood.** *Chainsaw Man* night-film atmosphere (grain, danger, tenderness) + *Jujutsu Kaisen* urban violet/blue light, wrapped around a real flight-fare terminal.
+1. **Remove the line “一个女孩，一段航程，一个目的地。”** — done and deployed before the V2 build (commit `42bf699`; run `53318380452` success). Also removed from the English title/meta/hero/footer/Boot and from all docs.
+2. **Rebuild the look around assets the owner picked** — the Round 02 selection was:
+   - Hero **REZE-003** · official post-release visual: Reze by the sea with a red flower.
+   - Close-up **REZE-103** · fan art by @kvwj9j: holding a flower, smiling.
+   - Pose **REZE-205** · fan art by @winterrlark: daytime side pose.
+   - Film scene **REZE-302** · official final poster.
+   - Sky **BG-009** · Pexels pastel sunset clouds by wal_ 172619.
+   - Grain **FX-002** · FLIGHTLY self-drawn film grain.
+3. **Keep it personal / non-commercial.** The owner confirmed on 2027-01-03 that personal, non-commercial use is acceptable to them. The site credits everyone and states that rights holders have not separately licensed the visuals and that this is not an endorsement; see `REZE_CHARACTER.md` §4.
+4. **No AI-generated character art.** The Round 01 Flux set is retired and removed from production.
 
-| Layer | Decision |
+## 2. Concept — “REZE NIGHT FLIGHT”
+
+A **summer film programme left on warm paper at dusk**. The opening is bright and gentle: pastel clouds, a framed film still of Reze by the sea, a restrained serif masthead, a lucid Chinese line, and the real data in one twilight-indigo departure strip. The night comes in as deep indigo only where cinema contrast helps — the charts, the route dossier drawer and the footer.
+
+This deliberately breaks the Round 01 template:
+
+| Round 01 | V2 |
 | --- | --- |
-| Ground | Near-black `#05060B`/`#07080D` with violet + crimson + cold-blue radial air; a fixed fine halftone dot screen and film grain over the whole page (CSS, low opacity) |
-| Surfaces | Dark cut-corner panels (`reze-cut`, 2 px / 20 px chamfers), 1 px white 10–15% borders, hairline crimson→violet rules, dotted halftone fields, scanline overlays |
-| Inks | Paper white `#F4F1EA` primary; grey-violet `#98A1B8` secondary; crimson `#E23A4E`; violet `#8B5CF6`; cold blue `#5BC8F5`; amber `#F2C14E` |
-| Paper moment | Exactly one high-contrast ivory ticket in the hero (`#F4F1EA` / `#0B0C12`) carrying real route data — the "boarding pass in a dark film" device. Other cards stay dark for chart legibility. |
-| Type | **Bebas Neue** for FLIGHTLY / × REZE / route codes / chapter indexes / data numerals; **Noto Sans SC 700** fallback for Chinese display; Manrope for labelled UI; Inter body; IBM Plex Mono for codes, labels, timestamps, data |
-| Character | Reze as the recurring night-flight navigator in six states — see `REZE_CHARACTER.md` |
-| Motion | Film-reel title reveal, Reze key-visual clip wipe, scan line crawl, animated route trail, map route activation (preserved), dossier slide-in, chart clip reveal, real price-number roll, alert entrance. All finite, all pausable/reduced |
-| Language | Bilingual EN/中文. Tagline is fixed English; Chinese gets 「一个女孩，一段航程，一个目的地。」 |
+| Near-black page with purple/red neon gradients | Warm paper `#F4EFE5` as the main ground; pastel clouds and rose/lavender washes |
+| 138 px Bebas `FLIGHTLY` dominating the hero | Serif Cormorant `FLIGHTLY` at ~100–114 px, sharing the hero with a 410 px-wide, bright 5:7 Reze still |
+| Character darkened by masks, overlays, cropped from 1024×576 | Selected portrait shown in original 5:7 frame on a cream **film frame**, no dark wash over her |
+| Giant white 1376×214 boarding pass at the bottom of the hero | One compact twilight **departure strip** with route, date, real fare, status, Reze's read and CTA |
+| Scanlines, halftone sheets, neon lines, repeated ticket stubs | A few film-frame rules, mono chapter labels, rose archive seals, one film-grain overlay; no scanline wallpaper |
+| Dark bubble cards / dark full-page surfaces | Cream paper cards with 1px rules and soft shadows; dark only for data islands, dossier drawer and footer |
+| AI-assisted dark-realistic portrait set | Owner-selected official + fan art + Pexels clouds + self-drawn grain; no AI generated visuals |
+| Fixed “left giant title + right ghosted cut-out + bottom white ticket” pattern | Header copy + framed film still + integrated departure strip; hero built around the art |
 
-**Before → after, page by page.**
+## 3. What changed, surface by surface
 
-| Page | Before (AERO) | After (REZE) |
-| --- | --- | --- |
-| Global | Sky gradient, light sticky nav, orange wordmark, pastel footer | Night canvas, dark nav with crimson→violet top rule, F×R paper-dart emblem, mono nav indexes, halftone/grain, film-tagline footer, fan-art disclaimer |
-| Boot | Light sky, clouds/sun/airport, AERO waiting, file reads + scanning line | Dark film title card: huge Bebas **FLIGHTLY × REZE**, tagline, REZE film frame (inlined `reze-loading.webp`), moving scan band, animated flight trail, file ledger, 24 FPS/REC tags, bilingual copy. No percentages |
-| Overview hero | Pastel sky hero + AERO at the window + white fare strip | Cinema-poster masthead (`FLIGHTLY` 138 px desktop → `× REZE`), fixed tagline, Reze night key visual bleeding in from the right (mirrored, mask-faded, outline "REZE" behind), CTAs, meta line; a real **boarding-pass ticket** with big route codes, dates, latest observation, real status, Reze's read, and an honest flat/no-target alert note; stats line (live routes, last sync, lowest observed) |
-| Atlas (`#atlas`) | Light blue ocean / white land, orange lines | Deep navy ocean, slate-violet land, subtle graticule, cold-blue monitored routes / bright crimson selected route, amber targets; dark hover cards and fare chips; all pan/zoom/selection/activation/drawer logic intact |
-| Route rows | Light paper rows, orange city postcards | Dark ticket-archive rows: crimson chapter index, Bebas airport codes + CityStamp night seals, state/date/trip meta, Bebas fare, target, historic low, last observed, icon actions; selected row gets a crimson notch + tint |
-| Route Studio header | Small header + AERO searching card | Full-bleed PageHeader chapter **02** with Reze route art, vertical Japanese, caption; import/export/add and working-copy strip below |
-| Analytics header | Small header + AERO | PageHeader chapter **03** with Reze analyzing art; SourceBadge |
-| Analytics selected route | Dark chart island + AERO read | Huge code header + CityStamp, Reze Assistant "REZE / READING" card with real range/change read, PriceChart (recrimsoned), **PriceAlertBanner**, comparison chart, History chapter heading + archive logs |
-| Route Detail | Light page with dark price card | Dark dossier hero (Reze art header/ mobile card, Bebas codes, real meta, price card), price chart, History chapter, observation/activity archives |
-| Empty / error / 404 | AERO empty/waiting | Reze empty/loading frames, dark error screen with retry + data-file footer; 404 route retains real explanation and crimson CTAs |
-| Drawer / forms / settings | Light–dark mixed; some white inputs; "AERO / CONTROL ROOM" | Dark cut-corner drawer; dark inputs; crimson focus/selected states; "REZE / CONTROL ROOM"; real settings logic unchanged |
+### 3.1 Global design system
+- `tailwind.config.js`: new light **sunset-paper** palette (`canvas`, `ink`, `coral`, `peach`, `violet`, `teal`, `highlight`, `line`, `night`, `ink-surface`); serif `hero`/`serif` now maps to **Cormorant Garamond + Songti/Noto Serif fallback**; removed Bebas from the stack.
+- `src/main.tsx`: loads Cormorant Garamond 500/600/600-italic; no Bebas import.
+- `src/index.css`: new base, utilities, film-frame, paper-card, grain overlay, light map palette, light journal-paper/ticket/stamp, soft page reveals (no clip-path wipes); removed heavy scan/neon decoration from the default visual language. Existing atlas lifecycle and data-reveal animations are preserved.
+- `src/App.tsx`: adds a global low-opacity **FX-002 film-grain overlay**.
+- Fonts: `@fontsource/cormorant-garamond` added; the static Boot font is copied to `public/reze/fonts/`.
 
-**Manga/film vocabulary actually implemented (not just labelled):**
-- Fixed halftone dot matrix + film grain (`body::before/::after`).
-- Cut-corner panels/tickets (`reze-cut`, `reze-cut-sm`) and diagonal hazard tape (`reze-tape`).
-- Film registration brackets, reel/24 FPS/REC labels, giant outlined "REZE" / "01/02/03/04" typographic set pieces, vertical Japanese copy, 35 mm-style captions.
-- Chapter system: 01 Live Atlas, 02 Route Studio, 03 Price Intelligence, 04 History — large Bebas indexes + mono kicker + crimson rules.
-- Real boarding pass with barcode-like dotted rules, serial, stamp, perforated separators; air-dossier header/ticket rows; archive "ticket stub" logs.
-- Scanline wash and moving scan band over key art; flight-trail SVG dashes; radar sweep in the Reze analyzing badge; comic "!!" alert bubble.
+### 3.2 Homepage
+- `RezeHero` rebuilt: BG-009 cloud plate + warm paper wash + grain; serif masthead; Chinese lead “夏末的云还没散，下一班航班已经在等她。”; two CTAs + atlas jump; REZE-003 in a bright cream film frame with credit; a compact dark departure strip driven only by real data (route, departure, latest observed fare, timestamp, freshness, Reze's read). Empty-data variant is honest and uses no fake numbers.
+- Section headings (`SectionHeading`) are now italic serif numerals + mono kickers + serif titles on paper.
+- Route list uses new cream cards (`RouteRow`): serif route codes, rose airport seals, large fares, targets, historic low, observation time and quiet icon actions. Selected card marked with a coral rule.
+- Charts (`PriceChart`, `RouteComparisonChart`) are the remaining **cinema islands**: deep indigo, cream/gold type, pastel series palette, real data only; no neon glow or scanlines.
+- Atlas (`AtlasMap`) is now a **light aeronautical chart**: sky-blue ocean, warm paper land, fine ink graticule, rose route lines, cream fare chips with soft shadow, light round controls. All drag/zoom/replay logic is unchanged.
 
----
+### 3.3 Route Studio
+- New light opener with **REZE-205** film still and credit; light working-copy strip; cream route cards; new `RouteForm` and `AtlasDrawer` light tone (rounded inputs, cream panels).
+- “From draft to live” remains one honest dark production note with three steps (Export → Replace → Scan).
+- Import/export, working-copy, targets, pause/delete flows untouched.
 
-## 3. Real-data / feature mapping (no new fake functions)
+### 3.4 Analytics
+- New light opener with **REZE-103** film still and credit.
+- Route selector chips, channel heading, Reze's reading note (assistant card in cream, film-still crop), dark PriceChart, light **Price Alert film-note** whose still changes with the real state: smile (REZE-103) for target/down, poster (REZE-302) for up, daytime pose (REZE-205) when flat, after-rain (REZE-003) while waiting.
+- History heading is now “History, kept like a roll of film.” Observation and activity logs are light cream paper cards (no ticket-stub styling).
+- All calculations, ranges, targets, history/activity rows remain real.
 
-| Capability | Previous UI | Reze Edition UI | Truth source |
-| --- | --- | --- | --- |
-| Live network | Atlas map + route rows | Same components, new dark palette; route selection still updates hero ticket and map focus | `routes.json`, `latest.json`, `analytics.json`, `history/*` |
-| Hero data | White fare strip from selected route | Ivory **boarding pass** from `selectedRoute ?? first priced ?? first` with origin/destination, date, label, current price, observation time, freshness status, Reze read | Same selectors as before; no hard-coded numbers |
-| Reze read ("领航员读价" → "蕾塞读价") | AERO read text | Same computed copy: latest price, change vs previous, range, observation count | `analytics.json`, `history`; wording no longer claims forecast |
-| **Price alerts** (no Alert page existed) | Only target line/state on charts + target fields | New **PriceAlertBanner** on Price Intelligence for the selected route. Reads `targetPrice`, current price, `changeAmount`, `changePercent`. States: `target` (current ≤ target), `down`, `up`, `flat`, `waiting` (no change sample). Copy + icon + labels differ by state — not colour alone. When no target is set it says so and links to Route Studio; it never invents a target | Real fields only. Current snapshot: all 5 routes flat (0.0%), targets `null`, `alerts.events` empty → the banner honestly shows HOLDING STEADY + "No target set yet". Targets can be set in Route Studio (working-copy draft) |
-| **History** (no History page existed) | ObservationLog + ActivityLog panels | Same real logs, retitled "History, kept like ticket stubs." (chapter 04) with archive styling: ticket-stub observation rows, dashed separators, collection-run journal. On Analytics and Route Detail. The `#history` anchor lets future UI jump to it; no separate route is claimed | `history/<route>.jsonl`; activity events from `analytics.json` |
-| Route management | Routes page + form + import/export + local draft + target editing | Identical logic and controls; restyled only. Target edit changes working copy, export/download preserved, import validation preserved | `configDraft.ts`, `routes.json` |
-| Settings | Drawer: language, motion override, feed refresh, data files, working copy | Same controls and logic; "REZE / CONTROL ROOM" styling. Refresh re-reads static files only, never runs a collector | `SettingsPanel.tsx`, `dataService.ts` |
-| Feed notices / update notice | FeedNotice for non-production; UpdateNotice polls entry asset | Preserved; notice colours adapted to dark. UpdateNotice still 5-min polling + visibility check + cache-busting reload | `FeedNotice`, `UpdateNotice` |
-| Boot | Static first-byte AERO stage, file reads, no % | Static first-byte Reze stage with the same language/motion head script, file ledger, no %, hidden-pause, cross-fade hide | `index.html`, `bootSplash.ts`, `vite.config.ts` |
+### 3.5 Route detail
+- New cream editorial spread: route codes/cities, meta, light fare slip and **REZE-302** official poster framed as the “film scene” (5:7, full poster, bright, credited). Chart and history below; no duplicated dark mobile art; no synthetic line drawing over the page.
+- Not-found state re-skinned in the same light system.
 
-**What is deliberately unchanged:** collector schedules/source, JSON schemas, 51 Python tests, routes, hash router, map engine, Recharts data transforms, local draft/import/export rules, update/refresh polling, the 151/200 success history, and all stored prices/dates. Prices are not hard-coded in UI code; they come from `data/*` (see the live snapshot above).
+### 3.6 Boot, states, chrome
+- `index.html`: static Boot stage rebuilt as a **light film programme**: serif FLIGHTLY × REZE, Chinese loading line, real file ledger (`routes.json`, `latest.json`, `analytics.json`, `history/*.jsonl`), honest “no percentages” loading note, inline REZE-003 still in a film frame, correct credits. Still runs before React/bundle; language and reduced-motion pre-resolution scripts are preserved.
+- `vite.config.ts`: Boot inline now reads `public/reze/characters/reze-boot.webp` (760×1075), still data-URI inlined.
+- Error screen: cloud wash + REZE-205 still + light error panel.
+- Top navigation: translucent cream sticky bar, serif wordmark, italic coral `× REZE`, rose/serif actives, language and settings controls; no tagline.
+- Footer: deep indigo night with BG-009 clouds and FX-002 texture; serif wordmark; **full credits** for REZE-003, REZE-302, REZE-103, REZE-205, BG-009, FX-002 and the fair-use/non-commercial rights note.
+- Settings and route form drawers use light paper; route dossier keeps a deep-indigo drawer for contrast.
 
----
+### 3.7 Removed
+- All V1 `public/reze/characters/*.webp` AI art and `airport-night.webp`; Bebas display usage; green/neon/purple dark gradient palette; scanlines/halftone-heavy patterns; giant white hero ticket; repeated “ticket stub” history theme; the banned tagline and all its i18n/docs references.
 
-## 4. Implementation map
+## 4. Images & licensing
 
-**New files**
-- `src/lib/rezeArt.ts` — single asset lookup (`REZE_ART`, `rezeArt()`).
-- `src/components/RezeHero.tsx` — homepage key visual + real boarding pass.
-- `src/components/RezeAssistant.tsx` — state card (`welcome/searching/analyzing/waiting/empty/alert`), radar/animation badges.
-- `src/components/PriceAlertBanner.tsx` — real-state price alert.
-- `docs/REZE_EDITION.md`, `docs/REZE_CHARACTER.md`, `assets/reze/README.md`, `assets/reze/prompts.json`, `scripts/prepare-reze-art.py`.
-- `public/reze/**`, `docs/screenshots/reze-*`.
+See [`REZE_CHARACTER.md`](REZE_CHARACTER.md) §2–4 and [`assets/reze/README.md`](../assets/reze/README.md). In short:
 
-**Rewritten**
-- `tailwind.config.js` (dark semantics + new tokens), `src/index.css` (base, utilities, dark surfaces, Reze motion, reduced-motion), `src/main.tsx` (Bebas import), `index.html` (whole Boot + head meta/favicon), `vite.config.ts` (`rezePublicDir`, `inlineRezeBootArt`, marker `<!--REZE_BOOT_INLINE-->`).
-- `BrandMark`, `TopNav`, `Footer`, `PageHeader`, `SectionHeading`, `CityStamp` (typographic night seal, no old SVGs), `SystemScreens`.
-- `OverviewPage`, `RoutesPage`, `AnalyticsPage`, `RouteDetailPage`.
-- `RouteRow`, `RouteDossier`, `AtlasDrawer`, `AtlasMap` (palette/controls/empty), `PriceChart` (palette/empty/readability), `RouteComparisonChart` (palette/selected chip), `ObservationLog`, `ActivityLog`, `SourceBadge`, `FeedNotice`, `UpdateNotice`, `RouteForm`, `SettingsPanel`, `AnimatedPrice` untouched logic.
-- `src/i18n.tsx` — AERO/AERIAL keys migrated to REZE; new Reze copy for hero, alerts, history, art alt text, footer disclaimer; read copy de-duplicated; Chinese readout label 蕾塞读价; the edition dictionary `aerialZh` was renamed `rezeZh`.
+- **B-level official visuals**: REZE-003, REZE-302 — © MAPPA / Tatsuki Fujimoto · Shueisha; used as design/hero/film scene for this personal fan project. Not separately licensed, not endorsed.
+- **C-level fan illustrations**: REZE-103 (© @kvwj9j), REZE-205 (© @winterrlark) — credited with original X links, shown whole, no watermark/text removed. Not separately licensed.
+- **A-level**: BG-009 (© wal_ 172619, Pexels License; attribution given), FX-002 (FLIGHTLY original).
+- Owner confirmed personal non-commercial use; if the project becomes commercial or its public scope grows, obtain permission first.
 
-**Retired/deleted:** `src/components/JournalHero.tsx`, `src/components/AeroAssistant.tsx`, `public/anime/**` (AERO art, clouds, sun, city stamps, old icons), `assets/aero/**`, `scripts/generate-aero-assets.mjs`, `scripts/prepare-aero-art.py`, `docs/AERO_CHARACTER.md`, `docs/AERIAL_JOURNAL_V2.md`, and all old `docs/screenshots/*` that still showed AERO. No AERO/LILA string or asset remains in the built site.
+## 5. Data honesty & preserved behaviour
 
-**Routes / views (unchanged):** `#/overview` 01 总览 · `#/routes` 02 航线 · `#/routes/<id>` route detail · `#/analytics` 03 分析. Chapter 04 History is a section inside Analytics & Route Detail, not a new page.
+Unchanged by the redesign:
+- collector, `data/*`, `config/routes.json`, Python tests;
+- routes & hash routing (`#/overview`, `#/routes`, `#/routes/<id>`, `#/analytics`);
+- working copy + draft, target editing, toggle/delete, import/export;
+- PriceChart / RouteComparisonChart / ObservationLog / ActivityLog calculations and real-record-only rule;
+- AtlasMap drag/zoom/replay lifecycle, reduced motion, keyboard/ARIA/focus rings;
+- settings drawer, language toggle, refresh loop, UpdateNotice, Boot hide logic;
+- **no fabricated fares, history, alerts, forecasts, trips or forecasts**; “observed fares — not bookable” language kept.
 
-**Responsive rules**
-- Hero: desktop 12-col masthead (copy spans 8 / art bleeds from 60 % width right), ticket full-width below; `lg` min-height 610–650 px; mobile stacks kicker → FLIGHTLY/× REZE → tagline → lead → CTAs → meta → Reze card → ticket.
-- PageHeader: desktop art column fills a `min-h 400px` header; mobile swaps to a 16:9 Reze card under the title.
-- Route rows: 12-col at `lg` (4/2/2/1/1/2), 2-col stacked grid at mobile; action cluster wraps.
-- Charts use `ResponsiveContainer`; PriceAlertBanner image moves below copy on small screens.
-- Tested at 1440 / 1024 / 768 / 390 / 320 widths; `documentElement.scrollWidth === clientWidth` on Overview, Routes, Analytics, Route Detail, Boot, Error (320/390/1440 checks). Decorative overflow is clipped by section `overflow-hidden` and not scrollable.
+## 6. Verification
 
-**Accessibility**
-- Semantic landmarks (`header`, `nav` with labels, `main`, `section`, `article`, `aside`), one visible page `<h1>` (Boot has its own static `<h1>` until dismissed), real buttons/links and labels, `aria-current`, `aria-pressed`, `aria-live="polite"` on the alert banner, `aria-hidden` on decorative tape/halftone/outline type, alt text for every meaningful Reze frame, focus-visible rings using amber on dark, real text on the paper ticket (#0B0C12 on #F4F1EA), state conveyed by label + icon + colour, reduced-motion honoured (see `MOTION_SYSTEM.md`).
-- The previous hero's `h1` small-print/vertical copy stays in the DOM; mobile hides non-essential English micro-copy.
+Filled after the build: typecheck (`tsc --noEmit`), production build, Python unit tests, Playwright functional QA on overview/routes/analytics/detail (zh + en), Boot hide timing, mobile overflow checks, screenshots in `docs/screenshots/`. See [`VISUAL_QA.md`](VISUAL_QA.md) for the screenshot list and checks.
 
----
+## 7. Follow-ups
 
-## 5. Honest gaps / follow-ups
-
-1. **No independent Alerts center.** If the product needs one, it should be built from the collector's `alerts.events`/`alerts.states` plus a notification channel; this edition only visualises the existing real target/change data. Right now there are no targets and no alert events.
-2. **AI character fidelity.** See `REZE_CHARACTER.md` §3: expressions (especially alert/loading) are more composed than described; outfit and backgrounds vary by state; hero is mirrored. A hand-drawn/ licensed master or LoRA pipeline is the next quality step.
-3. **History is archival logs, not a new interactive timeline page.** The chapter heading + ticket-stub styling make the existing stored records legible; filtering/pagination were not added because the source UI had none and it's outside a visual refactor.
-4. **Visual review limits.** Layout was verified with headless Chrome DOM geometry, overflow checks, computed styles, real interaction scripts and full-page screenshots at 1440/390/320. Vision-model screenshot critique was attempted but the free Qwen space ran out of quota mid-session; art was selected using image captioning/VLM checks (`REZE_CHARACTER.md`). Final human eyeball pass on the screenshots is recommended before a wide public release.
-5. **Image upscaling.** Sources are 1024×576 WebP; on very large 4K displays the hero is soft under grain/scanline treatment. Hi-res masters are not available from the free generation tier.
-6. **No official art is used.** If the project ever needs official promotional assets, it must obtain permission/licence from the rights holders first.
+- Re-capture portfolio previews on the main site and refresh its Flightly case copy (remove old tagline and old dark-reference text).
+- Keep the selected images' credit links visible in every future use; do not add AI-generated Reze images back without an explicit owner decision.
+- For commercial/public-scope growth: seek permission (see `assets/reze/README.md`).

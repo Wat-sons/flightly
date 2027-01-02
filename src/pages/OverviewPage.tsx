@@ -127,7 +127,7 @@ export function OverviewPage({
                   <span className="mx-1.5 text-ink/20">/</span>
                   {t("{count} ACTIVE", { count: summary.activeCount })}
                 </span>
-                <span className="postmark bg-[#0b0d15] px-2.5 py-1">
+                <span className="postmark bg-[#fffdf8] px-2.5 py-1">
                   REZE / OBSERVED ONLY
                 </span>
               </div>
@@ -162,13 +162,13 @@ export function OverviewPage({
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-5">
               <div>
                 <p className="eyebrow-coral">{t("HOW IT WORKS")}</p>
-                <h2 className="mt-2 font-hero text-[32px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[40px]">
+                <h2 className="mt-2 font-hero text-[32px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[40px]">
                   {t("An atlas of your own.")}
                 </h2>
               </div>
               <a
                 href={navHref("routes")}
-                className="focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+                className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#b8424f]"
               >
                 {t("Open Route Studio")}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -202,7 +202,7 @@ export function OverviewPage({
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-coral">
                     {step.index}
                   </p>
-                  <h3 className="mt-4 font-hero text-[24px] leading-tight tracking-[0.01em] text-ink">
+                  <h3 className="mt-4 font-hero text-[27px] font-semibold leading-tight tracking-[0.01em] text-ink">
                     {step.title}
                   </h3>
                   <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink/65">
@@ -236,7 +236,7 @@ export function OverviewPage({
                 }
               />
 
-              <div className="mt-5 border-y border-ink/10">
+              <div className="mt-5 space-y-3">
                 {views.map((route, index) => (
                   <RouteRow
                     key={route.id}

@@ -704,20 +704,7 @@ const rezeZh: Record<string, string> = {
   // ── FLIGHTLY × REZE — REZE EDITION (Vol. 03) ───────────────────────
   "REZE EDITION": "蕾塞版",
   "REZE EDITION · REEL 01": "蕾塞版 · 第 01 卷",
-  "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.":
-    "票价像胶片一样被逐格记录。蕾塞替你看守航线，真实定时扫描把每一次观测留在夜色里的图集。没有预测，没有虚构票价，也不提供订票。",
-  "Original AI-assisted fan illustration — not official artwork":
-    "AI 辅助原创同人插画 —— 非官方美术",
   "Reze, the FLIGHTLY sky navigator": "蕾塞，FLIGHTLY 的空之领航员",
-  "Reze at the night airport, an original fan illustration":
-    "夜色机场里的蕾塞，原创同人插画",
-  "Reze waiting at the night airport, an original fan illustration":
-    "夜色机场中等待的蕾塞，原创同人插画",
-  "Reze holding a flight dossier and boarding pass":
-    "蕾塞手拿航线档案与登机牌",
-  "Reze studying a glowing fare chart": "蕾塞正在研究发光票价图表",
-  "Reze reacting to a fare alert, an original fan illustration":
-    "蕾塞对票价提醒的反应，原创同人插画",
   "Reze reads the stored curve. No forecast, no invented point — only what the scans recorded.":
     "蕾塞读的是已存曲线。没有预测，没有虚构点，只有扫描真实记录下来的数据。",
   "Every route is a file in Reze's night archive. She checks the papers; the collector checks the fares.":
@@ -725,7 +712,6 @@ const rezeZh: Record<string, string> = {
   "SELECTED ROUTE": "所选航线",
   "HISTORY": "历史记录",
   "OBSERVATION ARCHIVE": "观测档案",
-  "History, kept like ticket stubs.": "历史，像票根一样被收好。",
   "Every observed fare and collector run below is a stored record. No synthetic rows are added.":
     "下面的每一次观测票价与采集运行都是已存记录，没有合成行。",
   "Every row is a stored observation or a real collector run.":
@@ -750,8 +736,6 @@ const rezeZh: Record<string, string> = {
   "Set a target": "设置目标价",
   "Reze's tip is a reading of stored data, not a prediction.":
     "蕾塞的提醒只是读已存数据，不是预测。",
-  "Fan-made, non-commercial. Reze (Chainsaw Man) © Tatsuki Fujimoto / Shueisha. AI-assisted fan illustrations; no official artwork or logo is bundled.":
-    "非官方、非商业同人作品。蕾塞（《电锯人》）© 藤本树 / 集英社。插画为 AI 辅助原创同人图；本站不附带官方美术或 Logo。",
   "{route} last printed {price}, {change} vs the previous observation.":
     "{route} 最近观测 {price}，较上次 {change}。",
   "{route} has one observation on file; latest {price}.":
@@ -764,6 +748,43 @@ const rezeZh: Record<string, string> = {
     "{route} 最新 {price}，较上次 {change}；区间 {low} – {high}。",
   "{route} latest {price}; range {low} – {high} across {count} observations.":
     "{route} 最新 {price}；{count} 次观测的区间为 {low} – {high}。",
+
+  // ── FLIGHTLY × REZE — REZE NIGHT FLIGHT (V2) ───────────────────────
+  "REZE NIGHT FLIGHT": "蕾塞夜航",
+  "A SUMMER FILM IN FARES": "写在票价里的夏日电影",
+  "REZE / レゼ — on the record.": "蕾塞 / レゼ —— 留档。",
+  "The clouds are still warm. The next flight is already waiting for her.":
+    "夏末的云还没散，下一班航班已经在等她。",
+  "Sea air, passing clouds and a fare worth waiting for. Reze keeps watch over your routes while real scheduled scans record every observed price in this night-flight journal — no forecasts, no booking.":
+    "海风、云层与一张值得等待的机票。蕾塞替你看守航线，真实定时扫描把每一次观测写进这本夜航手札——不预测，也不订票。",
+  "A personal, non-commercial fan film journal — unofficial":
+    "个人非商业同人手账 · 非官方",
+  "NOW BOARDING": "正在候机",
+  "OBSERVED FARES": "真实观测",
+  "LIVE FROM THE LEDGER": "来自观测手账",
+  "Official post-release visual · REZE-003": "官方公开后视觉 · REZE-003",
+  "Reze by the sea with a red flower — official post-release visual":
+    "海边的蕾塞与红花 —— 官方公开后视觉",
+  "A personal night-flight fare journal and route atlas, kept like a summer film. Real scans only — no forecasts, no invented fares, no booking.":
+    "一本像夏日电影一样被保存的个人夜航票价手账与航线图集。只记录真实扫描——不预测，不虚构票价，也不提供订票。",
+  "Fan-made and non-commercial. Reze (Chainsaw Man) © Tatsuki Fujimoto / Shueisha. Not affiliated with or endorsed by the rights holders.":
+    "非官方、非商业同人作品。蕾塞（《电锯人》）© 藤本树 / 集英社。与权利方无关联，也未获其背书。",
+  "DATA IS WRITTEN BY SCHEDULED COLLECTORS.": "数据由定时采集器写入。",
+  "OBSERVED FARES, NOT BOOKABLE QUOTES.": "真实观测票价，非可订报价。",
+  "History, kept like a roll of film.": "历史，像一卷胶片一样被收好。",
+  "Official final poster of the Chainsaw Man Reze Arc film, REZE-302":
+    "《电锯人 蕾塞篇》官方正式海报，REZE-302",
+  "Reze holding a flower and smiling, from a fan illustration by @kvwj9j":
+    "蕾塞手持花微笑，来自 @kvwj9j 的同人插画",
+  "Reze in a daytime side pose, from a fan illustration by @winterrlark":
+    "白天侧身的蕾塞，来自 @winterrlark 的同人插画",
+  "Reze reacting to a price alert — selected fan or official still":
+    "蕾塞对票价提醒的回应 —— 所选同人或官方定格",
+  "The film is still running between the fares. Official final poster — 劇場版『チェンソーマン レゼ篇』.":
+    "电影在票价之间继续放映。官方正式海报 —— 劇場版『チェンソーマン レゼ篇』。",
+  "Primary": "主导航",
+  "Primary mobile": "移动端导航",
+
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -806,8 +827,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     document.title =
       language === "zh"
-        ? "FLIGHTLY × REZE — 空中旅行手札"
-        : "FLIGHTLY × REZE — REZE EDITION";
+        ? "FLIGHTLY × REZE — 蕾塞夜航手札"
+        : "FLIGHTLY × REZE — REZE NIGHT FLIGHT";
   }, [language]);
 
   const t = useCallback(

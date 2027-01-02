@@ -64,14 +64,14 @@ const COUNTRIES = feature(
 const GRATICULE = geoGraticule10();
 
 const COLORS = {
-  ink: "#F4F1EA",
-  teal: "#5BC8F5",
-  coral: "#FF6B7A",
-  secondary: "#98A1B8",
-  highlight: "#F2C14E",
-  white: "#FFFFFF",
-  paper: "#0B0D15",
-  line: "#2A3145",
+  ink: "#1D1F33",
+  teal: "#327BA8",
+  coral: "#CC4F5C",
+  secondary: "#6F6A78",
+  highlight: "#B8863B",
+  white: "#FFFDF8",
+  paper: "#FFFDF8",
+  line: "#D8CFC0",
 };
 
 const PLANE_PATH =
@@ -1511,8 +1511,8 @@ export function AtlasMap({
                   selected
                     ? "border-coral bg-coral text-white shadow-crimson"
                     : paused
-                      ? "border-white/10 bg-[#0b0d15]/75 text-secondary"
-                      : "border-white/15 bg-[#0b0d15]/90 text-ink hover:border-coral"
+                      ? "border-ink/12 bg-[#fffdf8]/85 text-secondary"
+                      : "border-ink/15 bg-[#fffdf8]/95 text-ink shadow-ticket hover:border-coral"
                 }`}
                 style={{
                   left: chip.left,
@@ -1555,7 +1555,7 @@ export function AtlasMap({
 
       {/* Top-left atlas plate. */}
       <div className="pointer-events-none absolute left-5 top-5 z-30 sm:left-7 sm:top-6">
-        <p className="font-hero text-[34px] font-normal leading-none tracking-[0.02em] text-ink sm:text-[38px]">
+        <p className="font-hero text-[36px] font-semibold leading-none tracking-[0.015em] text-ink sm:text-[40px]">
           {t("FLIGHT ATLAS")}
         </p>
         <p className="mt-1 font-mono text-[8px] font-medium uppercase tracking-[0.22em] text-coral">
@@ -1571,7 +1571,7 @@ export function AtlasMap({
               onClick={() => zoomAt(1.35, size.width / 2, size.height / 2)}
               aria-label={t("Zoom in")}
               title={t("Zoom in (Ctrl + wheel)")}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-[#fffdf8]/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1581,7 +1581,7 @@ export function AtlasMap({
               aria-label={t("Zoom out")}
               title={t("Zoom out (Ctrl + wheel)")}
               disabled={zoomedOut}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-white/20 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-[#fffdf8]/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
             >
               <Minus className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
@@ -1591,7 +1591,7 @@ export function AtlasMap({
               aria-label={t("Reset map view")}
               title={t("Reset map view")}
               disabled={viewAtDefault}
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-white/20 disabled:hover:text-ink"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-[#fffdf8]/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-coral hover:text-coral disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1608,7 +1608,7 @@ export function AtlasMap({
                   ? t("Motion is reduced by your system. Play the entrance anyway.")
                   : t("Replay entrance animation")
               }
-              className="focus-ring flex h-8 w-8 items-center justify-center rounded-sm border border-white/20 bg-[#0b0d15]/80 text-ink backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
+              className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 bg-[#fffdf8]/90 text-ink shadow-sm backdrop-blur-sm transition-colors hover:border-coral hover:text-coral"
             >
               <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -1671,16 +1671,16 @@ export function AtlasMap({
           />
           <div className="fade-enter relative max-w-[470px] text-center">
             <img
-              src={rezeArt("empty")}
+              src={rezeArt("route")}
               alt=""
               aria-hidden="true"
-              className="reze-cut mx-auto mb-5 h-32 w-32 border border-white/15 object-cover shadow-ticket sm:h-36 sm:w-36"
+              className="mx-auto mb-5 h-36 w-28 rounded-[14px] border border-ink/10 object-cover object-top shadow-ticket sm:h-40 sm:w-32"
               loading="lazy"
             />
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-coral">
               {t("YOUR MAP IS WAITING.")}
             </p>
-            <h2 className="mt-4 font-hero text-[38px] font-bold leading-[1.06] tracking-[-0.01em] text-ink sm:text-[46px]">
+            <h2 className="mt-4 font-hero text-[38px] font-semibold leading-[1.06] tracking-[-0.01em] text-ink sm:text-[46px]">
               {t("Start tracking your first route.")}
             </h2>
             <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-ink/70">
@@ -1691,7 +1691,7 @@ export function AtlasMap({
             <button
               type="button"
               onClick={onStartAddRoute}
-              className="focus-ring pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-sm bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+              className="focus-ring pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#b8424f]"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
               {t("Add Your First Route")}
@@ -1703,7 +1703,7 @@ export function AtlasMap({
       {/* Hover card for a route. */}
       {hoveredRoute && hoverCardStyle ? (
         <div
-          className="pointer-events-none absolute z-40 border border-ink/15 bg-paper/95 p-3.5"
+          className="pointer-events-none absolute z-40 rounded-[14px] border border-ink/15 bg-paper/95 p-3.5 shadow-ticket"
           style={hoverCardStyle}
         >
           <div className="flex items-center justify-between gap-3">

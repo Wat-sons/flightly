@@ -1,46 +1,45 @@
-# Animation audit — FLIGHTLY × REZE (Reze Edition)
+# Animation audit — FLIGHTLY × REZE / REZE NIGHT FLIGHT (V2)
 
-This audit carries forward the fixes proven in the previous AERO edition and records what changed under the Reze rebuild. **No animation or Boot change was allowed to weaken first-paint visibility, honesty, reduced motion, tab-hidden pause, map lifecycle or update handling.**
+This audit carries forward the invariants proven in earlier FLIGHTLY editions and records the V2 (2027-01-03) changes. **No animation or Boot change was allowed to weaken first-paint visibility, honesty, reduced motion, tab-hidden pause, map lifecycle, real-price semantics or update handling.**
 
-## 1. Invariants checked
+## 1. Invariants
 
-| # | Invariant | How it is met in this edition | Evidence |
+| # | Invariant | How V2 meets it | Evidence |
 | --- | --- | --- | --- |
-| A1 | First paint shows the loader/title before JS/CSS | Boot is static HTML/CSS in `index.html`; Reze loading WebP is inlined at build time; Bebas for the Boot title is served from `public/reze/fonts` with a system fallback | `dist/index.html` contains `data:image/webp;base64,…` at `.boot-reze-img`; built HTML ~63 KB; Boot renders with the JS bundle blocked (`BOOT_ONLY=1`) |
-| A2 | No fake progress | Boot ledger = the four real file families; no percentages, no simulated step timing | DOM text lists `ROUTES.JSON / LATEST.JSON / ANALYTICS.JSON / HISTORY/*.JSONL`; no progress bar/percent node; hide only happens after real `loadMonitorData()` + catalogue resolve |
-| A3 | Boot must not get stuck | Data error → `hideBootSplash(true)` → ErrorScreen visible; retry → `showBootSplash()` | Tested by removing `dist/routes.json`: Boot = `boot-hidden-instant boot-hidden`, error text + `reze-loading` frame visible, retry present; file restored after |
-| A4 | No flash of final map before activation | `data-motion="pending"` keeps layers at zero until map data is ready; IntersectionObserver gates the full timeline; `return` on back navigation; `focus` on route switch; final `idle` | Source unchanged from audited version; DOM check with reduced motion shows `idle`; normal page loaded; map renders (`AtlasMap` 1376×660 at 1440) |
-| A5 | Only real price changes animate | `AnimatedPrice` compares real previous/current values; first render static; 480 ms roll + `--price-flash`; snapshot data changes are 0.0% so no fake roll | Inspected `AnimatedPrice` (logic untouched); analytics values all `changeAmount 0.0` |
-| A6 | Page motion is finite | Reveals are 420–900 ms one-shots; loops are ambience only | `document.getAnimations()` in reduced mode = 0; normal desktop ~15 running (Boot 15, page much fewer); CSS keyframes audited in `index.css` |
-| A7 | Hidden tab pauses | Boot: `visibilitychange` → `boot-paused` + `svg.pauseAnimations()`; `boot-hidden` also pauses loops; App poll only while visible; reduced check on visibility | Boot source in `index.html`; prior audit behaviour preserved; code read this round |
-| A8 | `prefers-reduced-motion` complete fallback + explicit override | Global 0.01 ms animation/transition collapse; `boot-reduced` static Boot; React `usePrefersReducedMotion` skips reveals/clip/map; Settings "Play animations anyway" writes `flightly.motionOverride = "play"` and `boot-force-motion` | `REDUCED=1` desktop run: `reduced=true`, `htmlClass="boot-reduced"`, `anims=0`, `mapMotion="idle"`, 5 rows, ticket opacity 1, Boot hidden after load. Boot-only reduced run: `anims=0`, `htmlClass="boot-reduced"` |
-| A9 | Old update tab doesn't stay stale | `UpdateNotice` compares live `index.html` entry asset to loaded one; 5-min interval + visibility check; cache-busting `?v=` reload | Logic unchanged; component is rendered in App; styled for dark cut-corner notice |
-| A10 | Background refresh doesn't invent data | 90 s poll while visible; replacement only with validated fetched data; errors reported in settings/refresh | `App.tsx` polling logic unchanged; source read |
-| A11 | Layout doesn't jump/overflow | Motion uses transform/opacity/clip; hero art absolute; ticket in flow; section `overflow-hidden`; `overflow-x: clip` on html/body | `scrollWidth === clientWidth` at 1440/390/320 on Overview, Routes, Analytics, Detail, Boot, Error |
-| A12 | No retired character/motion assets | AERO components/assets/CSS loops removed | `git grep -i -E 'aero|lila'` over `src/`, `index.html`, `public/` and `dist/index.html` → 0; README/docs mention AERO only in the retirement/changelog notes |
+| A1 | First paint shows the loader/title before JS/CSS bundle | Static Boot HTML/CSS remains in `index.html`; the selected REZE-003 still is inlined at build time (`reze-boot.webp`, 760×1075); Boot title uses the small BootCormorant woff2 in `public/reze/fonts/` with serif fallback | `dist/index.html` 187 kB incl. base64; Boot screenshot with JS bundle blocked renders fully; inline img natural size 760×1075 |
+| A2 | No fake progress | Boot ledger lists only the four real file families; no percentages or simulated steps; hide awaits real data + catalogue | DOM text lists `routes.json / latest.json / analytics.json / history/*.jsonl`; no progress bar/percent; visually checked in Boot screenshot |
+| A3 | Boot must not get stuck | Data failure → `hideBootSplash(true)` → ErrorScreen; retry → `showBootSplash()`; boot-hidden-instant still hides with no transition | Code read + QA: blocking `latest.json` rendered `.error-screen`; normal load hides Boot |
+| A4 | No flash of final map before activation | Atlas lifecycle unchanged: pending → activation → idle with IntersectionObserver/focus/replay; reduced motion short-circuits to idle | Source unchanged; map rendered 5 routes and SVG layers in QA; reduced-motion path preserved |
+| A5 | Only real price changes animate | `AnimatedPrice` logic untouched; first render static; same-route real updates animate 480 ms; route switches key by route id; price-delta-in only when change exists | Source read; QA snapshot flat 0.0% / no targets; hero strip reads CN¥534.00 at snapshot |
+| A6 | Page motion is finite | Reveals are ≤ 780 ms one-shots; page transitions 420 ms (opacity + short translate); no looping hero scanline / clip wipes | CSS audit (`page-reveal-*`, `hero-rise`, `price-alert-in`); no new infinite animation on page surfaces apart from existing atlas ambience |
+| A7 | Hidden tab pauses | Boot visibility script toggles `boot-paused` + pauses SVG SMIL; `boot-hidden` CSS pauses loops; polling only while visible | Boot source in `index.html`; QA observed `boot-hidden`; logic unchanged |
+| A8 | Reduced motion complete fallback + override | Global reduced-motion rule collapses animations/transitions; `html.boot-reduced` kills Boot; React hook skips reveals; Settings override writes `flightly.motionOverride = "play"` / `boot-force-motion` | Code read; reduced motion path explicitly kept in CSS + Boot script |
+| A9 | Old tab doesn't stay stale | `UpdateNotice` compares live entry asset to loaded one; 5-min interval + visibility; `?v=` cache-bust; V2 toast is light paper | Logic unchanged; component in App; QA saw settings & notice logic unchanged |
+| A10 | Background refresh doesn't invent data | 90 s poll while visible; replacement only from validated fetch; errors surface in settings | `App.tsx` polling logic unchanged |
+| A11 | Layout doesn't jump/overflow | `overflow-x: clip` on html/body; hero still in grid (not absolute); film frames in flow; long titles wrap; mobile grid uses `minmax(0, 1fr)` | QA: scrollWidth == clientWidth at 1440 & 390 on Overview, Routes, Analytics, Detail; 0 broken core images; 0 console errors |
+| A12 | No retired character/motion assets | Round 01 Flux art, Bebas display and scanline/halftone motif removed; only six selected assets + derived WebPs in `public/reze/`; no `reze-loading` etc. in source | `public/reze` listing = clouds, sea, boot, smile, route, poster, grain, font; source scan no old asset keys |
 
-## 2. What changed with the Reze rebuild
+## 2. What changed in V2
 
-- **Boot visual** replaced sky/clouds/AERO with a dark film title card (`FLIGHTLY × REZE`, tagline, Reze loading frame, scan band, flight trail, file ledger, REC/24 FPS, bilingual copy). Timing/contracts (`#boot-splash`, `.boot-hidden`, `.boot-paused`, `.boot-reduced`, `.boot-force-motion`, `__flightlyBootEffectiveReduced`) preserved and extended.
-- **Reze hero** adds a one-shot art clip-wipe (900 ms, 120 ms delay), staggered rise for copy/CTA/ticket, a slow scanline overlay, and an optional moving scan band. The key visual itself is static (no bob loop).
-- **Reze art appears on page headers / detail / alert / empty / error** with the same finite `reze-art-in` or static treatment.
-- **PriceAlertBanner** enters with a 640 ms/220 ms rise; no loop; `aria-live=polite`; icon+label+colour state.
-- **Map and charts** keep their audited timelines; only colours, tick/typography and frame styling changed. Chart colors were chosen for contrast on the dark island: series `#FF6B7A`, `#A78BFA`, `#5BC8F5`, `#F2C14E`, `#6EE7B7`, `#FF9A8B`; grid `rgba(255,255,255,0.08)`; hint text ≤ 45 % white only for non-essential labels.
-- **Page transitions** now include a clip wipe (420 ms) on the existing `.page-motion`; detail/rows/drawers remain finite.
-- **New `reze-scan-move` (8 s), `reze-flicker` (9 s, available, not globally applied), `reze-line-in`, `reze-art-in`, `price-alert-in`** keyframes. No long-running page reveal loops.
-- **Bebas Neue** added (13 KB woff2); Boot uses a separate `@font-face` so it doesn't wait on the JS CSS bundle.
+- **Boot**: dark scan-band film stage → **light film programme**; serif FLIGHTLY × REZE, Chinese loading line, honest ledger, inline REZE-003 still in cream film frame. No scanlines, no trail, no REC/24 FPS gimmicks. Contracts preserved: `#boot-splash`, `.boot-hidden`, `.boot-hidden-instant`, `.boot-paused`, `.boot-reduced`, `.boot-force-motion`, `window.__flightlyBootEffectiveReduced`; transition 480 ms.
+- **Hero**: removed clip wipe, scanline crawl, moving scan band, giant white ticket; added `.hero-rise` stagger for copy/CTA/film still/departure strip, static cloud plate, static film still, FX-002 grain overlay at low opacity. The departure strip is a compact dark band in flow.
+- **Page motion**: removed clip-path wipes; `page-reveal-*` = 10–16 px translate + opacity 420 ms.
+- **Alert / assistant**: removed `!!` bubble, radar sweep, cut corners; alert enters with rise, state still changes from real state; assistant is static cream note.
+- **Charts / map**: timelines preserved; chart palettes retuned for dark-indigo islands (pastel lines, cream text, gold target); map retuned to light aeronautical chart (ink labels, rose routes, cream chips).
+- **New font**: Cormorant Garamond 500/600/600-italic; Bebas dependency removed.
+- **Loop policy**: only tiny Boot dot breathing and existing atlas ambience remain; no looping decorative overlay on content.
 
-## 3. Root-cause notes carried forward (why this shape exists)
+## 3. Root-cause notes carried forward
 
-1. **Boot had to be HTML, not React** — bundle/React hydration is later than first paint; the static stage guarantees text and the loading portrait at first byte. The build inlines the portrait because an image request would also be late.
-2. **Boot must wait for both data and catalogue, then hide after commit** — otherwise the map showed a blank or data-ready page flashed behind a still-visible loader. `hideBootSplash()` runs two rAFs after commit; the error path hides instantly.
-3. **Map activation must be `pending` at first paint** — otherwise the fully drawn map appeared, then snapped back to the start of its animation. The CSS holds layers at zero while `data-motion="pending"`, then the IntersectionObserver decides between full/compact/short/return/focus.
-4. **Reduced motion cannot rely on a single CSS rule for React-driven states** — `usePrefersReducedMotion()` is read by the map/page/price code; the explicit "Play animations anyway" override is stored and broadcast; Boot independently honours `boot-reduced` / `boot-force-motion`.
-5. **Charts should not be covered by character art** — Reze is kept to header/aside/alert regions; chart islands stay clean for axes, tooltips and target lines.
-6. **Fake loading is a design bug** — file ledger lines are real names; hide is event-driven; no synthetic timers.
+1. **Boot must be HTML, not React** — the bundle/React arrives later than first paint; the static stage guarantees text and the loading still at first byte. The still is inlined because a separate image request would be late too.
+2. **Honesty beats animation theatre** — no synthetic percentages, no auto-advancing steps, no fake alerts/forecasts; the Boot ledger shows the files actually read and the UI reads only stored observations.
+3. **Reduced motion must be designed, not degraded** — every reveal has a final static state; nothing is hidden waiting for motion to finish.
+4. **Real value transitions must be keyed by route** — avoids rolling one route's price into another when switching; preserved in `AnimatedPrice`.
+5. **Map scenes own their timing** — the atlas activation/replay lifecycle is independent from page fades and was left intact while the chart paper changed.
 
-## 4. Not re-run this round (unchanged logic, own tests)
+## 4. Verification snapshot
 
-- Collector scheduling, collector unit tests, notify path — Python tests were run: **51 tests, OK** (the expected simulated-outage warnings are printed by the tests).
-- A live price-change tick and visibility-pause interaction were not triggered in the browser this round (data shows 0.0 % changes; no scheduler). The relevant code (`AnimatedPrice`, `App` poll, `bootSplash`, Boot visibility listener) was inspected and kept intact; the previous edition's audit covered these paths.
-- Human/VLM aesthetic review of every screenshot — attempted; free VLM quota ran out. See `VISUAL_QA.md` for what was verified by browser automation and what remains for a human pass.
+- Typecheck exit 0; production build exit 0; 51 Python tests OK.
+- Playwright on built preview (`http://127.0.0.1:4174`): overview/routes/analytics/detail load with 0 console/page errors; 5 rows; hero 1000×1415; route 1240; poster 1400; alert flat with route still 1240; dialogs and export work; Boot hidden after real load; mobile widths 390 = 390.
+- Boot-only capture (JS blocked): inline image loaded; screenshot reviewed; ledger/no-percentage copy present.
+- Full details, limits and screenshots: [`VISUAL_QA.md`](VISUAL_QA.md).

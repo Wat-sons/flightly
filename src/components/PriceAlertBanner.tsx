@@ -13,7 +13,7 @@ import {
   formatSignedMoney,
   formatTerminalDateTime,
 } from "../lib/format";
-import { rezeArt } from "../lib/rezeArt";
+import { rezeArt, type RezeArtKey } from "../lib/rezeArt";
 import { navHref, routeHref } from "../lib/router";
 import type { RouteView } from "../types";
 
@@ -23,10 +23,22 @@ interface PriceAlertBannerProps {
 
 type AlertKind = "target" | "down" | "up" | "flat" | "waiting";
 
+const ALERT_ART: Record<AlertKind, { key: RezeArtKey; aspect: string; credit: string }> = {
+  target: { key: "smile", aspect: "aspect-[5/8]", credit: "REZE-103 · @kvwj9j" },
+  down: { key: "smile", aspect: "aspect-[5/8]", credit: "REZE-103 · @kvwj9j" },
+  up: { key: "poster", aspect: "aspect-[5/7]", credit: "REZE-302 · © MAPPA" },
+  flat: { key: "route", aspect: "aspect-[5/7]", credit: "REZE-205 · @winterrlark" },
+  waiting: { key: "hero", aspect: "aspect-[5/7]", credit: "REZE-003 · © MAPPA" },
+};
+
 /**
  * Price alert driven ONLY by stored observations:
  * target reached, real change since the previous observation, or no change.
  * Never presents a forecast as an alert.
+ *
+ * V2: a light film-note instead of a dark alert console; the still changes
+ * with the real state (smile on a drop/target, daytime pose when steady,
+ * poster when the fare rises, after-the-rain for a waiting route).
  */
 export function PriceAlertBanner({ route }: PriceAlertBannerProps) {
   const { t } = useI18n();
@@ -76,74 +88,73 @@ export function PriceAlertBanner({ route }: PriceAlertBannerProps) {
   const tone =
     kind === "target"
       ? {
-          bar: "from-highlight via-coral to-transparent",
-          chip: "border-highlight/60 bg-highlight/15 text-highlight",
-          text: "text-highlight",
+          bar: "from-[#e7b662] via-coral to-transparent",
+          chip: "border-[#d9b77a] bg-[#f8edda] text-[#8b6425]",
+          text: "text-[#946b2a]",
           Icon: Target,
         }
       : kind === "down"
         ? {
-            bar: "from-down via-teal to-transparent",
-            chip: "border-down/50 bg-down/10 text-down-soft",
-            text: "text-down-soft",
+            bar: "from-down via-[#7fc8b1] to-transparent",
+            chip: "border-[#a9d2c2] bg-[#e3f2ec] text-down",
+            text: "text-down",
             Icon: ArrowDownRight,
           }
         : kind === "up"
           ? {
-              bar: "from-up via-coral to-transparent",
-              chip: "border-up/50 bg-up/10 text-up-soft",
-              text: "text-up-soft",
+              bar: "from-up via-peach to-transparent",
+              chip: "border-[#e7b4b5] bg-[#fae4e4] text-up",
+              text: "text-up",
               Icon: ArrowUpRight,
             }
           : kind === "flat"
             ? {
                 bar: "from-teal via-violet to-transparent",
-                chip: "border-teal/50 bg-teal/10 text-teal",
+                chip: "border-[#b7cee0] bg-teal-soft text-teal",
                 text: "text-teal",
                 Icon: Minus,
               }
             : {
-                bar: "from-violet via-secondary to-transparent",
-                chip: "border-white/25 bg-white/[0.05] text-secondary",
-                text: "text-secondary",
+                bar: "from-violet via-[#cbbfe8] to-transparent",
+                chip: "border-[#d1c8e6] bg-[#f0ecf8] text-violet",
+                text: "text-violet",
                 Icon: BellRing,
               };
 
   const Icon = tone.Icon;
-  const accent = tone.text;
+  const art = ALERT_ART[kind];
 
   return (
     <section
-      className="price-alert-in relative mt-6 overflow-hidden border border-white/12 bg-[#0d0f18] shadow-ticket"
-      style={{ clipPath: "polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%)" }}
+      className="price-alert-in relative mt-6 overflow-hidden rounded-[22px] border border-ink/10 bg-[#fffdf8] shadow-journal"
       aria-live="polite"
       data-alert-kind={kind}
     >
-      <span className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${tone.bar}`} aria-hidden="true" />
+      <span className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${tone.bar}`} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="reze-dots absolute inset-0 opacity-[0.1]" />
-        <div className="absolute -left-16 -top-20 h-56 w-56 rounded-full bg-coral/10 blur-3xl" />
+        <div className="absolute -left-20 -top-28 h-64 w-64 rounded-full bg-[#f6d8cc]/45 blur-3xl" />
+        <div className="absolute -right-20 bottom-0 h-64 w-64 rounded-full bg-[#e4dcf3]/50 blur-3xl" />
       </div>
-      <div className="relative grid gap-5 p-4 sm:p-6 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-8">
+      <div className="relative grid gap-6 p-5 sm:p-6 lg:grid-cols-12 lg:items-center lg:p-7">
+        <div className="min-w-0 lg:col-span-8">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="reze-kicker">{t("PRICE ALERT")}</span>
-            <span className={`inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[8px] font-medium uppercase tracking-[0.14em] ${tone.chip}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[8px] font-medium uppercase tracking-[0.14em] ${tone.chip}`}>
               <Icon className="h-3 w-3" strokeWidth={2} />
               {title}
             </span>
-            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-secondary/70">
+            <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-secondary/80">
               {route.origin} → {route.destination} / {formatTerminalDateTime(route.latest?.observedAt ?? null)}
             </span>
           </div>
-          <h2 className="mt-3 max-w-2xl font-hero text-[30px] leading-[1.05] tracking-[0.01em] text-ink sm:text-[38px]">
+          <h2 className="mt-3 max-w-2xl font-hero text-[30px] font-semibold leading-[1.12] tracking-[0.005em] text-ink sm:text-[38px]">
             {headline}
           </h2>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.1em] text-secondary">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.08em] text-secondary">
             {current !== null ? (
               <span>
                 {t("CURRENT OBSERVED")} ·{" "}
-                <span className={`font-medium ${accent}`}>
+                <span className={`font-medium ${tone.text}`}>
                   {formatMoney(current, route.currency)}
                 </span>
                 {change !== null && kind !== "flat" ? (
@@ -155,7 +166,7 @@ export function PriceAlertBanner({ route }: PriceAlertBannerProps) {
             ) : null}
             {target !== null ? (
               <span className="inline-flex items-center gap-1.5">
-                <Target className="h-3 w-3 text-highlight" strokeWidth={1.8} />
+                <Target className="h-3 w-3 text-gold-deep" strokeWidth={1.8} />
                 {t("Target: {target} · current: {price}", {
                   target: formatMoney(target, route.currency),
                   price: current !== null ? formatMoney(current, route.currency) : "—",
@@ -164,19 +175,19 @@ export function PriceAlertBanner({ route }: PriceAlertBannerProps) {
             ) : (
               <a
                 href={navHref("routes")}
-                className="focus-ring inline-flex items-center gap-1.5 text-ink/80 underline decoration-white/25 underline-offset-4 hover:text-coral"
+                className="focus-ring inline-flex items-center gap-1.5 text-ink/75 underline decoration-ink/25 underline-offset-4 hover:text-coral"
               >
                 {t("No target set yet.")} · {t("Set a target")}
                 <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
               </a>
             )}
           </div>
-          <p className="mt-3 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary/60">
+          <p className="mt-3 font-mono text-[8px] uppercase tracking-[0.1em] text-secondary/65">
             {t("Reze's tip is a reading of stored data, not a prediction.")}
           </p>
           <a
             href={routeHref(route.id)}
-            className="focus-ring mt-4 inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+            className="focus-ring mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-[#fffdf8] transition-colors hover:bg-coral"
           >
             {t("OPEN FULL ROUTE")}
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -184,28 +195,28 @@ export function PriceAlertBanner({ route }: PriceAlertBannerProps) {
         </div>
 
         <div className="lg:col-span-4">
-          <div className="reze-cut relative ml-auto max-w-[320px] overflow-hidden border border-white/15 bg-[#080a11] shadow-lift">
-            <img
-              src={rezeArt("alert")}
-              alt={t("Reze reacting to a fare alert, an original fan illustration")}
-              className="block aspect-[16/10] w-full object-cover object-[52%_24%]"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-transparent to-transparent" aria-hidden="true" />
-            <span
-              className="pointer-events-none absolute right-3 top-3 inline-flex h-11 w-11 rotate-6 items-center justify-center rounded-full border-2 border-[#0b0c12] bg-highlight font-hero text-[24px] leading-none text-[#0b0c12] shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
-              aria-hidden="true"
-            >
-              !!
-            </span>
-            <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2">
-              <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-ink/90">
-                REZE / PRICE WATCH
-              </span>
-              <span className="font-mono text-[7px] uppercase tracking-[0.12em] text-secondary">
-                {kind === "target" ? "TARGET" : kind === "down" ? "DOWN" : kind === "up" ? "UP" : kind === "flat" ? "FLAT" : "WAIT"}
-              </span>
+          <div className="relative mx-auto w-full max-w-[248px] lg:ml-auto lg:mr-0">
+            <div className="film-frame rotate-[0.7deg]">
+              <div className="relative overflow-hidden rounded-[3px] bg-[#eadfd0]">
+                <img
+                  src={rezeArt(art.key)}
+                  alt={t("Reze reacting to a price alert — selected fan or official still")}
+                  className={`block w-full object-cover object-center ${art.aspect}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#17182c]/70 to-transparent" aria-hidden="true" />
+                <span className="absolute bottom-2.5 left-3 font-mono text-[7px] uppercase tracking-[0.14em] text-white/90">
+                  REZE / PRICE WATCH
+                </span>
+                <span className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/40 bg-[#fffdf8]/90 text-ink">
+                  <Icon className="h-4 w-4" strokeWidth={1.8} />
+                </span>
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-center justify-between gap-3 px-1 font-mono text-[7px] uppercase tracking-[0.12em] text-secondary/75">
+              <span>{art.credit}</span>
+              <span>{kind === "target" ? "TARGET" : kind === "down" ? "DOWN" : kind === "up" ? "UP" : kind === "flat" ? "FLAT" : "WAIT"}</span>
             </div>
           </div>
         </div>

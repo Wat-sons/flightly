@@ -86,7 +86,7 @@ export function UpdateNotice() {
   return (
     <div
       role="status"
-      className="update-notice reze-cut fixed bottom-4 left-1/2 z-[80] flex w-[min(92vw,560px)] -translate-x-1/2 flex-wrap items-center justify-between gap-3 border border-white/20 bg-[#11131c] px-4 py-3 text-ink shadow-lift"
+      className="update-notice fixed bottom-4 left-1/2 z-[80] flex w-[min(92vw,560px)] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-[16px] border border-ink/12 bg-[#fffdf8] px-4 py-3 text-ink shadow-lift"
     >
       <div className="min-w-0 flex-1">
         <p className="font-mono text-[8px] font-medium uppercase tracking-[0.16em] text-coral">
@@ -109,7 +109,7 @@ export function UpdateNotice() {
         <button
           type="button"
           onClick={reloadIntoLatestBuild}
-          className="focus-ring inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#f04a5e]"
+          className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-coral px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#b8424f]"
         >
           <RefreshCw className="h-3 w-3" strokeWidth={1.7} />
           {t("RELOAD")}

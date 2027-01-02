@@ -67,7 +67,7 @@ function rezePublicDir(): Plugin {
 }
 
 /**
- * Inline Reze's loading illustration into the boot stage so the first paint
+ * Inline the selected REZE-003 still into the boot stage so the first paint
  * already contains her — no extra image request before the loader appears.
  * The key visual is a WebP; it is embedded as a data URI at build time.
  */
@@ -78,12 +78,12 @@ function inlineRezeBootArt(): Plugin {
       if (!html.includes("<!--REZE_BOOT_INLINE-->")) {
         return html;
       }
-      const asset = resolve(REZE_PUBLIC, "reze/characters/reze-loading.webp");
+      const asset = resolve(REZE_PUBLIC, "reze/characters/reze-boot.webp");
       if (!existsSync(asset)) {
         return html;
       }
       const base64 = readFileSync(asset).toString("base64");
-      const img = `<img class="boot-reze-img" src="data:image/webp;base64,${base64}" alt="" width="1024" height="576" decoding="sync" fetchpriority="high" />`;
+      const img = `<img class="boot-reze-img" src="data:image/webp;base64,${base64}" alt="" width="760" height="1075" decoding="sync" fetchpriority="high" />`;
       return html.replace("<!--REZE_BOOT_INLINE-->", img);
     },
   };

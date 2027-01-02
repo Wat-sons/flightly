@@ -68,7 +68,7 @@ export function SettingsPanel({
     >
       <div className="space-y-7 p-5 sm:p-6">
         <section>
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
             <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("DISPLAY LANGUAGE")}
             </h3>
@@ -77,7 +77,7 @@ export function SettingsPanel({
             </span>
           </div>
           <div
-            className="mt-3 inline-flex rounded-sm border border-white/20 bg-[#0b0d15] p-1"
+            className="mt-3 inline-flex rounded-full border border-ink/15 bg-white p-1"
             role="group"
             aria-label={t("DISPLAY LANGUAGE")}
           >
@@ -92,7 +92,7 @@ export function SettingsPanel({
                 type="button"
                 aria-pressed={language === value}
                 onClick={() => setLanguage(value)}
-                className={`focus-ring rounded-sm px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
                   language === value
                     ? "bg-coral text-white"
                     : "text-secondary hover:text-ink"
@@ -105,7 +105,7 @@ export function SettingsPanel({
         </section>
 
         <section>
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
             <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("MOTION")}
             </h3>
@@ -132,7 +132,7 @@ export function SettingsPanel({
           </p>
           {systemReduced ? (
             <div
-              className="mt-3 inline-flex rounded-sm border border-white/20 bg-[#0b0d15] p-1"
+              className="mt-3 inline-flex rounded-full border border-ink/15 bg-white p-1"
               role="group"
               aria-label={t("MOTION")}
             >
@@ -140,7 +140,7 @@ export function SettingsPanel({
                 type="button"
                 aria-pressed={!override}
                 onClick={() => setOverride(false)}
-                className={`focus-ring rounded-sm px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
                   !override
                     ? "bg-coral text-white"
                     : "text-secondary hover:text-ink"
@@ -152,7 +152,7 @@ export function SettingsPanel({
                 type="button"
                 aria-pressed={override}
                 onClick={() => setOverride(true)}
-                className={`focus-ring rounded-sm px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                className={`focus-ring rounded-full px-3.5 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] transition-colors ${
                   override
                     ? "bg-coral text-white"
                     : "text-secondary hover:text-ink"
@@ -165,7 +165,7 @@ export function SettingsPanel({
         </section>
 
         <section>
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
             <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("DATA FEED")}
             </h3>
@@ -231,7 +231,7 @@ export function SettingsPanel({
         </section>
 
         <section>
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
             <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("WORKING COPY")}
             </h3>
@@ -252,7 +252,7 @@ export function SettingsPanel({
             <a
               href={navHref("routes")}
               onClick={onClose}
-              className="focus-ring inline-flex items-center gap-2 rounded-sm bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#f04a5e]"
+              className="focus-ring inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#b8424f]"
             >
               {t("Open Route Studio")}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -261,7 +261,7 @@ export function SettingsPanel({
               <button
                 type="button"
                 onClick={onResetDraft}
-                className="focus-ring inline-flex items-center gap-1.5 rounded-sm border border-ink/15 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-secondary transition-colors hover:border-coral hover:text-coral"
+                className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-secondary transition-colors hover:border-coral hover:text-coral"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
                 {t("RESET WORKING COPY")}
@@ -276,7 +276,7 @@ export function SettingsPanel({
         </section>
 
         <section>
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-2.5">
             <h3 className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-ink">
               {t("DATA FILES")}
             </h3>
@@ -286,7 +286,7 @@ export function SettingsPanel({
           </div>
           <ul className="mt-3 space-y-2 font-mono text-[9px] uppercase tracking-[0.06em] text-secondary">
             {DATA_FILES.map((file) => (
-              <li key={file} className="flex items-center justify-between gap-4 border-b border-white/5 pb-2 last:border-b-0 last:pb-0">
+              <li key={file} className="flex items-center justify-between gap-4 border-b border-ink/5 pb-2 last:border-b-0 last:pb-0">
                 <span className="text-ink">{file}</span>
               </li>
             ))}
@@ -304,7 +304,7 @@ export function SettingsPanel({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="focus-ring inline-flex items-center gap-2 rounded-sm border border-ink/15 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-wait disabled:opacity-60"
+              className="focus-ring inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:border-coral hover:text-coral disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -328,7 +328,7 @@ export function SettingsPanel({
           ) : null}
         </section>
 
-        <section className="border-t border-white/10 pt-5">
+        <section className="border-t border-ink/10 pt-5">
           <p className="text-[12px] leading-relaxed text-ink/70">
             {t(
               "Observed fares are not live bookable quotes. This atlas stores observations, not reservations.",
