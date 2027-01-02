@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastSuccessfulAt": "2027-01-02T05:01:47Z",
+  "lastSuccessfulAt": "2027-01-02T05:31:27Z",
   "routes": [
     {
       "routeId": "sjw-foc-20270130",
@@ -86,19 +86,19 @@
       "routeId": "wuh-foc-20270206",
       "source": "fliggy_flyai",
       "currency": "CNY",
-      "currentPrice": 500.0,
-      "currentFlightId": "FU6560:WUH-FOC:2027-02-06 22:25:00",
-      "previousPrice": 499.0,
-      "previousAt": "2027-01-02T00:31:05Z",
-      "changeAmount": 1.0,
-      "changePercent": 0.2,
-      "lowestPrice": 498.0,
-      "lowestAt": "2026-12-26T15:01:28Z",
+      "currentPrice": 446.0,
+      "currentFlightId": "EU1964:WUH-FOC:2027-02-06 23:40:00",
+      "previousPrice": 500.0,
+      "previousAt": "2027-01-02T03:01:24Z",
+      "changeAmount": -54.0,
+      "changePercent": -10.8,
+      "lowestPrice": 446.0,
+      "lowestAt": "2027-01-02T05:31:27Z",
       "highestPrice": 860.0,
       "highestAt": "2026-12-28T19:45:57Z",
-      "averagePrice": 511.78,
-      "sampleCount": 90,
-      "lastSampleAt": "2027-01-02T03:01:24Z",
+      "averagePrice": 511.05,
+      "sampleCount": 91,
+      "lastSampleAt": "2027-01-02T05:31:27Z",
       "targetPrice": null,
       "belowTarget": false
     }
@@ -110,19 +110,6 @@
     "events": []
   },
   "runs": [
-    {
-      "id": "run-467c7c5f9e9a",
-      "at": "2026-12-31T05:31:15Z",
-      "source": "fliggy_flyai",
-      "activeRouteCount": 1,
-      "successCount": 1,
-      "failureCount": 0,
-      "successRouteIds": [
-        "wuh-foc-20270206"
-      ],
-      "failedRouteIds": [],
-      "complete": true
-    },
     {
       "id": "run-621a098d08e9",
       "at": "2026-12-31T05:46:01Z",
@@ -2709,6 +2696,19 @@
         "tyn-foc-20270123"
       ],
       "complete": false
+    },
+    {
+      "id": "run-d5cd729dab2b",
+      "at": "2027-01-02T05:31:27Z",
+      "source": "fliggy_flyai",
+      "activeRouteCount": 1,
+      "successCount": 1,
+      "failureCount": 0,
+      "successRouteIds": [
+        "wuh-foc-20270206"
+      ],
+      "failedRouteIds": [],
+      "complete": true
     }
   ]
 }
