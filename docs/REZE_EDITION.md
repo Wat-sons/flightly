@@ -1,6 +1,5 @@
 # FLIGHTLY × REZE — Reze Edition design & build report
 
-> **A GIRL, A FLIGHT, A DESTINATION.**
 > Full visual redesign of FLIGHTLY as a dark, cinematic anime/manga fare journal, with **Reze (Chainsaw Man)** as the core character. All real data, collectors, routes, routing and deployment behavior are preserved.
 
 This document is the Phase 1 audit + Phase 2/3 delivery record. For character/AI provenance see [`REZE_CHARACTER.md`](REZE_CHARACTER.md) and [`assets/reze/README.md`](../assets/reze/README.md). Screenshots live in [`docs/screenshots/`](screenshots/).

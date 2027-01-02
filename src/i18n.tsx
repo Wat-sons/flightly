@@ -704,7 +704,6 @@ const rezeZh: Record<string, string> = {
   // ── FLIGHTLY × REZE — REZE EDITION (Vol. 03) ───────────────────────
   "REZE EDITION": "蕾塞版",
   "REZE EDITION · REEL 01": "蕾塞版 · 第 01 卷",
-  "A GIRL, A FLIGHT, A DESTINATION.": "一个女孩，一段航程，一个目的地。",
   "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.":
     "票价像胶片一样被逐格记录。蕾塞替你看守航线，真实定时扫描把每一次观测留在夜色里的图集。没有预测，没有虚构票价，也不提供订票。",
   "Original AI-assisted fan illustration — not official artwork":
@@ -808,7 +807,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.title =
       language === "zh"
         ? "FLIGHTLY × REZE — 空中旅行手札"
-        : "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.";
+        : "FLIGHTLY × REZE — REZE EDITION";
   }, [language]);
 
   const t = useCallback(

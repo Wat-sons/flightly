@@ -36,7 +36,7 @@ export function Footer({ summary }: FooterProps) {
                   </span>
                 </span>
                 <span className="mt-1.5 block font-mono text-[7px] uppercase tracking-[0.22em] text-secondary">
-                  A GIRL, A FLIGHT, A DESTINATION.
+                  REZE EDITION · NIGHT FLIGHT JOURNAL
                 </span>
               </span>
             </a>
@@ -77,7 +77,7 @@ export function Footer({ summary }: FooterProps) {
 
         <div className="pointer-events-none relative mt-8 select-none overflow-hidden" aria-hidden="true">
           <p className="hero-wordmark whitespace-nowrap text-[86px] leading-[0.8] text-white/[0.045] sm:text-[130px] lg:text-[168px]">
-            A GIRL, A FLIGHT, A DESTINATION.
+            FLIGHTLY × REZE
           </p>
         </div>
 

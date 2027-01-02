@@ -75,7 +75,7 @@ export function TopNav({ location, summary, onOpenSettings }: TopNavProps) {
                 </span>
               </span>
               <span className="mt-1 hidden font-mono text-[7px] font-medium uppercase tracking-[0.2em] text-secondary/80 md:block">
-                A GIRL, A FLIGHT, A DESTINATION.
+                REZE EDITION · NIGHT FLIGHT JOURNAL
               </span>
             </span>
           </a>

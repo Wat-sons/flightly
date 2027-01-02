@@ -1,7 +1,6 @@
 # FLIGHTLY × REZE
 
-> **A GIRL, A FLIGHT, A DESTINATION.**
-> 一个女孩，一段航程，一个目的地。
+> **FLIGHTLY × REZE — Reze Edition.**
 
 **FLIGHTLY** is a private night-flight fare journal and route atlas. **Reze (蕾塞)** from *Chainsaw Man* is its core character and Sky Navigator: she keeps watch over your routes while real scheduled scans record every observed fare. This is the **Reze Edition (Vol. 01)** — a complete dark anime/manga visual redesign of the previous AERO / AERIAL JOURNAL edition.
 

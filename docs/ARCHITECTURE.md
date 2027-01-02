@@ -114,7 +114,7 @@ Exact timing, selectors and audit notes: [`MOTION_SYSTEM.md`](MOTION_SYSTEM.md) 
 - **Map**: dark ocean/land via CSS and `COLORS` in `AtlasMap.tsx`; monitored = cold blue, selected = bright crimson, target/paused = amber/grey; hover cards and fare chips use dark paper. Map projection, zoom/pan, hit-testing, activation state machine and drawer behavior untouched.
 - **Semantic HTML / focus**: skip-less but landmark-rich; one visible page `h1` per view (Boot has its own static `h1` until hidden); `focus-ring` (amber, dark offset) / `focus-ring-dark`; icon-only buttons have `aria-label` + `title`; `aria-live` on PriceAlertBanner; decorative motifs `aria-hidden`.
 - **Reduced motion**: global CSS collapses all animations/transitions to 0.01 ms under `prefers-reduced-motion: reduce`; Boot reduced script + `boot-force-motion` override; map jumps to `idle`; Reze hero/art appears in final state; page reveals finish; charts render without clip; alert entrance off.
-- **Localisation**: `t(key, vars)` → `rezeZh[key] ?? zh[key] ?? key` for `zh`, key itself for `en`. New Reze keys live at the end of `rezeZh`; legacy AERO keys were text-migrated. Read strings no longer repeat "REZE's read:"; the label provides that context. `document.title` is "FLIGHTLY × REZE — 空中旅行手札" (zh) / "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION." (en).
+- **Localisation**: `t(key, vars)` → `rezeZh[key] ?? zh[key] ?? key` for `zh`, key itself for `en`. New Reze keys live at the end of `rezeZh`; legacy AERO keys were text-migrated. Read strings no longer repeat "REZE's read:"; the label provides that context. `document.title` is "FLIGHTLY × REZE — 空中旅行手札" (zh) / "FLIGHTLY × REZE — REZE EDITION" (en).
 
 ## 8. Build & deployment
 

@@ -1,6 +1,6 @@
 # REZE — character & art-direction brief
 
-> **FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.**
+> **FLIGHTLY × REZE — Reze Edition.**
 > This edition replaces the retired AERO mascot with **Reze (蕾塞)** from *Chainsaw Man*.
 > Fan-made, non-commercial, original AI-assisted illustrations; no official artwork or logo is bundled.
 
@@ -8,10 +8,7 @@
 
 Reze is the girl at the night airport who watches the departure board like a film reel. She is gentle and teasing on the surface, with a quiet, dangerous edge underneath — the "Bomb Girl" of *Chainsaw Man*, now acting as FLIGHTLY's **Sky Navigator**. She is not a new character and is not a generic purple-haired stand-in: her published visual cues drive every asset.
 
-The brand framing line stays the same everywhere:
-
-> **A GIRL, A FLIGHT, A DESTINATION.**
-> 一个女孩，一段航程，一个目的地。
+The edition descriptor is **FLIGHTLY × REZE — Reze Edition**.
 
 | Element | Direction |
 | --- | --- |

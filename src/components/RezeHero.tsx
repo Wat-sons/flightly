@@ -191,19 +191,7 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
               </span>
             </h1>
 
-            <div className="hero-rise hero-rise-2 mt-5 flex flex-wrap items-start gap-x-4 gap-y-2">
-              <span className="reze-tape mt-1.5 hidden h-7 w-1.5 shrink-0 sm:block" aria-hidden="true" />
-              <div>
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.26em] text-ink/70 sm:text-[11px]">
-                  A GIRL, A FLIGHT, A DESTINATION.
-                </p>
-                <p className="mt-1.5 font-hero text-[27px] leading-[1.15] text-ink sm:text-[34px]">
-                  {t("A GIRL, A FLIGHT, A DESTINATION.")}
-                </p>
-              </div>
-            </div>
-
-            <p className="hero-rise hero-rise-3 mt-4 max-w-[480px] text-[13px] leading-[1.85] text-secondary">
+            <p className="hero-rise hero-rise-3 mt-6 max-w-[480px] text-[13px] leading-[1.85] text-secondary">
               {t(
                 "Fares kept like film frames. Reze watches your routes while real scheduled scans record every observed price in this night-flight atlas. No forecasts, no invented prices, no booking.",
               )}
@@ -277,9 +265,9 @@ export function RezeHero({ views, selectedRoute, summary }: RezeHeroProps) {
               <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
                 <span className="font-hero text-[26px] leading-none text-ink">REZE</span>
                 <span className="text-right font-mono text-[7px] uppercase tracking-[0.16em] text-ink/60">
-                  A GIRL, A FLIGHT,
+                  FLIGHTLY × REZE
                   <br />
-                  A DESTINATION.
+                  REZE EDITION
                 </span>
               </div>
             </div>

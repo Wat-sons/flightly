@@ -2,7 +2,7 @@
   "name": "flightly",
   "private": true,
   "version": "1.0.0",
-  "description": "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION. A dark cinematic anime fare journal and observed flight-fare atlas (Reze Edition).",
+  "description": "FLIGHTLY × REZE — Reze Edition. A dark cinematic anime fare journal and observed flight-fare atlas.",
   "type": "module",
   "scripts": {
     "dev": "vite",

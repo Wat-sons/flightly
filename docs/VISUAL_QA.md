@@ -54,7 +54,7 @@ Environment: Windows, built site served with `vite preview` at `http://127.0.0.1
 | Routes: add form | opens "添加航线" with ID/label/origin/destination/departure/passengers/currency/target/checkbox fields, trip toggle, cancel/add buttons; cancel closes; no console errors |
 | Analytics: select WUH | heading changes to "WUH → FOC"; alert `data-alert-kind=flat`; text: 价格持平 / 与上一次观测持平 / 当前观测 CN¥446.00 / 尚未设置目标价 / 设置目标价; Reze reading "WUH → FOC 最新 CN¥446.00，较上次 0.0%；区间 CN¥446.00 – CN¥860.00"; chart aria updates |
 | PriceAlertBanner honesty | snapshot has targets `null`, `changeAmount 0.0` → flat + "No target set" link, not a fabricated target hit; `target/down/up/waiting` logic branches exist in `PriceAlertBanner.tsx` for when the data has them |
-| Language toggle (top nav) | EN: title "FLIGHTLY × REZE — A GIRL, A FLIGHT, A DESTINATION.", nav OVERVIEW/ROUTES/ANALYTICS, "Tracked Routes", "Publishing takes three steps.", ticket English labels; width still 1440/390; toggle back returns zh-CN |
+| Language toggle (top nav) | EN: title "FLIGHTLY × REZE — REZE EDITION", nav OVERVIEW/ROUTES/ANALYTICS, "Tracked Routes", "Publishing takes three steps.", ticket English labels; width still 1440/390; toggle back returns zh-CN |
 | Reduced motion (`REDUCED=1`, 1440) | `matchMedia` true; `html.boot-reduced`; Boot hidden after data; `document.getAnimations()` running = **0**; map `data-motion="idle"`; 5 rows; ticket opacity 1; scrollW 1440 |
 | Reduced Boot (`BOOT_ONLY=1 REDUCED=1`, 390) | `htmlClass=boot-reduced`; 0 running animations; inline image naturalWidth 1024; layout same; static "减少动态效果" chip |
 | Boot normal | desktop running animations 15; mobile 13; inline image loaded; shell fits viewport; Boot class `boot-hidden` after load; `visibility hidden`, opacity 0 |
