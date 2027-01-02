@@ -20,3 +20,6 @@ dist/
 # Local logs
 *.log
 .tmp/
+
+# Local visual research / asset selection board (never built or deployed)
+.local-research/
